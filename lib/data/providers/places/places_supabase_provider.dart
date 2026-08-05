@@ -1,13 +1,13 @@
-import 'package:paga_aqui/data/providers/geo_points/geo_points_provider.dart';
+import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class GeoPointsSupabaseProvider implements GeoPointsProvider {
-  GeoPointsSupabaseProvider({SupabaseClient? client})
+class PlacesSupabaseProvider implements PlacesProvider {
+  PlacesSupabaseProvider({SupabaseClient? client})
       : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
-  static const _table = 'geo_points';
+  static const _table = 'places';
 
   @override
   Future<List<Map<String, dynamic>>> fetchAll() async {
@@ -20,12 +20,19 @@ class GeoPointsSupabaseProvider implements GeoPointsProvider {
 
   @override
   Future<Map<String, dynamic>> insert({
+    required String title,
+    required String description,
     required double lat,
     required double lng,
   }) async {
     final row = await _client
         .from(_table)
-        .insert({'lat': lat, 'lng': lng})
+        .insert({
+          'title': title,
+          'description': description,
+          'lat': lat,
+          'lng': lng,
+        })
         .select()
         .single();
     return Map<String, dynamic>.from(row);
