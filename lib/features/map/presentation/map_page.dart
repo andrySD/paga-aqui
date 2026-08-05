@@ -169,7 +169,7 @@ class _MapPageState extends State<MapPage> {
                 ),
               Positioned(
                 right: 16,
-                bottom: MediaQuery.paddingOf(context).bottom + 72,
+                bottom: MediaQuery.paddingOf(context).bottom + 108,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
