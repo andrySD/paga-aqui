@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:paga_aqui/data/repositories/geo_points/geo_points_repository.dart';
+import 'package:paga_aqui/features/app/di_container.dart';
+import 'package:paga_aqui/features/app/shell/app_shell.dart';
+import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
+import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
+import 'package:paga_aqui/features/map/presentation/map_page.dart';
+import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
+
+part 'app_routes.g.dart';
+
+/// Builds the typed application router.
+GoRouter buildAppRouter({
+  String? initialLocation,
+  bool debugLogDiagnostics = false,
+}) {
+  return GoRouter(
+    routes: $appRoutes,
+    initialLocation: initialLocation ?? MapRoute.path,
+    debugLogDiagnostics: debugLogDiagnostics,
+  );
+}
+
+@TypedStatefulShellRoute<AppShellRouteData>(
+  branches: <TypedStatefulShellBranch<StatefulShellBranchData>>[
+    TypedStatefulShellBranch<MapBranchData>(
+      routes: <TypedRoute<RouteData>>[
+        TypedGoRoute<MapRoute>(path: MapRoute.path, name: MapRoute.name),
+      ],
+    ),
+    TypedStatefulShellBranch<FavoritesBranchData>(
+      routes: <TypedRoute<RouteData>>[
+        TypedGoRoute<FavoritesRoute>(
+          path: FavoritesRoute.path,
+          name: FavoritesRoute.name,
+        ),
+      ],
+    ),
+    TypedStatefulShellBranch<ProfileBranchData>(
+      routes: <TypedRoute<RouteData>>[
+        TypedGoRoute<ProfileRoute>(
+          path: ProfileRoute.path,
+          name: ProfileRoute.name,
+        ),
+      ],
+    ),
+  ],
+)
+class AppShellRouteData extends StatefulShellRouteData {
+  const AppShellRouteData();
+
+  @override
+  Widget builder(
+    BuildContext context,
+    GoRouterState state,
+    StatefulNavigationShell navigationShell,
+  ) {
+    return AppShell(navigationShell: navigationShell);
+  }
+}
+
+class MapBranchData extends StatefulShellBranchData {
+  const MapBranchData();
+}
+
+class FavoritesBranchData extends StatefulShellBranchData {
+  const FavoritesBranchData();
+}
+
+class ProfileBranchData extends StatefulShellBranchData {
+  const ProfileBranchData();
+}
+
+class MapRoute extends GoRouteData with $MapRoute {
+  const MapRoute();
+
+  static const String path = '/map';
+  static const String name = 'map';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return BlocProvider(
+      create: (_) => MapBloc(di<GeoPointsRepository>())
+        ..add(const MapEvent.started()),
+      child: const MapPage(),
+    );
+  }
+}
+
+class FavoritesRoute extends GoRouteData with $FavoritesRoute {
+  const FavoritesRoute();
+
+  static const String path = '/favorites';
+  static const String name = 'favorites';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const FavoritesPage();
+  }
+}
+
+class ProfileRoute extends GoRouteData with $ProfileRoute {
+  const ProfileRoute();
+
+  static const String path = '/profile';
+  static const String name = 'profile';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const ProfilePage();
+  }
+}
