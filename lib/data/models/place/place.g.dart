@@ -1,21 +1,27 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'geo_point.dart';
+part of 'place.dart';
 
 // **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 
-_GeoPoint _$GeoPointFromJson(Map<String, dynamic> json) => _GeoPoint(
+_Place _$PlaceFromJson(Map<String, dynamic> json) => _Place(
   id: json['id'] as String,
+  title: json['title'] as String,
+  description: json['description'] as String,
   lat: (json['lat'] as num).toDouble(),
   lng: (json['lng'] as num).toDouble(),
   createdAt: DateTime.parse(json['created_at'] as String),
+  createdBy: json['created_by'] as String?,
 );
 
-Map<String, dynamic> _$GeoPointToJson(_GeoPoint instance) => <String, dynamic>{
+Map<String, dynamic> _$PlaceToJson(_Place instance) => <String, dynamic>{
   'id': instance.id,
+  'title': instance.title,
+  'description': instance.description,
   'lat': instance.lat,
   'lng': instance.lng,
   'created_at': instance.createdAt.toIso8601String(),
+  'created_by': instance.createdBy,
 };
