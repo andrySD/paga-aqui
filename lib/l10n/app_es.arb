@@ -1,0 +1,10 @@
+{
+  "@@locale": "es",
+  "appTitle": "Paga Aquí",
+  "mapTileLoadError": "No se pudieron cargar los tiles del mapa.",
+  "retry": "Reintentar",
+  "zoomInTooltip": "Acercar",
+  "zoomOutTooltip": "Alejar",
+  "mapPointsLoadError": "No se pudieron cargar los puntos guardados.",
+  "mapPointSaveError": "No se pudo guardar el punto."
+}

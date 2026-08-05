@@ -19,6 +19,13 @@ Alcance: **toda Cuba**.
 
 Requisitos: Flutter SDK (ver `.fvmrc` si usas FVM).
 
+Crea un archivo `.env` en la raíz del proyecto (está en `.gitignore`):
+
+```
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+```
+
 ```bash
 flutter pub get
 flutter run
