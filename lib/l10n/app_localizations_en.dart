@@ -24,10 +24,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zoomOutTooltip => 'Zoom out';
 
   @override
-  String get mapPointsLoadError => 'Could not load saved points.';
+  String get mapPlacesLoadError => 'Could not load saved places.';
 
   @override
-  String get mapPointSaveError => 'Could not save the point.';
+  String get mapPlaceSaveError => 'Could not save the place.';
+
+  @override
+  String get mapPlaceSaveSuccess => 'Place saved.';
+
+  @override
+  String get createPlaceSheetTitle => 'New place';
+
+  @override
+  String get placeTitleLabel => 'Title';
+
+  @override
+  String get placeTitleHint => 'e.g. Cafe La Habana';
+
+  @override
+  String get placeDescriptionLabel => 'Description';
+
+  @override
+  String get placeDescriptionHint => 'What they accept, hours, notes…';
+
+  @override
+  String get placeTitleRequired => 'Enter a title.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
 
   @override
   String get navMap => 'Map';

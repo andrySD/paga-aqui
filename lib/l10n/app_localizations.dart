@@ -128,17 +128,71 @@ abstract class AppLocalizations {
   /// **'Zoom out'**
   String get zoomOutTooltip;
 
-  /// No description provided for @mapPointsLoadError.
+  /// No description provided for @mapPlacesLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Could not load saved points.'**
-  String get mapPointsLoadError;
+  /// **'Could not load saved places.'**
+  String get mapPlacesLoadError;
 
-  /// No description provided for @mapPointSaveError.
+  /// No description provided for @mapPlaceSaveError.
   ///
   /// In en, this message translates to:
-  /// **'Could not save the point.'**
-  String get mapPointSaveError;
+  /// **'Could not save the place.'**
+  String get mapPlaceSaveError;
+
+  /// No description provided for @mapPlaceSaveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Place saved.'**
+  String get mapPlaceSaveSuccess;
+
+  /// No description provided for @createPlaceSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New place'**
+  String get createPlaceSheetTitle;
+
+  /// No description provided for @placeTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get placeTitleLabel;
+
+  /// No description provided for @placeTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Cafe La Habana'**
+  String get placeTitleHint;
+
+  /// No description provided for @placeDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get placeDescriptionLabel;
+
+  /// No description provided for @placeDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What they accept, hours, notes…'**
+  String get placeDescriptionHint;
+
+  /// No description provided for @placeTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title.'**
+  String get placeTitleRequired;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 
   /// No description provided for @navMap.
   ///
