@@ -18,6 +18,11 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.navBarSelected,
     required this.navBarUnselected,
     required this.navBarShadow,
+    required this.inputFill,
+    required this.inputBorder,
+    required this.inputFocusedBorder,
+    required this.inputHint,
+    required this.inputLabel,
   });
 
   final Color mapLoadingBackground;
@@ -35,6 +40,11 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   final Color navBarSelected;
   final Color navBarUnselected;
   final Color navBarShadow;
+  final Color inputFill;
+  final Color inputBorder;
+  final Color inputFocusedBorder;
+  final Color inputHint;
+  final Color inputLabel;
 
   static const light = AppColorScheme(
     mapLoadingBackground: Color(0xFFE8EEF2),
@@ -52,6 +62,11 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     navBarSelected: Color(0xFF1565C0),
     navBarUnselected: Color(0xFF5F6368),
     navBarShadow: Color(0x28000000),
+    inputFill: Color(0xFFF3F5F7),
+    inputBorder: Color(0xFFE0E3E7),
+    inputFocusedBorder: Color(0xFF1565C0),
+    inputHint: Color(0xFF8A9199),
+    inputLabel: Color(0xFF3C4450),
   );
 
   static const dark = AppColorScheme(
@@ -70,6 +85,11 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     navBarSelected: Color(0xFF90CAF9),
     navBarUnselected: Color(0xFFB0B3B8),
     navBarShadow: Color(0x59000000),
+    inputFill: Color(0xFF2B2D31),
+    inputBorder: Color(0xFF3F4349),
+    inputFocusedBorder: Color(0xFF90CAF9),
+    inputHint: Color(0xFF9AA0A6),
+    inputLabel: Color(0xFFE3E5E8),
   );
 
   @override
@@ -89,6 +109,11 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? navBarSelected,
     Color? navBarUnselected,
     Color? navBarShadow,
+    Color? inputFill,
+    Color? inputBorder,
+    Color? inputFocusedBorder,
+    Color? inputHint,
+    Color? inputLabel,
   }) {
     return AppColorScheme(
       mapLoadingBackground: mapLoadingBackground ?? this.mapLoadingBackground,
@@ -108,6 +133,11 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       navBarSelected: navBarSelected ?? this.navBarSelected,
       navBarUnselected: navBarUnselected ?? this.navBarUnselected,
       navBarShadow: navBarShadow ?? this.navBarShadow,
+      inputFill: inputFill ?? this.inputFill,
+      inputBorder: inputBorder ?? this.inputBorder,
+      inputFocusedBorder: inputFocusedBorder ?? this.inputFocusedBorder,
+      inputHint: inputHint ?? this.inputHint,
+      inputLabel: inputLabel ?? this.inputLabel,
     );
   }
 
@@ -143,6 +173,12 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       navBarUnselected:
           Color.lerp(navBarUnselected, other.navBarUnselected, t)!,
       navBarShadow: Color.lerp(navBarShadow, other.navBarShadow, t)!,
+      inputFill: Color.lerp(inputFill, other.inputFill, t)!,
+      inputBorder: Color.lerp(inputBorder, other.inputBorder, t)!,
+      inputFocusedBorder:
+          Color.lerp(inputFocusedBorder, other.inputFocusedBorder, t)!,
+      inputHint: Color.lerp(inputHint, other.inputHint, t)!,
+      inputLabel: Color.lerp(inputLabel, other.inputLabel, t)!,
     );
   }
 }
