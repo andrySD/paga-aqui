@@ -29,4 +29,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapPointSaveError => 'No se pudo guardar el punto.';
+
+  @override
+  String get navMap => 'Mapa';
+
+  @override
+  String get navFavorites => 'Favoritos';
+
+  @override
+  String get navProfile => 'Perfil';
 }

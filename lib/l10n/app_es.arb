@@ -6,5 +6,8 @@
   "zoomInTooltip": "Acercar",
   "zoomOutTooltip": "Alejar",
   "mapPointsLoadError": "No se pudieron cargar los puntos guardados.",
-  "mapPointSaveError": "No se pudo guardar el punto."
+  "mapPointSaveError": "No se pudo guardar el punto.",
+  "navMap": "Mapa",
+  "navFavorites": "Favoritos",
+  "navProfile": "Perfil"
 }
