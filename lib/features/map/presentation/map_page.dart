@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart' hide MapEvent;
 import 'package:latlong2/latlong.dart';
-import 'package:paga_aqui/data/models/geo_point/geo_point.dart';
+import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/color_scheme_extension.dart';
 import 'package:paga_aqui/extensions/l10n_extension.dart';
 import 'package:paga_aqui/extensions/snackbar_extension.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
+import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
 
 /// Full-screen interactive map centered on Cuba.
 class MapPage extends StatefulWidget {
@@ -39,11 +40,11 @@ class _MapPageState extends State<MapPage> {
     _mapController.move(camera.center, nextZoom);
   }
 
-  List<Marker> _markersFor(List<GeoPoint> points, Color color) {
+  List<Marker> _markersFor(List<Place> places, Color color) {
     return [
-      for (final point in points)
+      for (final place in places)
         Marker(
-          point: LatLng(point.lat, point.lng),
+          point: LatLng(place.lat, place.lng),
           width: 40,
           height: 40,
           child: Icon(Icons.location_on, color: color, size: 36),
@@ -58,17 +59,17 @@ class _MapPageState extends State<MapPage> {
 
     return BlocConsumer<MapBloc, MapState>(
       listenWhen: (previous, current) =>
-          previous.loadError != current.loadError ||
-          previous.saveError != current.saveError,
+          previous.placesLoad.isError != current.placesLoad.isError &&
+          current.placesLoad.isError,
       listener: (context, state) {
-        if (state.loadError) {
-          context.showSnackbar(l10n.mapPointsLoadError, isError: true);
-        }
-        if (state.saveError) {
-          context.showSnackbar(l10n.mapPointSaveError, isError: true);
+        if (state.placesLoad.isError) {
+          context.showSnackbar(l10n.mapPlacesLoadError, isError: true);
         }
       },
       builder: (context, state) {
+        final isLoadingPlaces =
+            state.placesLoad.isLoading || state.placesLoad.isInitial;
+
         return Scaffold(
           body: Stack(
             children: [
@@ -82,13 +83,12 @@ class _MapPageState extends State<MapPage> {
                   onMapReady: () =>
                       context.read<MapBloc>().add(const MapEvent.mapReady()),
                   onTap: (_, latLng) {
-                    if (state.isSavingPoint) return;
-                    context.read<MapBloc>().add(
-                          MapEvent.mapTapped(
-                            lat: latLng.latitude,
-                            lng: latLng.longitude,
-                          ),
-                        );
+                    if (state.placeSave.isLoading) return;
+                    CreatePlaceSheet.show(
+                      context,
+                      lat: latLng.latitude,
+                      lng: latLng.longitude,
+                    );
                   },
                 ),
                 children: [
@@ -105,7 +105,7 @@ class _MapPageState extends State<MapPage> {
                     },
                   ),
                   MarkerLayer(
-                    markers: _markersFor(state.points, colors.markerColor),
+                    markers: _markersFor(state.places, colors.markerColor),
                   ),
                   const RichAttributionWidget(
                     attributions: [
@@ -114,7 +114,7 @@ class _MapPageState extends State<MapPage> {
                   ),
                 ],
               ),
-              if (!state.mapReady || state.isLoadingPoints)
+              if (!state.mapReady || isLoadingPlaces)
                 ColoredBox(
                   color: colors.mapLoadingBackground,
                   child: const Center(child: CircularProgressIndicator()),
@@ -151,19 +151,6 @@ class _MapPageState extends State<MapPage> {
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                ),
-              if (state.isSavingPoint)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: MediaQuery.paddingOf(context).top + 8,
-                  child: const Center(
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                   ),
                 ),

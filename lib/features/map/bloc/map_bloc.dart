@@ -1,7 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:paga_aqui/data/models/geo_point/geo_point.dart';
-import 'package:paga_aqui/data/repositories/geo_points/geo_points_repository.dart';
+import 'package:paga_aqui/core/union_state/union_state.dart';
+import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 
 part 'map_bloc.freezed.dart';
 part 'map_event.dart';
@@ -10,63 +11,74 @@ part 'map_state.dart';
 class MapBloc extends Bloc<MapEvent, MapState> {
   MapBloc(this._repository) : super(const MapState()) {
     on<_MapEventStarted>(_onStarted);
-    on<_MapEventMapTapped>(_onMapTapped);
+    on<_MapEventSavePlaceRequested>(_onSavePlaceRequested);
+    on<_MapEventSavePlaceHandled>(_onSavePlaceHandled);
     on<_MapEventTileErrorReported>(_onTileErrorReported);
     on<_MapEventRetryPressed>(_onRetryPressed);
     on<_MapEventMapReady>(_onMapReady);
   }
 
-  final GeoPointsRepository _repository;
+  final PlacesRepository _repository;
 
   Future<void> _onStarted(
     _MapEventStarted event,
     Emitter<MapState> emit,
   ) async {
-    emit(state.copyWith(isLoadingPoints: true, loadError: false));
-    try {
-      final points = await _repository.fetchAll();
+    emit(state.copyWith(placesLoad: const UnionState.loading()));
+    final result = await _repository.fetchAll();
+    if (result.isError) {
+      emit(state.copyWith(placesLoad: result));
+      return;
+    }
+    if (result.isEmpty) {
       emit(
         state.copyWith(
-          points: points,
-          isLoadingPoints: false,
-          loadError: false,
+          places: const [],
+          placesLoad: result,
         ),
       );
-    } catch (_) {
+      return;
+    }
+    if (result.isData) {
       emit(
         state.copyWith(
-          isLoadingPoints: false,
-          loadError: true,
+          places: result.data,
+          placesLoad: result,
         ),
       );
     }
   }
 
-  Future<void> _onMapTapped(
-    _MapEventMapTapped event,
+  Future<void> _onSavePlaceRequested(
+    _MapEventSavePlaceRequested event,
     Emitter<MapState> emit,
   ) async {
-    emit(state.copyWith(isSavingPoint: true, saveError: false));
-    try {
-      final point = await _repository.insert(
-        lat: event.lat,
-        lng: event.lng,
-      );
+    emit(state.copyWith(placeSave: const UnionState.loading()));
+    final result = await _repository.insert(
+      title: event.title,
+      description: event.description,
+      lat: event.lat,
+      lng: event.lng,
+    );
+    if (result.isError) {
+      emit(state.copyWith(placeSave: result));
+      return;
+    }
+    if (result.isData) {
       emit(
         state.copyWith(
-          points: [...state.points, point],
-          isSavingPoint: false,
-          saveError: false,
-        ),
-      );
-    } catch (_) {
-      emit(
-        state.copyWith(
-          isSavingPoint: false,
-          saveError: true,
+          places: [...state.places, result.data],
+          placeSave: result,
         ),
       );
     }
+  }
+
+  void _onSavePlaceHandled(
+    _MapEventSavePlaceHandled event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(placeSave: const UnionState.initial()));
   }
 
   void _onTileErrorReported(
@@ -85,8 +97,8 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       state.copyWith(
         tileError: false,
         tileLayerKey: state.tileLayerKey + 1,
-        loadError: false,
-        saveError: false,
+        placesLoad: const UnionState.initial(),
+        placeSave: const UnionState.initial(),
       ),
     );
     add(const MapEvent.started());

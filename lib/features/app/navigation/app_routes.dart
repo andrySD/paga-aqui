@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:paga_aqui/data/repositories/geo_points/geo_points_repository.dart';
+import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/shell/app_shell.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
@@ -82,7 +82,7 @@ class MapRoute extends GoRouteData with $MapRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return BlocProvider(
-      create: (_) => MapBloc(di<GeoPointsRepository>())
+      create: (_) => MapBloc(di<PlacesRepository>())
         ..add(const MapEvent.started()),
       child: const MapPage(),
     );

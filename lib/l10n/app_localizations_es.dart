@@ -24,11 +24,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String get zoomOutTooltip => 'Alejar';
 
   @override
-  String get mapPointsLoadError =>
-      'No se pudieron cargar los puntos guardados.';
+  String get mapPlacesLoadError =>
+      'No se pudieron cargar los lugares guardados.';
 
   @override
-  String get mapPointSaveError => 'No se pudo guardar el punto.';
+  String get mapPlaceSaveError => 'No se pudo guardar el lugar.';
+
+  @override
+  String get mapPlaceSaveSuccess => 'Lugar guardado.';
+
+  @override
+  String get createPlaceSheetTitle => 'Nuevo lugar';
+
+  @override
+  String get placeTitleLabel => 'Título';
+
+  @override
+  String get placeTitleHint => 'ej. Café La Habana';
+
+  @override
+  String get placeDescriptionLabel => 'Descripción';
+
+  @override
+  String get placeDescriptionHint => 'Qué aceptan, horario, notas…';
+
+  @override
+  String get placeTitleRequired => 'Escribe un título.';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get cancel => 'Cancelar';
 
   @override
   String get navMap => 'Mapa';
