@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "engram": {
+      "command": "/opt/homebrew/bin/engram",
+      "args": [
+        "mcp",
+        "--tools=agent",
+        "--project=paga-aqui"
+      ],
+      "env": {
+        "ENGRAM_PROJECT": "paga-aqui"
+      }
+    }
+  }
+}
