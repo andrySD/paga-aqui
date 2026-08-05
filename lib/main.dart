@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/extensions/l10n_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
@@ -33,8 +34,16 @@ Future<void> main() async {
   runApp(const MainApp());
 }
 
-class MainApp extends StatelessWidget {
+class MainApp extends StatefulWidget {
   const MainApp({super.key});
+
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> {
+  // Keep a single router instance — recreating it in build() resets navigation.
+  late final GoRouter _router = buildAppRouter();
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +70,7 @@ class MainApp extends StatelessWidget {
         ),
         extensions: const [AppColorScheme.dark],
       ),
-      routerConfig: buildAppRouter(),
+      routerConfig: _router,
     );
   }
 }

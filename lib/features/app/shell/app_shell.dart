@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/features/app/shell/floating_nav_bar.dart';
+import 'package:paga_aqui/features/app/shell/tab_switch_transition.dart';
 
 /// App shell that hosts tab content and the floating liquid-glass nav bar.
 class AppShell extends StatelessWidget {
@@ -17,7 +18,10 @@ class AppShell extends StatelessWidget {
       extendBody: true,
       body: Stack(
         children: [
-          navigationShell,
+          TabSwitchTransition(
+            index: navigationShell.currentIndex,
+            child: navigationShell,
+          ),
           Positioned(
             left: FloatingNavBar.horizontalInset,
             right: FloatingNavBar.horizontalInset,
