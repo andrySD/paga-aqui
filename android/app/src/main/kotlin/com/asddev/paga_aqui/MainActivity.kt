@@ -1,4 +1,4 @@
-package com.example.paga_aqui
+package com.asddev.paga_aqui
 
 import io.flutter.embedding.android.FlutterActivity
 
