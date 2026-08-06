@@ -6,6 +6,8 @@ import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/color_scheme_extension.dart';
 import 'package:paga_aqui/extensions/l10n_extension.dart';
 import 'package:paga_aqui/extensions/snackbar_extension.dart';
+import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
 
@@ -84,6 +86,12 @@ class _MapPageState extends State<MapPage> {
                       context.read<MapBloc>().add(const MapEvent.mapReady()),
                   onTap: (_, latLng) {
                     if (state.placeSave.isLoading) return;
+                    final isAuthenticated =
+                        context.read<AuthBloc>().state.isAuthenticated;
+                    if (!isAuthenticated) {
+                      const AuthRoute().push(context);
+                      return;
+                    }
                     CreatePlaceSheet.show(
                       context,
                       lat: latLng.latitude,
@@ -96,7 +104,7 @@ class _MapPageState extends State<MapPage> {
                     key: ValueKey(state.tileLayerKey),
                     urlTemplate:
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.example.paga_aqui',
+                    userAgentPackageName: 'com.asddev.paga_aqui',
                     maxNativeZoom: 19,
                     errorTileCallback: (tile, error, stackTrace) {
                       context.read<MapBloc>().add(
