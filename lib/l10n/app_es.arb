@@ -18,5 +18,39 @@
   "cancel": "Cancelar",
   "navMap": "Mapa",
   "navFavorites": "Favoritos",
-  "navProfile": "Perfil"
+  "navProfile": "Perfil",
+  "authSignInTitle": "Iniciar sesión",
+  "authSignUpTitle": "Crear cuenta",
+  "authEmailLabel": "Correo",
+  "authEmailHint": "tu@ejemplo.com",
+  "authPasswordLabel": "Contraseña",
+  "authPasswordHint": "Al menos 6 caracteres",
+  "authEmailRequired": "Escribe tu correo.",
+  "authEmailInvalid": "Escribe un correo válido.",
+  "authPasswordRequired": "Escribe tu contraseña.",
+  "authPasswordTooShort": "Usa al menos 6 caracteres.",
+  "authSignInWithGoogle": "Continuar con Google",
+  "authSignInWithEmail": "Entrar con correo",
+  "authSignUpWithEmail": "Crear cuenta",
+  "authOrDivider": "o",
+  "authSwitchToSignUp": "¿No tienes cuenta? Regístrate",
+  "authSwitchToSignIn": "¿Ya tienes cuenta? Inicia sesión",
+  "authSignOut": "Cerrar sesión",
+  "authSignedInAs": "Sesión iniciada como {email}",
+  "@authSignedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authWelcome": "Bienvenido",
+  "authErrorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+  "authSignInSuccess": "Sesión iniciada.",
+  "authSignUpSuccess": "Cuenta creada.",
+  "authRequiredToAddPlace": "Inicia sesión para agregar un lugar.",
+  "authGoogleUnavailable": "Google no está disponible. Usa el correo.",
+  "authBackTooltip": "Atrás",
+  "favoritesSignInPrompt": "Inicia sesión para guardar y ver tus favoritos.",
+  "profileSignInPrompt": "Inicia sesión para gestionar tu cuenta."
 }

@@ -64,4 +64,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navProfile => 'Profile';
+
+  @override
+  String get authSignInTitle => 'Sign in';
+
+  @override
+  String get authSignUpTitle => 'Create account';
+
+  @override
+  String get authEmailLabel => 'Email';
+
+  @override
+  String get authEmailHint => 'you@example.com';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPasswordHint => 'At least 6 characters';
+
+  @override
+  String get authEmailRequired => 'Enter your email.';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email.';
+
+  @override
+  String get authPasswordRequired => 'Enter your password.';
+
+  @override
+  String get authPasswordTooShort => 'Use at least 6 characters.';
+
+  @override
+  String get authSignInWithGoogle => 'Continue with Google';
+
+  @override
+  String get authSignInWithEmail => 'Sign in with email';
+
+  @override
+  String get authSignUpWithEmail => 'Create account';
+
+  @override
+  String get authOrDivider => 'or';
+
+  @override
+  String get authSwitchToSignUp => 'Need an account? Sign up';
+
+  @override
+  String get authSwitchToSignIn => 'Already have an account? Sign in';
+
+  @override
+  String get authSignOut => 'Sign out';
+
+  @override
+  String authSignedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get authWelcome => 'Welcome';
+
+  @override
+  String get authErrorGeneric => 'Something went wrong. Try again.';
+
+  @override
+  String get authSignInSuccess => 'Signed in.';
+
+  @override
+  String get authSignUpSuccess => 'Account created.';
+
+  @override
+  String get authRequiredToAddPlace => 'Sign in to add a place.';
+
+  @override
+  String get authGoogleUnavailable =>
+      'Google Sign-In is unavailable. Use email instead.';
+
+  @override
+  String get authBackTooltip => 'Back';
+
+  @override
+  String get favoritesSignInPrompt => 'Sign in to save and see your favorites.';
+
+  @override
+  String get profileSignInPrompt => 'Sign in to manage your account.';
 }

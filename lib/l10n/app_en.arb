@@ -18,5 +18,39 @@
   "cancel": "Cancel",
   "navMap": "Map",
   "navFavorites": "Favorites",
-  "navProfile": "Profile"
+  "navProfile": "Profile",
+  "authSignInTitle": "Sign in",
+  "authSignUpTitle": "Create account",
+  "authEmailLabel": "Email",
+  "authEmailHint": "you@example.com",
+  "authPasswordLabel": "Password",
+  "authPasswordHint": "At least 6 characters",
+  "authEmailRequired": "Enter your email.",
+  "authEmailInvalid": "Enter a valid email.",
+  "authPasswordRequired": "Enter your password.",
+  "authPasswordTooShort": "Use at least 6 characters.",
+  "authSignInWithGoogle": "Continue with Google",
+  "authSignInWithEmail": "Sign in with email",
+  "authSignUpWithEmail": "Create account",
+  "authOrDivider": "or",
+  "authSwitchToSignUp": "Need an account? Sign up",
+  "authSwitchToSignIn": "Already have an account? Sign in",
+  "authSignOut": "Sign out",
+  "authSignedInAs": "Signed in as {email}",
+  "@authSignedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authWelcome": "Welcome",
+  "authErrorGeneric": "Something went wrong. Try again.",
+  "authSignInSuccess": "Signed in.",
+  "authSignUpSuccess": "Account created.",
+  "authRequiredToAddPlace": "Sign in to add a place.",
+  "authGoogleUnavailable": "Google Sign-In is unavailable. Use email instead.",
+  "authBackTooltip": "Back",
+  "favoritesSignInPrompt": "Sign in to save and see your favorites.",
+  "profileSignInPrompt": "Sign in to manage your account."
 }
