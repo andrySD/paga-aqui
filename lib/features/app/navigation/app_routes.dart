@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/shell/app_shell.dart';
+import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
@@ -21,6 +22,19 @@ GoRouter buildAppRouter({
     initialLocation: initialLocation ?? MapRoute.path,
     debugLogDiagnostics: debugLogDiagnostics,
   );
+}
+
+@TypedGoRoute<AuthRoute>(path: AuthRoute.path, name: AuthRoute.name)
+class AuthRoute extends GoRouteData with $AuthRoute {
+  const AuthRoute();
+
+  static const String path = '/auth';
+  static const String name = 'auth';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AuthPage();
+  }
 }
 
 @TypedStatefulShellRoute<AppShellRouteData>(
