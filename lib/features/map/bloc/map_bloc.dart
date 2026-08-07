@@ -9,11 +9,13 @@ part 'map_event.dart';
 part 'map_state.dart';
 
 class MapBloc extends Bloc<MapEvent, MapState> {
-  MapBloc(this._repository) : super(const MapState()) {
+  MapBloc(this._repository) : super(const MapState(basemapLoading: true)) {
     on<_MapEventStarted>(_onStarted);
     on<_MapEventSavePlaceRequested>(_onSavePlaceRequested);
     on<_MapEventSavePlaceHandled>(_onSavePlaceHandled);
-    on<_MapEventTileErrorReported>(_onTileErrorReported);
+    on<_MapEventMapErrorReported>(_onMapErrorReported);
+    on<_MapEventMarkerSelected>(_onMarkerSelected);
+    on<_MapEventMarkerSelectionCleared>(_onMarkerSelectionCleared);
     on<_MapEventRetryPressed>(_onRetryPressed);
     on<_MapEventMapReady>(_onMapReady);
   }
@@ -81,12 +83,32 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     emit(state.copyWith(placeSave: const UnionState.initial()));
   }
 
-  void _onTileErrorReported(
-    _MapEventTileErrorReported event,
+  void _onMapErrorReported(
+    _MapEventMapErrorReported event,
     Emitter<MapState> emit,
   ) {
-    if (state.tileError) return;
-    emit(state.copyWith(tileError: true));
+    emit(
+      state.copyWith(
+        basemapLoading: false,
+        basemapError: true,
+        basemapErrorCode: event.code,
+        mapReady: false,
+      ),
+    );
+  }
+
+  void _onMarkerSelected(
+    _MapEventMarkerSelected event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(selectedPlaceId: event.placeId));
+  }
+
+  void _onMarkerSelectionCleared(
+    _MapEventMarkerSelectionCleared event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(selectedPlaceId: null));
   }
 
   void _onRetryPressed(
@@ -95,8 +117,10 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   ) {
     emit(
       state.copyWith(
-        tileError: false,
-        tileLayerKey: state.tileLayerKey + 1,
+        basemapLoading: true,
+        basemapError: false,
+        mapReady: false,
+        selectedPlaceId: null,
         placesLoad: const UnionState.initial(),
         placeSave: const UnionState.initial(),
       ),
@@ -108,6 +132,12 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     _MapEventMapReady event,
     Emitter<MapState> emit,
   ) {
-    emit(state.copyWith(mapReady: true));
+    emit(
+      state.copyWith(
+        mapReady: true,
+        basemapLoading: false,
+        basemapError: false,
+      ),
+    );
   }
 }

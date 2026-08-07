@@ -2,6 +2,8 @@
   "@@locale": "es",
   "appTitle": "Paga Aquí",
   "mapTileLoadError": "No se pudo cargar el mapa sin conexión.",
+  "mapAndroidOnly": "El mapa sin conexión está disponible solo en Android.",
+  "mapOsmAttribution": "© OpenStreetMap contributors",
   "retry": "Reintentar",
   "zoomInTooltip": "Acercar",
   "zoomOutTooltip": "Alejar",

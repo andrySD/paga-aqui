@@ -2,6 +2,8 @@
   "@@locale": "en",
   "appTitle": "Paga Aquí",
   "mapTileLoadError": "Could not load the offline map.",
+  "mapAndroidOnly": "The offline map is available on Android only.",
+  "mapOsmAttribution": "© OpenStreetMap contributors",
   "retry": "Retry",
   "zoomInTooltip": "Zoom in",
   "zoomOutTooltip": "Zoom out",

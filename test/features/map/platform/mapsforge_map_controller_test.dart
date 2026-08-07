@@ -1,0 +1,127 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const channelName = 'com.asddev.paga_aqui/mapsforge_map_7';
+
+  late List<MethodCall> log;
+  late MapsforgeMapController controller;
+
+  setUp(() {
+    log = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel(channelName),
+      (call) async {
+        log.add(call);
+        return null;
+      },
+    );
+    controller = MapsforgeMapController(viewId: 7);
+  });
+
+  tearDown(() {
+    controller.dispose();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel(channelName), null);
+  });
+
+  test('setPlaces encodes WGS84 lat/lng payloads', () async {
+    final place = Place(
+      id: 'p1',
+      title: 'Cafe',
+      description: 'notes',
+      lat: 23.1136,
+      lng: -82.3666,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
+
+    await controller.setPlaces([place]);
+
+    expect(log, hasLength(1));
+    expect(log.single.method, 'setPlaces');
+    final args = log.single.arguments as List<dynamic>;
+    expect(args, hasLength(1));
+    final payload = args.single as Map;
+    expect(payload['id'], 'p1');
+    expect(payload['title'], 'Cafe');
+    expect(payload['lat'], 23.1136);
+    expect(payload['lng'], -82.3666);
+  });
+
+  test('zoomBy and reload forward to the platform channel', () async {
+    await controller.zoomBy(1);
+    await controller.reload();
+
+    expect(log.map((c) => c.method), ['zoomBy', 'reload']);
+    expect((log.first.arguments as Map)['delta'], 1);
+  });
+
+  test('incoming mapTap preserves lat/lng order', () async {
+    double? lat;
+    double? lng;
+    controller.onMapTap = (tappedLat, tappedLng) {
+      lat = tappedLat;
+      lng = tappedLng;
+    };
+
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+      channelName,
+      const StandardMethodCodec().encodeMethodCall(
+        const MethodCall('mapTap', <String, Object?>{
+          'lat': 23.1,
+          'lng': -82.4,
+        }),
+      ),
+      (_) {},
+    );
+
+    expect(lat, 23.1);
+    expect(lng, -82.4);
+  });
+
+  test('incoming markerTap and mapReady/mapError fire callbacks', () async {
+    var ready = false;
+    String? errorCode;
+    String? placeId;
+    controller.onMapReady = () => ready = true;
+    controller.onMapError = (code, _) => errorCode = code;
+    controller.onMarkerTap = (id) => placeId = id;
+
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final codec = const StandardMethodCodec();
+
+    await messenger.handlePlatformMessage(
+      channelName,
+      codec.encodeMethodCall(const MethodCall('mapReady')),
+      (_) {},
+    );
+    await messenger.handlePlatformMessage(
+      channelName,
+      codec.encodeMethodCall(
+        const MethodCall('mapError', <String, Object?>{
+          'code': 'mapTileLoadError',
+          'message': 'boom',
+        }),
+      ),
+      (_) {},
+    );
+    await messenger.handlePlatformMessage(
+      channelName,
+      codec.encodeMethodCall(
+        const MethodCall('markerTap', <String, Object?>{'placeId': 'abc'}),
+      ),
+      (_) {},
+    );
+
+    expect(ready, isTrue);
+    expect(errorCode, 'mapTileLoadError');
+    expect(placeId, 'abc');
+  });
+}

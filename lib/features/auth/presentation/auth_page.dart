@@ -4,12 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
+import 'package:paga_aqui/generated/fonts.gen.dart';
 
 /// Full-screen auth (outside the shell) with Google Sign-In and a back affordance.
 class AuthPage extends StatelessWidget {
   const AuthPage({super.key});
-
-  static const _displayFont = 'Fraunces';
 
   void _onBack(BuildContext context) {
     if (context.canPop()) {
@@ -47,13 +46,13 @@ class AuthPage extends StatelessWidget {
       },
       builder: (context, state) {
         final titleStyle = theme.textTheme.displaySmall?.copyWith(
-          fontFamily: _displayFont,
+          fontFamily: FontFamily.fraunces,
           fontWeight: FontWeight.w600,
           height: 1.15,
           letterSpacing: -0.5,
         );
         final subtitleStyle = theme.textTheme.titleMedium?.copyWith(
-          fontFamily: _displayFont,
+          fontFamily: FontFamily.fraunces,
           fontWeight: FontWeight.w400,
           height: 1.35,
           color: colors.inputHint,

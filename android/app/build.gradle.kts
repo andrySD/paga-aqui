@@ -37,8 +37,26 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // Mapsforge MapFile needs random-access; keep .map uncompressed in the APK.
+    androidResources {
+        noCompress += "map"
+    }
 }
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    val mapsforgeVersion = "0.29.0"
+    implementation("com.github.mapsforge.mapsforge:mapsforge-core:$mapsforgeVersion")
+    implementation("com.github.mapsforge.mapsforge:mapsforge-map:$mapsforgeVersion")
+    implementation("com.github.mapsforge.mapsforge:mapsforge-map-reader:$mapsforgeVersion")
+    implementation("com.github.mapsforge.mapsforge:mapsforge-themes:$mapsforgeVersion")
+    implementation("com.github.mapsforge.mapsforge:mapsforge-map-android:$mapsforgeVersion")
+    implementation("com.caverock:androidsvg:1.4")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    testImplementation("junit:junit:4.13.2")
 }
