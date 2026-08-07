@@ -201,17 +201,8 @@ class _AuthPageState extends State<AuthPage> {
                                 label: l10n.authEmailLabel,
                                 hint: l10n.authEmailHint,
                               ),
-                              validator: (value) {
-                                final text = value?.trim() ?? '';
-                                if (text.isEmpty) {
-                                  return l10n.authEmailRequired;
-                                }
-                                if (!text.contains('@') ||
-                                    !text.contains('.')) {
-                                  return l10n.authEmailInvalid;
-                                }
-                                return null;
-                              },
+                              validator: (value) =>
+                                  context.validateEmail(value, isRequired: true),
                             ),
                             const SizedBox(height: 16),
                             TextFormField(
