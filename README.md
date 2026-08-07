@@ -79,7 +79,11 @@ Use the `SHA1` / `SHA256` under the `debug` variant while developing.
 
 ## Offline map
 
-Bundled **cropped Shortbread vector** MBTiles (`assets/maps/cuba.mbtiles`, ~80 MB, z0–14) + Neutrino style. Initial camera fits Cuba with a floor of **z6.2** (user can zoom out to z5). See [`scripts/offline_cuba_basemap.md`](scripts/offline_cuba_basemap.md).
+Android ships a bundled **Mapsforge** Cuba basemap
+(`android/app/src/main/assets/maps/cuba.map`, ~62 MB) rendered by a native
+`MapView` inside a Flutter PlatformView. Initial camera fits Cuba with a floor
+of **z6.2** (user can zoom out to z5). See
+[`scripts/mapsforge_android_basemap.md`](scripts/mapsforge_android_basemap.md).
 
 ## Board
 
