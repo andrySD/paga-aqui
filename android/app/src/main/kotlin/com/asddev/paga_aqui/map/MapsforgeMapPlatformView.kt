@@ -123,7 +123,7 @@ class MapsforgeMapPlatformView(
                 markerLayer?.setStyle(
                     MapsforgePlaceMarkerLayer.MarkerStyle(
                         markerColor = parseColor(args?.get("markerColor"), Color.parseColor("#1565C0")),
-                        labelBackground = parseColor(args?.get("labelBackground"), Color.parseColor("#F2FFFFFF")),
+                        labelBackground = parseColor(args?.get("labelBackground"), Color.parseColor("#FFFFFFFF")),
                         labelForeground = parseColor(args?.get("labelForeground"), Color.parseColor("#1C1B1F")),
                         shadowColor = parseColor(args?.get("shadowColor"), Color.parseColor("#28000000")),
                     ),
