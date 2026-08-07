@@ -77,6 +77,10 @@ Use the `SHA1` / `SHA256` under the `debug` variant while developing.
 - **Adding a place** requires a signed-in session; otherwise the app opens the auth screen.
 - Auth screen: Google Sign-In only; session persists across restarts via `supabase_flutter`.
 
+## Offline map
+
+Bundled **cropped Shortbread vector** MBTiles (`assets/maps/cuba.mbtiles`, ~80 MB, z0–14) + Neutrino style. Initial camera fits Cuba with a floor of **z6.2** (user can zoom out to z5). See [`scripts/offline_cuba_basemap.md`](scripts/offline_cuba_basemap.md).
+
 ## Board
 
 Seguimiento en el [Project Paga Aquí](https://github.com/users/andrySD/projects/2) (`Blocked` · `Todo` · `In Progress` · `Done`).

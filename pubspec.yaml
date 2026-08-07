@@ -7,6 +7,7 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
+  executor_lib: ^1.1.2
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -22,7 +23,13 @@ dependencies:
   intl: ^0.20.2
   json_annotation: ^4.12.0
   latlong2: ^0.10.1
+  mbtiles: ^0.2.0
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  sqlite3_flutter_libs: ^0.5.39
   supabase_flutter: ^2.17.1
+  vector_map_tiles: 9.0.0-beta.11
+  vector_tile_renderer: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -34,6 +41,7 @@ dev_dependencies:
   go_router_builder: ^4.2.0
   json_serializable: ^6.14.1
   build_runner: ^2.15.1
+  crypto: ^3.0.6
 
 flutter:
   uses-material-design: true
@@ -41,6 +49,8 @@ flutter:
   assets:
     - .env
     - assets/images/
+    - assets/maps/cuba.mbtiles
+    - assets/maps/styles/neutrino.json
   fonts:
     - family: Fraunces
       fonts:
@@ -57,3 +67,4 @@ flutter_gen:
     exclude:
       - .env
       - assets/fonts/**
+      - assets/maps/**

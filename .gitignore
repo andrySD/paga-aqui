@@ -121,3 +121,6 @@ app.*.symbols
 
 # Local env (see README)
 .env
+
+# Offline basemap build intermediates (keep assets/maps/cuba.mbtiles)
+scripts/.build/

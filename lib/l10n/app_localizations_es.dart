@@ -12,7 +12,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'Paga Aquí';
 
   @override
-  String get mapTileLoadError => 'No se pudieron cargar los tiles del mapa.';
+  String get mapTileLoadError => 'No se pudo cargar el mapa sin conexión.';
 
   @override
   String get retry => 'Reintentar';
