@@ -1,0 +1,102 @@
+import 'package:flutter/services.dart';
+import 'package:paga_aqui/data/models/place/place.dart';
+
+/// Dart side of the per-view Mapsforge MethodChannel.
+class MapsforgeMapController {
+  MapsforgeMapController({
+    required int viewId,
+    BinaryMessenger? binaryMessenger,
+  }) : _channel = MethodChannel(
+          'com.asddev.paga_aqui/mapsforge_map_$viewId',
+          const StandardMethodCodec(),
+          binaryMessenger,
+        ) {
+    _channel.setMethodCallHandler(_onMethodCall);
+  }
+
+  final MethodChannel _channel;
+
+  VoidCallback? onMapReady;
+  void Function(String code, String message)? onMapError;
+  void Function(double lat, double lng)? onMapTap;
+  void Function(String placeId)? onMarkerTap;
+
+  Future<void> setPlaces(List<Place> places) {
+    return _channel.invokeMethod<void>(
+      'setPlaces',
+      [
+        for (final place in places)
+          <String, Object?>{
+            'id': place.id,
+            'title': place.title,
+            'lat': place.lat,
+            'lng': place.lng,
+          },
+      ],
+    );
+  }
+
+  Future<void> zoomBy(double delta) {
+    return _channel.invokeMethod<void>('zoomBy', <String, Object?>{
+      'delta': delta,
+    });
+  }
+
+  Future<void> reload() => _channel.invokeMethod<void>('reload');
+
+  Future<void> setMarkerStyle({
+    required int markerColor,
+    required int labelBackground,
+    required int labelForeground,
+    required int shadowColor,
+  }) {
+    return _channel.invokeMethod<void>('setMarkerStyle', <String, Object?>{
+      'markerColor': markerColor,
+      'labelBackground': labelBackground,
+      'labelForeground': labelForeground,
+      'shadowColor': shadowColor,
+    });
+  }
+
+  Future<void> _onMethodCall(MethodCall call) async {
+    switch (call.method) {
+      case 'mapReady':
+        onMapReady?.call();
+      case 'mapError':
+        final args = call.arguments;
+        if (args is Map) {
+          onMapError?.call(
+            args['code']?.toString() ?? 'mapTileLoadError',
+            args['message']?.toString() ?? '',
+          );
+        } else {
+          onMapError?.call('mapTileLoadError', '');
+        }
+      case 'mapTap':
+        final args = call.arguments;
+        if (args is Map) {
+          final lat = (args['lat'] as num?)?.toDouble();
+          final lng = (args['lng'] as num?)?.toDouble();
+          if (lat != null && lng != null) {
+            onMapTap?.call(lat, lng);
+          }
+        }
+      case 'markerTap':
+        final args = call.arguments;
+        if (args is Map) {
+          final placeId = args['placeId']?.toString();
+          if (placeId != null && placeId.isNotEmpty) {
+            onMarkerTap?.call(placeId);
+          }
+        }
+    }
+  }
+
+  void dispose() {
+    _channel.setMethodCallHandler(null);
+    onMapReady = null;
+    onMapError = null;
+    onMapTap = null;
+    onMarkerTap = null;
+  }
+}
