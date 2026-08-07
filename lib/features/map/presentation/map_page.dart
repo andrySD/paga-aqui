@@ -12,6 +12,7 @@ import 'package:paga_aqui/features/map/data/cuba_basemap.dart';
 import 'package:paga_aqui/features/map/data/cuba_basemap_loader.dart';
 import 'package:paga_aqui/features/map/data/mbtiles_vector_tile_provider.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
+import 'package:paga_aqui/features/map/presentation/place_marker.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_tile_renderer/vector_tile_renderer.dart';
 
@@ -101,9 +102,10 @@ class _MapPageState extends State<MapPage> {
       for (final place in places)
         Marker(
           point: LatLng(place.lat, place.lng),
-          width: 40,
-          height: 40,
-          child: Icon(Icons.location_on, color: color, size: 36),
+          width: PlaceMarker.markerWidth,
+          height: PlaceMarker.markerHeight,
+          alignment: Alignment.bottomCenter,
+          child: PlaceMarker(place: place, markerColor: color),
         ),
     ];
   }
