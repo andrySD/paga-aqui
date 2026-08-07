@@ -26,18 +26,6 @@ enum AppError {
   /// Credential does not correspond to the expected user.
   userMismatch('user-mismatch'),
 
-  /// Wrong email/password (Supabase).
-  invalidCredentials('invalid_credentials'),
-
-  /// Email already registered (Supabase signup).
-  emailExists('email_exists'),
-
-  /// User already registered (Supabase).
-  userAlreadyExists('user_already_exists'),
-
-  /// Password too weak (Supabase).
-  weakPassword('weak_password'),
-
   /// Too many auth requests (Supabase).
   overRequestRateLimit('over_request_rate_limit'),
 
