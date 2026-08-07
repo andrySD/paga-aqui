@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Fetch BBBike Shortbread vector MBTiles for Cuba into assets/maps/cuba.mbtiles
+# Fetch BBBike Shortbread vector MBTiles for Cuba, crop to app bounds, and
+# install into assets/maps/cuba.mbtiles.
 # See scripts/offline_cuba_basemap.md
 set -euo pipefail
 
@@ -22,7 +23,16 @@ if [[ -z "$MB" ]]; then
   exit 1
 fi
 
-cp "$MB" "$ROOT/assets/maps/cuba.mbtiles"
+# Keep an uncropped copy for audit / re-crop without re-download.
+RAW="$BUILD/cuba-shortbread-raw.mbtiles"
+cp "$MB" "$RAW"
+ls -lh "$RAW"
+
+echo "==> Crop to Cuba bounds (+1 tile margin)"
+python3 "$ROOT/scripts/crop_cuba_shortbread_mbtiles.py" \
+  --input "$RAW" \
+  --output "$ROOT/assets/maps/cuba.mbtiles"
+
 ls -lh "$ROOT/assets/maps/cuba.mbtiles"
 echo "Done. Bump CubaBasemap.assetVersion in lib/features/map/data/cuba_basemap.dart before shipping."
 echo "Ensure Git LFS tracks assets/maps/*.mbtiles (git lfs track 'assets/maps/*.mbtiles')."
