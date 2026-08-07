@@ -211,6 +211,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get navProfile;
+
+  /// No description provided for @authSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInTitle;
+
+  /// No description provided for @authPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paga Aquí'**
+  String get authPageTitle;
+
+  /// No description provided for @authPageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to add places and save favorites.'**
+  String get authPageSubtitle;
+
+  /// No description provided for @authSignInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authSignInWithGoogle;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
+
+  /// No description provided for @authSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String authSignedInAs(String email);
+
+  /// No description provided for @authWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get authWelcome;
+
+  /// No description provided for @authSignInSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in.'**
+  String get authSignInSuccess;
+
+  /// No description provided for @authRequiredToAddPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to add a place.'**
+  String get authRequiredToAddPlace;
+
+  /// No description provided for @authBackTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get authBackTooltip;
+
+  /// No description provided for @favoritesSignInPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save and see your favorites.'**
+  String get favoritesSignInPrompt;
+
+  /// No description provided for @profileSignInPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to manage your account.'**
+  String get profileSignInPrompt;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred. Please try again.'**
+  String get errorUnknown;
+
+  /// No description provided for @errorNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection error. Please check your internet and try again.'**
+  String get errorNetworkFailed;
+
+  /// No description provided for @errorAuthPopupClose.
+  ///
+  /// In en, this message translates to:
+  /// **'The Google Sign-In window was closed before completion.'**
+  String get errorAuthPopupClose;
+
+  /// No description provided for @errorGoogleSignInInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sign-In was interrupted. Please try again.'**
+  String get errorGoogleSignInInterrupted;
+
+  /// No description provided for @errorGoogleSignInClientConfigurationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sign-In is not configured correctly.'**
+  String get errorGoogleSignInClientConfigurationError;
+
+  /// No description provided for @errorGoogleSignInProviderConfigurationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sign-In is unavailable right now.'**
+  String get errorGoogleSignInProviderConfigurationError;
+
+  /// No description provided for @errorGoogleSignInUiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not show the Google Sign-In screen.'**
+  String get errorGoogleSignInUiUnavailable;
+
+  /// No description provided for @errorUserMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account does not match the expected user.'**
+  String get errorUserMismatch;
+
+  /// No description provided for @errorOverRequestRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait and try again.'**
+  String get errorOverRequestRateLimit;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired or needs internet. Sign in again to continue.'**
+  String get errorSessionExpired;
 }
 
 class _AppLocalizationsDelegate

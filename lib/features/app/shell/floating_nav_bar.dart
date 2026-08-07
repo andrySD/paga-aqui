@@ -1,8 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:paga_aqui/extensions/color_scheme_extension.dart';
-import 'package:paga_aqui/extensions/l10n_extension.dart';
+import 'package:paga_aqui/extensions/build_context_extension.dart';
 
 /// Floating frosted (liquid-glass style) bottom navigation bar.
 class FloatingNavBar extends StatelessWidget {

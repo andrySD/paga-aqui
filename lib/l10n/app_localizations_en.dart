@@ -64,4 +64,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navProfile => 'Profile';
+
+  @override
+  String get authSignInTitle => 'Sign in';
+
+  @override
+  String get authPageTitle => 'Paga Aquí';
+
+  @override
+  String get authPageSubtitle =>
+      'Sign in with Google to add places and save favorites.';
+
+  @override
+  String get authSignInWithGoogle => 'Continue with Google';
+
+  @override
+  String get authSignOut => 'Sign out';
+
+  @override
+  String authSignedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get authWelcome => 'Welcome';
+
+  @override
+  String get authSignInSuccess => 'Signed in.';
+
+  @override
+  String get authRequiredToAddPlace => 'Sign in to add a place.';
+
+  @override
+  String get authBackTooltip => 'Back';
+
+  @override
+  String get favoritesSignInPrompt => 'Sign in to save and see your favorites.';
+
+  @override
+  String get profileSignInPrompt => 'Sign in to manage your account.';
+
+  @override
+  String get errorUnknown => 'An unexpected error occurred. Please try again.';
+
+  @override
+  String get errorNetworkFailed =>
+      'Connection error. Please check your internet and try again.';
+
+  @override
+  String get errorAuthPopupClose =>
+      'The Google Sign-In window was closed before completion.';
+
+  @override
+  String get errorGoogleSignInInterrupted =>
+      'Google Sign-In was interrupted. Please try again.';
+
+  @override
+  String get errorGoogleSignInClientConfigurationError =>
+      'Google Sign-In is not configured correctly.';
+
+  @override
+  String get errorGoogleSignInProviderConfigurationError =>
+      'Google Sign-In is unavailable right now.';
+
+  @override
+  String get errorGoogleSignInUiUnavailable =>
+      'Could not show the Google Sign-In screen.';
+
+  @override
+  String get errorUserMismatch =>
+      'This Google account does not match the expected user.';
+
+  @override
+  String get errorOverRequestRateLimit =>
+      'Too many attempts. Please wait and try again.';
+
+  @override
+  String get errorSessionExpired =>
+      'Your session expired or needs internet. Sign in again to continue.';
 }

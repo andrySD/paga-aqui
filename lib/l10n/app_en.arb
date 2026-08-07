@@ -18,5 +18,34 @@
   "cancel": "Cancel",
   "navMap": "Map",
   "navFavorites": "Favorites",
-  "navProfile": "Profile"
+  "navProfile": "Profile",
+  "authSignInTitle": "Sign in",
+  "authPageTitle": "Paga Aquí",
+  "authPageSubtitle": "Sign in with Google to add places and save favorites.",
+  "authSignInWithGoogle": "Continue with Google",
+  "authSignOut": "Sign out",
+  "authSignedInAs": "Signed in as {email}",
+  "@authSignedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authWelcome": "Welcome",
+  "authSignInSuccess": "Signed in.",
+  "authRequiredToAddPlace": "Sign in to add a place.",
+  "authBackTooltip": "Back",
+  "favoritesSignInPrompt": "Sign in to save and see your favorites.",
+  "profileSignInPrompt": "Sign in to manage your account.",
+  "errorUnknown": "An unexpected error occurred. Please try again.",
+  "errorNetworkFailed": "Connection error. Please check your internet and try again.",
+  "errorAuthPopupClose": "The Google Sign-In window was closed before completion.",
+  "errorGoogleSignInInterrupted": "Google Sign-In was interrupted. Please try again.",
+  "errorGoogleSignInClientConfigurationError": "Google Sign-In is not configured correctly.",
+  "errorGoogleSignInProviderConfigurationError": "Google Sign-In is unavailable right now.",
+  "errorGoogleSignInUiUnavailable": "Could not show the Google Sign-In screen.",
+  "errorUserMismatch": "This Google account does not match the expected user.",
+  "errorOverRequestRateLimit": "Too many attempts. Please wait and try again.",
+  "errorSessionExpired": "Your session expired or needs internet. Sign in again to continue."
 }

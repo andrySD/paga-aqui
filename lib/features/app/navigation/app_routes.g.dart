@@ -6,7 +6,34 @@ part of 'app_routes.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$appShellRouteData];
+List<RouteBase> get $appRoutes => [$authRoute, $appShellRouteData];
+
+RouteBase get $authRoute => GoRouteData.$route(
+  path: '/auth',
+  name: 'auth',
+  hasOverriddenOnExit: false,
+  factory: $AuthRoute._fromState,
+);
+
+mixin $AuthRoute on GoRouteData {
+  static AuthRoute _fromState(GoRouterState state) => const AuthRoute();
+
+  @override
+  String get location => GoRouteData.$location('/auth');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
 
 RouteBase get $appShellRouteData => StatefulShellRouteData.$route(
   factory: $AppShellRouteDataExtension._fromState,

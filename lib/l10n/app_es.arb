@@ -18,5 +18,34 @@
   "cancel": "Cancelar",
   "navMap": "Mapa",
   "navFavorites": "Favoritos",
-  "navProfile": "Perfil"
+  "navProfile": "Perfil",
+  "authSignInTitle": "Iniciar sesión",
+  "authPageTitle": "Paga Aquí",
+  "authPageSubtitle": "Inicia sesión con Google para agregar lugares y guardar favoritos.",
+  "authSignInWithGoogle": "Continuar con Google",
+  "authSignOut": "Cerrar sesión",
+  "authSignedInAs": "Sesión iniciada como {email}",
+  "@authSignedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authWelcome": "Bienvenido",
+  "authSignInSuccess": "Sesión iniciada.",
+  "authRequiredToAddPlace": "Inicia sesión para agregar un lugar.",
+  "authBackTooltip": "Atrás",
+  "favoritesSignInPrompt": "Inicia sesión para guardar y ver tus favoritos.",
+  "profileSignInPrompt": "Inicia sesión para gestionar tu cuenta.",
+  "errorUnknown": "Ocurrió un error inesperado. Por favor, intenta de nuevo.",
+  "errorNetworkFailed": "Error de conexión. Verifica tu internet e intenta de nuevo.",
+  "errorAuthPopupClose": "La ventana de inicio de sesión con Google se cerró antes de completarse.",
+  "errorGoogleSignInInterrupted": "El inicio de sesión con Google se interrumpió. Intenta de nuevo.",
+  "errorGoogleSignInClientConfigurationError": "La configuración del inicio de sesión con Google no es válida.",
+  "errorGoogleSignInProviderConfigurationError": "El inicio de sesión con Google no está disponible.",
+  "errorGoogleSignInUiUnavailable": "No se pudo mostrar la pantalla de inicio de sesión con Google.",
+  "errorUserMismatch": "Esta cuenta de Google no coincide con el usuario esperado.",
+  "errorOverRequestRateLimit": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+  "errorSessionExpired": "Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar."
 }
