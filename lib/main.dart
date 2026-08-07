@@ -86,6 +86,7 @@ class _MainAppState extends State<MainApp> {
             seedColor: AppColorScheme.light.markerColor,
           ),
           extensions: const [AppColorScheme.light],
+          scrollbarTheme: AppColorScheme.light.scrollbarTheme,
         ),
         darkTheme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
@@ -93,6 +94,7 @@ class _MainAppState extends State<MainApp> {
             brightness: Brightness.dark,
           ),
           extensions: const [AppColorScheme.dark],
+          scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
         ),
         routerConfig: _router,
       ),
