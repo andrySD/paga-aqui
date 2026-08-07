@@ -12,6 +12,7 @@ import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
+import 'package:paga_aqui/features/map/data/cuba_basemap_loader.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -47,6 +48,9 @@ Future<void> main() async {
   );
 
   await initInjection();
+
+  // Overlap Shortbread install + Neutrino theme parse with first frames.
+  CubaBasemapLoader.prewarm();
 
   runApp(const MainApp());
 }
