@@ -156,7 +156,11 @@ class _CreatePlaceSheetState extends State<CreatePlaceSheet> {
       listener: (context, state) {
         final save = state.placeSave;
         if (save.isError) {
-          context.showSnackbar(l10n.mapPlaceSaveError, isError: true);
+          final code = save.errorCode;
+          final message = code.isNotEmpty
+              ? context.localizeError(code: code)
+              : l10n.mapPlaceSaveError;
+          context.showSnackbar(message, isError: true);
           context.read<MapBloc>().add(const MapEvent.savePlaceHandled());
           return;
         }
