@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
-import 'package:paga_aqui/extensions/l10n_extension.dart';
+import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -47,30 +50,34 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      onGenerateTitle: (context) => context.l10n.appTitle,
-      debugShowCheckedModeBanner: false,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColorScheme.light.markerColor,
+    return BlocProvider(
+      create: (_) => AuthBloc(di<AuthRepository>())
+        ..add(const AuthEvent.started()),
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => context.l10n.appTitle,
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppColorScheme.light.markerColor,
+          ),
+          extensions: const [AppColorScheme.light],
         ),
-        extensions: const [AppColorScheme.light],
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColorScheme.dark.markerColor,
-          brightness: Brightness.dark,
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppColorScheme.dark.markerColor,
+            brightness: Brightness.dark,
+          ),
+          extensions: const [AppColorScheme.dark],
         ),
-        extensions: const [AppColorScheme.dark],
+        routerConfig: _router,
       ),
-      routerConfig: _router,
     );
   }
 }
