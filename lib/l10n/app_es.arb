@@ -62,5 +62,6 @@
   "errorInvalidCredentials": "Correo o contraseña incorrectos.",
   "errorEmailExists": "Ya existe una cuenta con este correo.",
   "errorWeakPassword": "Elige una contraseña más segura.",
-  "errorOverRequestRateLimit": "Demasiados intentos. Espera un momento e inténtalo de nuevo."
+  "errorOverRequestRateLimit": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+  "errorSessionExpired": "Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar."
 }

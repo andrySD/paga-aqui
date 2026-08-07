@@ -433,6 +433,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many attempts. Please wait and try again.'**
   String get errorOverRequestRateLimit;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired or needs internet. Sign in again to continue.'**
+  String get errorSessionExpired;
 }
 
 class _AppLocalizationsDelegate

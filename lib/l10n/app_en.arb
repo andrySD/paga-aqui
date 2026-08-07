@@ -62,5 +62,6 @@
   "errorInvalidCredentials": "Incorrect email or password.",
   "errorEmailExists": "An account with this email already exists.",
   "errorWeakPassword": "Choose a stronger password.",
-  "errorOverRequestRateLimit": "Too many attempts. Please wait and try again."
+  "errorOverRequestRateLimit": "Too many attempts. Please wait and try again.",
+  "errorSessionExpired": "Your session expired or needs internet. Sign in again to continue."
 }

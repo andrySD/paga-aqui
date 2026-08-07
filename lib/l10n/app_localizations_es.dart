@@ -188,4 +188,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorOverRequestRateLimit =>
       'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get errorSessionExpired =>
+      'Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar.';
 }
