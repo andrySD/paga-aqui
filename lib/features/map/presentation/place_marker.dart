@@ -34,6 +34,9 @@ class PlaceMarker extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.placeLabelBackground,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: colors.placeLabelForeground.withValues(alpha: 0.16),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: colors.navBarShadow,
@@ -43,7 +46,7 @@ class PlaceMarker extends StatelessWidget {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               child: Text(
                 place.title,
                 maxLines: 1,
@@ -57,7 +60,12 @@ class PlaceMarker extends StatelessWidget {
               ),
             ),
           ),
-          Icon(Icons.location_on, color: markerColor, size: _pinSize),
+          const SizedBox(height: 2),
+          Icon(
+            Icons.location_on,
+            color: markerColor,
+            size: _pinSize,
+          ),
         ],
       ),
     );

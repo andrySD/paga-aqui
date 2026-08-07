@@ -35,7 +35,7 @@ class MapsforgePlaceMarkerLayer(
 
     data class MarkerStyle(
         val markerColor: Int = Color.parseColor("#1565C0"),
-        val labelBackground: Int = Color.parseColor("#F2FFFFFF"),
+        val labelBackground: Int = Color.parseColor("#FFFFFFFF"),
         val labelForeground: Int = Color.parseColor("#1C1B1F"),
         val shadowColor: Int = Color.parseColor("#28000000"),
     )
@@ -56,6 +56,9 @@ class MapsforgePlaceMarkerLayer(
                 lng = marker.latLong.longitude,
             )
         }
+        // Clear so setPlaces rebuilds bitmaps with the new style (same coords/titles
+        // would otherwise hit the unchanged-place early-continue).
+        clear()
         setPlaces(snapshot)
     }
 
@@ -125,11 +128,14 @@ class MapsforgePlaceMarkerLayer(
     private fun createMarkerBitmap(title: String): MfBitmap {
         val density = mapView.model.displayModel.scaleFactor
         val pinSize = (36f * density).toInt().coerceAtLeast(24)
-        val labelMaxWidth = (112f * density).toInt()
-        val paddingH = (8f * density).toInt()
-        val paddingV = (3f * density).toInt()
+        val labelMaxWidth = (160f * density).toInt()
+        val paddingH = (10f * density).toInt()
+        val paddingV = (4f * density).toInt()
         val corner = 8f * density
         val gap = (2f * density).toInt()
+        val pinStrokeWidth = 2f * density
+        val shadowOffset = 1.5f * density
+        val edgePad = (pinStrokeWidth + 1f * density).toInt()
 
         val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = markerStyle.labelForeground
@@ -148,7 +154,10 @@ class MapsforgePlaceMarkerLayer(
         val textHeight = textPaint.fontMetrics.let { it.descent - it.ascent }
         val labelWidth = (textWidth + paddingH * 2).toInt().coerceAtLeast(pinSize)
         val labelHeight = (textHeight + paddingV * 2).toInt()
-        val width = maxOf(labelWidth, pinSize)
+        val contentWidth = maxOf(labelWidth, pinSize)
+        val width = contentWidth + edgePad * 2
+        // Tip stays flush with bitmap bottom so Marker verticalOffset (-height/2) keeps
+        // the hotspot on the geographic point.
         val height = labelHeight + gap + pinSize
 
         val androidBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -161,15 +170,36 @@ class MapsforgePlaceMarkerLayer(
             labelLeft + labelWidth,
             labelHeight.toFloat(),
         )
+        val shadowRect = RectF(labelRect).apply { offset(0f, shadowOffset) }
         val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = markerStyle.shadowColor
-            setShadowLayer(6f * density, 0f, 1f * density, markerStyle.shadowColor)
+            style = Paint.Style.FILL
         }
-        canvas.drawRoundRect(labelRect, corner, corner, shadowPaint)
+        canvas.drawRoundRect(shadowRect, corner, corner, shadowPaint)
+
+        val opaqueLabelBg = Color.argb(
+            255,
+            Color.red(markerStyle.labelBackground),
+            Color.green(markerStyle.labelBackground),
+            Color.blue(markerStyle.labelBackground),
+        )
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = markerStyle.labelBackground
+            color = opaqueLabelBg
+            style = Paint.Style.FILL
         }
         canvas.drawRoundRect(labelRect, corner, corner, bgPaint)
+
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(
+                40,
+                Color.red(markerStyle.labelForeground),
+                Color.green(markerStyle.labelForeground),
+                Color.blue(markerStyle.labelForeground),
+            )
+            style = Paint.Style.STROKE
+            strokeWidth = 1f * density
+        }
+        canvas.drawRoundRect(labelRect, corner, corner, borderPaint)
 
         val textX = labelLeft + paddingH
         val textY = paddingV - textPaint.fontMetrics.ascent
@@ -177,21 +207,84 @@ class MapsforgePlaceMarkerLayer(
 
         val pinCx = width / 2f
         val pinTop = (labelHeight + gap).toFloat()
-        val pinPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = markerStyle.markerColor
-        }
-        val path = Path()
-        val r = pinSize * 0.38f
+        val tipY = pinTop + pinSize
+        val r = pinSize * 0.36f
         val cy = pinTop + r
-        path.addCircle(pinCx, cy, r, Path.Direction.CW)
-        path.moveTo(pinCx - r * 0.65f, cy + r * 0.5f)
-        path.lineTo(pinCx, pinTop + pinSize)
-        path.lineTo(pinCx + r * 0.65f, cy + r * 0.5f)
-        path.close()
-        canvas.drawPath(path, pinPaint)
-        val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-        canvas.drawCircle(pinCx, cy, r * 0.35f, holePaint)
+
+        // Classic GPS teardrop: circle ∪ triangle as one solid region (no holes).
+        val head = Path().apply {
+            addCircle(pinCx, cy, r, Path.Direction.CW)
+        }
+        val point = Path().apply {
+            moveTo(pinCx - r * 0.72f, cy + r * 0.35f)
+            lineTo(pinCx, tipY)
+            lineTo(pinCx + r * 0.72f, cy + r * 0.35f)
+            close()
+        }
+        val pinPath = Path().apply {
+            op(head, point, Path.Op.UNION)
+            fillType = Path.FillType.WINDING
+        }
+
+        val opaquePin = Color.argb(
+            255,
+            Color.red(markerStyle.markerColor),
+            Color.green(markerStyle.markerColor),
+            Color.blue(markerStyle.markerColor),
+        )
+
+        // White outline behind the solid fill for contrast on any basemap color.
+        val pinOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+        val outlinePath = Path(pinPath)
+        // Expand visually by stroking then filling the same silhouette.
+        val outlineStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = pinStrokeWidth * 2f
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
+        }
+        canvas.drawPath(outlinePath, outlineStroke)
+        canvas.drawPath(outlinePath, pinOutline)
+
+        val pinPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = opaquePin
+            style = Paint.Style.FILL
+            isDither = false
+        }
+        canvas.drawPath(pinPath, pinPaint)
+
+        // Solid white center (typical GPS pin), not a "hole" into the map.
+        val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(pinCx, cy, r * 0.32f, holePaint)
+
+        forceNearOpaque(androidBitmap)
 
         return AndroidBitmap(androidBitmap)
+    }
+
+    /**
+     * Anti-aliased edges stay soft; semi-transparent fill pixels (a common source of
+     * "see-through" pins on Mapsforge) are snapped to fully opaque.
+     */
+    private fun forceNearOpaque(bitmap: Bitmap) {
+        val w = bitmap.width
+        val h = bitmap.height
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            val a = p ushr 24 and 0xFF
+            if (a in 1..254) {
+                pixels[i] = if (a >= 64) (p or 0xFF000000.toInt()) else 0
+            }
+        }
+        bitmap.setPixels(pixels, 0, w, 0, 0, w, h)
     }
 }
