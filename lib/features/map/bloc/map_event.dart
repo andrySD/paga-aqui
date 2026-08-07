@@ -3,6 +3,10 @@ part of 'map_bloc.dart';
 @freezed
 class MapEvent with _$MapEvent {
   const factory MapEvent.started() = _MapEventStarted;
+  const factory MapEvent.placesRefreshRequested() =
+      _MapEventPlacesRefreshRequested;
+  const factory MapEvent.placesRefreshHintDismissed() =
+      _MapEventPlacesRefreshHintDismissed;
   const factory MapEvent.mapReady() = _MapEventMapReady;
   const factory MapEvent.mapErrorReported({
     @Default('mapTileLoadError') String code,

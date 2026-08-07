@@ -30,7 +30,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zoomOutTooltip => 'Zoom out';
 
   @override
+  String get refreshPlacesTooltip => 'Refresh places';
+
+  @override
   String get mapPlacesLoadError => 'Could not load saved places.';
+
+  @override
+  String get mapPlacesRefreshSuccess => 'Places updated.';
+
+  @override
+  String get mapPlacesRefreshError =>
+      'Could not update places. Showing places saved on this device.';
+
+  @override
+  String get mapPlacesRefreshHint => 'Tap to update places from the internet.';
 
   @override
   String get mapPlaceSaveError => 'Could not save the place.';

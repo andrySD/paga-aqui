@@ -1,16 +1,33 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:paga_aqui/data/providers/auth/auth_supabase_provider.dart';
+import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:paga_aqui/data/providers/places/places_supabase_provider.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository_impl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final di = GetIt.instance;
 
 Future<void> initInjection() async {
+  final prefs = await SharedPreferences.getInstance();
+  di.registerSingleton<SharedPreferences>(prefs);
+  di.registerLazySingleton<FlutterSecureStorage>(
+    () => const FlutterSecureStorage(
+      aOptions: AndroidOptions(),
+    ),
+  );
+  di.registerLazySingleton<PlacesLocalCache>(
+    () => PlacesLocalCache(
+      secureStorage: di<FlutterSecureStorage>(),
+      prefs: di<SharedPreferences>(),
+    ),
+  );
+
   di.registerLazySingleton<AuthProvider>(AuthSupabaseProvider.new);
   di.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(di<AuthProvider>()),
@@ -18,6 +35,9 @@ Future<void> initInjection() async {
 
   di.registerLazySingleton<PlacesProvider>(PlacesSupabaseProvider.new);
   di.registerLazySingleton<PlacesRepository>(
-    () => PlacesRepositoryImpl(di<PlacesProvider>()),
+    () => PlacesRepositoryImpl(
+      di<PlacesProvider>(),
+      di<PlacesLocalCache>(),
+    ),
   );
 }

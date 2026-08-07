@@ -143,6 +143,26 @@ class _MapPageState extends State<MapPage> {
           },
         ),
         BlocListener<MapBloc, MapState>(
+          listenWhen: (previous, current) {
+            final wasLoading = previous.placesRefresh.isLoading;
+            final nowError = current.placesRefresh.isError;
+            final nowSuccess = current.placesRefresh.isData ||
+                current.placesRefresh.isEmpty;
+            return wasLoading && (nowError || nowSuccess);
+          },
+          listener: (context, state) {
+            if (state.placesRefresh.isError) {
+              final code = state.placesRefresh.errorCode;
+              final message = code.isNotEmpty
+                  ? context.localizeError(code: code)
+                  : l10n.mapPlacesRefreshError;
+              context.showSnackbar(message, isError: true);
+              return;
+            }
+            context.showSnackbar(l10n.mapPlacesRefreshSuccess);
+          },
+        ),
+        BlocListener<MapBloc, MapState>(
           listenWhen: (previous, current) =>
               previous.places != current.places && current.mapReady,
           listener: (context, state) {
@@ -163,6 +183,7 @@ class _MapPageState extends State<MapPage> {
       ],
       child: BlocBuilder<MapBloc, MapState>(
         builder: (context, state) {
+          final refreshing = state.placesRefresh.isLoading;
           return Scaffold(
             body: Stack(
               children: [
@@ -242,6 +263,55 @@ class _MapPageState extends State<MapPage> {
                     ),
                   ),
                 ),
+                if (isAndroid && state.showPlacesRefreshHint)
+                  Positioned(
+                    right: 72,
+                    bottom: MediaQuery.paddingOf(context).bottom + 108 + 96,
+                    left: 16,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Material(
+                        color: colors.placeLabelBackground,
+                        elevation: 2,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l10n.mapPlacesRefreshHint,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: colors.placeLabelForeground,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                tooltip: l10n.close,
+                                onPressed: () {
+                                  context.read<MapBloc>().add(
+                                        const MapEvent
+                                            .placesRefreshHintDismissed(),
+                                      );
+                                },
+                                icon: Icon(
+                                  Icons.close,
+                                  size: 18,
+                                  color: colors.placeLabelForeground,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (isAndroid)
                   Positioned(
                     right: 16,
@@ -249,6 +319,28 @@ class _MapPageState extends State<MapPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        FloatingActionButton.small(
+                          heroTag: 'refresh_places',
+                          tooltip: l10n.refreshPlacesTooltip,
+                          onPressed: refreshing
+                              ? null
+                              : () {
+                                  context.read<MapBloc>().add(
+                                        const MapEvent.placesRefreshRequested(),
+                                      );
+                                },
+                          child: refreshing
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: colors.markerColor,
+                                  ),
+                                )
+                              : const Icon(Icons.refresh),
+                        ),
+                        const SizedBox(height: 8),
                         FloatingActionButton.small(
                           heroTag: 'zoom_in',
                           tooltip: l10n.zoomInTooltip,
