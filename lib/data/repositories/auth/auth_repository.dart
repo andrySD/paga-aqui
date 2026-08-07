@@ -10,15 +10,5 @@ abstract class AuthRepository {
 
   Future<UnionState<User>> signInWithGoogle();
 
-  Future<UnionState<User>> signInWithEmail({
-    required String email,
-    required String password,
-  });
-
-  Future<UnionState<User>> signUpWithEmail({
-    required String email,
-    required String password,
-  });
-
   Future<UnionState<bool>> signOut();
 }

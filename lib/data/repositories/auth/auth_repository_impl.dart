@@ -27,26 +27,6 @@ class AuthRepositoryImpl implements AuthRepository {
       );
 
   @override
-  Future<UnionState<User>> signInWithEmail({
-    required String email,
-    required String password,
-  }) =>
-      _mapAuthResponse(
-        () => _provider.signInWithEmail(email: email, password: password),
-        actionName: 'signInWithEmail',
-      );
-
-  @override
-  Future<UnionState<User>> signUpWithEmail({
-    required String email,
-    required String password,
-  }) =>
-      _mapAuthResponse(
-        () => _provider.signUpWithEmail(email: email, password: password),
-        actionName: 'signUpWithEmail',
-      );
-
-  @override
   Future<UnionState<bool>> signOut() async {
     try {
       await _provider.signOut();
