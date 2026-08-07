@@ -63,13 +63,14 @@ class _MapPageState extends State<MapPage> {
           current.placesLoad.isError,
       listener: (context, state) {
         if (state.placesLoad.isError) {
-          context.showSnackbar(l10n.mapPlacesLoadError, isError: true);
+          final code = state.placesLoad.errorCode;
+          final message = code.isNotEmpty
+              ? context.localizeError(code: code)
+              : l10n.mapPlacesLoadError;
+          context.showSnackbar(message, isError: true);
         }
       },
       builder: (context, state) {
-        final isLoadingPlaces =
-            state.placesLoad.isLoading || state.placesLoad.isInitial;
-
         return Scaffold(
           body: Stack(
             children: [
@@ -120,7 +121,8 @@ class _MapPageState extends State<MapPage> {
                   ),
                 ],
               ),
-              if (!state.mapReady || isLoadingPlaces)
+              // Do not block the map on places fetch — Cuba internet can be slow.
+              if (!state.mapReady)
                 ColoredBox(
                   color: colors.mapLoadingBackground,
                   child: const Center(child: CircularProgressIndicator()),
