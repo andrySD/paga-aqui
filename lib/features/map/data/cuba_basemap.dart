@@ -21,8 +21,9 @@ class CubaBasemap {
   static const styleSourceId = 'versatiles-shortbread';
 
   /// Bump when replacing [assetPath] so devices re-copy the new file.
-  /// v2 = Shortbread; v3 = raster WebP trial; v4 = back to Shortbread after B.
-  static const assetVersion = '4';
+  /// v2 = Shortbread; v3 = raster WebP trial; v4 = Shortbread restore;
+  /// v5 = cropped Shortbread (~80 MB, Cuba bounds +1 tile margin).
+  static const assetVersion = '5';
 
   static const minZoom = 5.0;
   static const maxNativeZoom = 14.0;
@@ -55,7 +56,7 @@ class CubaBasemap {
         data.offsetInBytes,
         data.lengthInBytes,
       );
-      // ~156 MB write off the UI isolate to avoid jank on first launch.
+      // Cropped Shortbread write off the UI isolate to avoid jank on first launch.
       final transferable = TransferableTypedData.fromList([bytes]);
       final targetPath = target.path;
       await Isolate.run(() {

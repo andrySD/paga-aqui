@@ -26,14 +26,18 @@ class MbtilesVectorTileProvider extends VectorTileProvider {
   @override
   TileProviderType get type => TileProviderType.vector;
 
+  /// MBTiles stores TMS row; flutter_map / vector_map_tiles use XYZ y.
+  static int xyzToTmsY({required int xyzY, required int zoom}) {
+    return ((1 << zoom) - 1) - xyzY;
+  }
+
   @override
   Future<Uint8List> provide(TileIdentity tile) async {
     if (tile.z > maximumZoom || tile.z < minimumZoom || !tile.isValid()) {
       return Uint8List(0);
     }
 
-    // MBTiles stores TMS row; flutter_map / vector_map_tiles use XYZ y.
-    final tmsY = ((1 << tile.z) - 1) - tile.y;
+    final tmsY = xyzToTmsY(xyzY: tile.y, zoom: tile.z);
     final bytes = mbtiles.getTile(tile.z, tile.x, tmsY);
     if (bytes == null || bytes.isEmpty) {
       // Missing ocean/edge tiles are normal — do not throw (avoids error UX).
