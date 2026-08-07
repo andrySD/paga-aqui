@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart' hide Theme;
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart' hide MapEvent;
 import 'package:latlong2/latlong.dart';
@@ -12,6 +9,7 @@ import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/data/cuba_basemap.dart';
+import 'package:paga_aqui/features/map/data/cuba_basemap_loader.dart';
 import 'package:paga_aqui/features/map/data/mbtiles_vector_tile_provider.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -23,8 +21,9 @@ class MapPage extends StatefulWidget {
 
   static const LatLng cubaCenter = LatLng(21.5, -79.5);
 
-  /// Fallback if [CameraFit] is unavailable; BBBike Shortbread center is z7.
-  static const double initialZoom = 7;
+  /// Fallback when [CameraFit] cannot run; also floor for bounds fit.
+  /// Portrait phones otherwise settle near z5.5 (too much empty ocean).
+  static const double initialZoom = 6.2;
 
   static final LatLngBounds cubaBounds = LatLngBounds(
     const LatLng(CubaBasemap.south, CubaBasemap.west),
@@ -51,12 +50,8 @@ class _MapPageState extends State<MapPage> {
 
   Future<void> _openBasemap() async {
     try {
-      final path = await CubaBasemap.ensureInstalled();
-      final styleJson = await rootBundle.loadString(CubaBasemap.styleAssetPath);
-      final theme = ThemeReader().read(
-        jsonDecode(styleJson) as Map<String, dynamic>,
-      );
-      final mbtiles = CubaBasemap.open(path);
+      final resources = await CubaBasemapLoader.load();
+      final mbtiles = CubaBasemap.open(resources.path);
       // Do not call mbtiles.getMetadata() — BBBike Shortbread stores
       // version as "1.0" and mbtiles 0.2 parses it with int.parse (throws).
       final provider = MbtilesVectorTileProvider(
@@ -70,7 +65,7 @@ class _MapPageState extends State<MapPage> {
       }
       setState(() {
         _mbtiles = mbtiles;
-        _theme = theme;
+        _theme = resources.theme;
         _tileProvider = provider;
         _basemapReady = true;
         _basemapError = null;
@@ -115,6 +110,7 @@ class _MapPageState extends State<MapPage> {
 
   Future<void> _retryBasemap() async {
     _mbtiles?.dispose();
+    CubaBasemapLoader.reset();
     setState(() {
       _mbtiles = null;
       _theme = null;
@@ -159,10 +155,12 @@ class _MapPageState extends State<MapPage> {
                   options: MapOptions(
                     initialCenter: MapPage.cubaCenter,
                     initialZoom: MapPage.initialZoom,
-                    // Frame Cuba so the island fills the first view (less empty
-                    // ocean). User can still zoom out to [CubaBasemap.minZoom].
+                    // Frame Cuba with a floor so portrait phones stay closer
+                    // than pure bounds-fit (~z5.5). User can zoom out to
+                    // [CubaBasemap.minZoom].
                     initialCameraFit: CameraFit.bounds(
                       bounds: MapPage.cubaBounds,
+                      minZoom: MapPage.initialZoom,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 24,
@@ -198,13 +196,16 @@ class _MapPageState extends State<MapPage> {
                       tileProviders: TileProviders({
                         CubaBasemap.styleSourceId: tileProvider,
                       }),
-                      // Performance tuning for offline Shortbread on mid-range phones.
+                      // Raster mode = best FPS (package default; set explicitly).
+                      layerMode: VectorTileLayerMode.raster,
+                      // Balanced offline caches: cropped Shortbread is already
+                      // local SQLite, so a huge file cache mostly duplicates it.
                       concurrency: 2,
-                      memoryTileCacheMaxSize: 48 * 1024 * 1024,
-                      memoryTileDataCacheMaxSize: 48,
-                      fileCacheMaximumSizeInBytes: 200 * 1024 * 1024,
-                      textCacheMaxSize: 400,
-                      maximumTileSubstitutionDifference: 3,
+                      memoryTileCacheMaxSize: 24 * 1024 * 1024,
+                      memoryTileDataCacheMaxSize: 32,
+                      fileCacheMaximumSizeInBytes: 50 * 1024 * 1024,
+                      textCacheMaxSize: 200,
+                      maximumTileSubstitutionDifference: 2,
                     ),
                     MarkerLayer(
                       markers: _markersFor(state.places, colors.markerColor),
@@ -217,7 +218,9 @@ class _MapPageState extends State<MapPage> {
                     ),
                   ],
                 ),
-              if ((!_basemapReady || !state.mapReady) && !showBasemapError)
+              // Gate only on basemap install/open — mapReady is one post-frame
+              // after FlutterMap mounts and needlessly delays first paint.
+              if (!_basemapReady && !showBasemapError)
                 ColoredBox(
                   color: colors.mapLoadingBackground,
                   child: const Center(child: CircularProgressIndicator()),
