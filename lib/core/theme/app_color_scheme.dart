@@ -26,6 +26,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.inputFocusedBorder,
     required this.inputHint,
     required this.inputLabel,
+    required this.scrollbarThumb,
+    required this.scrollbarTrack,
   });
 
   final Color mapLoadingBackground;
@@ -51,6 +53,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   final Color inputFocusedBorder;
   final Color inputHint;
   final Color inputLabel;
+  final Color scrollbarThumb;
+  final Color scrollbarTrack;
 
   static const light = AppColorScheme(
     mapLoadingBackground: Color(0xFFE8EEF2),
@@ -76,6 +80,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     inputFocusedBorder: Color(0xFF1565C0),
     inputHint: Color(0xFF8A9199),
     inputLabel: Color(0xFF3C4450),
+    scrollbarThumb: Color(0x991565C0),
+    scrollbarTrack: Color(0x33E0E3E7),
   );
 
   static const dark = AppColorScheme(
@@ -102,6 +108,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     inputFocusedBorder: Color(0xFF90CAF9),
     inputHint: Color(0xFF9AA0A6),
     inputLabel: Color(0xFFE3E5E8),
+    scrollbarThumb: Color(0x9990CAF9),
+    scrollbarTrack: Color(0x333F4349),
   );
 
   @override
@@ -129,6 +137,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? inputFocusedBorder,
     Color? inputHint,
     Color? inputLabel,
+    Color? scrollbarThumb,
+    Color? scrollbarTrack,
   }) {
     return AppColorScheme(
       mapLoadingBackground: mapLoadingBackground ?? this.mapLoadingBackground,
@@ -156,6 +166,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       inputFocusedBorder: inputFocusedBorder ?? this.inputFocusedBorder,
       inputHint: inputHint ?? this.inputHint,
       inputLabel: inputLabel ?? this.inputLabel,
+      scrollbarThumb: scrollbarThumb ?? this.scrollbarThumb,
+      scrollbarTrack: scrollbarTrack ?? this.scrollbarTrack,
     );
   }
 
@@ -202,6 +214,20 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
           Color.lerp(inputFocusedBorder, other.inputFocusedBorder, t)!,
       inputHint: Color.lerp(inputHint, other.inputHint, t)!,
       inputLabel: Color.lerp(inputLabel, other.inputLabel, t)!,
+      scrollbarThumb: Color.lerp(scrollbarThumb, other.scrollbarThumb, t)!,
+      scrollbarTrack: Color.lerp(scrollbarTrack, other.scrollbarTrack, t)!,
     );
   }
+
+  /// Shared [ScrollbarThemeData] for light/dark [ThemeData].
+  ScrollbarThemeData get scrollbarTheme => ScrollbarThemeData(
+        thumbColor: WidgetStatePropertyAll(scrollbarThumb),
+        trackColor: WidgetStatePropertyAll(scrollbarTrack),
+        trackBorderColor: const WidgetStatePropertyAll(Color(0x00000000)),
+        thickness: const WidgetStatePropertyAll(4),
+        radius: const Radius.circular(8),
+        crossAxisMargin: 6,
+        mainAxisMargin: 8,
+        minThumbLength: 32,
+      );
 }
