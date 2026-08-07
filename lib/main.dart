@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:paga_aqui/core/l10n/app_locale.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
@@ -62,6 +63,12 @@ class _MainAppState extends State<MainApp> {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        localeListResolutionCallback: resolveAppLocale,
+        localeResolutionCallback: (locale, supportedLocales) =>
+            resolveAppLocale(
+              locale != null ? [locale] : null,
+              supportedLocales,
+            ),
         supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(

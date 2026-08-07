@@ -94,272 +94,272 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
     Locale('es'),
+    Locale('en'),
   ];
 
   /// No description provided for @appTitle.
   ///
-  /// In en, this message translates to:
+  /// In es, this message translates to:
   /// **'Paga Aquí'**
   String get appTitle;
 
   /// No description provided for @mapTileLoadError.
   ///
-  /// In en, this message translates to:
-  /// **'Could not load the offline map.'**
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el mapa sin conexión.'**
   String get mapTileLoadError;
 
   /// No description provided for @mapAndroidOnly.
   ///
-  /// In en, this message translates to:
-  /// **'The offline map is available on Android only.'**
+  /// In es, this message translates to:
+  /// **'El mapa sin conexión está disponible solo en Android.'**
   String get mapAndroidOnly;
 
   /// No description provided for @mapOsmAttribution.
   ///
-  /// In en, this message translates to:
+  /// In es, this message translates to:
   /// **'© OpenStreetMap contributors'**
   String get mapOsmAttribution;
 
   /// No description provided for @retry.
   ///
-  /// In en, this message translates to:
-  /// **'Retry'**
+  /// In es, this message translates to:
+  /// **'Reintentar'**
   String get retry;
 
   /// No description provided for @zoomInTooltip.
   ///
-  /// In en, this message translates to:
-  /// **'Zoom in'**
+  /// In es, this message translates to:
+  /// **'Acercar'**
   String get zoomInTooltip;
 
   /// No description provided for @zoomOutTooltip.
   ///
-  /// In en, this message translates to:
-  /// **'Zoom out'**
+  /// In es, this message translates to:
+  /// **'Alejar'**
   String get zoomOutTooltip;
 
   /// No description provided for @mapPlacesLoadError.
   ///
-  /// In en, this message translates to:
-  /// **'Could not load saved places.'**
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los lugares guardados.'**
   String get mapPlacesLoadError;
 
   /// No description provided for @mapPlaceSaveError.
   ///
-  /// In en, this message translates to:
-  /// **'Could not save the place.'**
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el lugar.'**
   String get mapPlaceSaveError;
 
   /// No description provided for @mapPlaceSaveSuccess.
   ///
-  /// In en, this message translates to:
-  /// **'Place saved.'**
+  /// In es, this message translates to:
+  /// **'Lugar guardado.'**
   String get mapPlaceSaveSuccess;
 
   /// No description provided for @createPlaceSheetTitle.
   ///
-  /// In en, this message translates to:
-  /// **'New place'**
+  /// In es, this message translates to:
+  /// **'Nuevo lugar'**
   String get createPlaceSheetTitle;
 
   /// No description provided for @placeTitleLabel.
   ///
-  /// In en, this message translates to:
-  /// **'Title'**
+  /// In es, this message translates to:
+  /// **'Título'**
   String get placeTitleLabel;
 
   /// No description provided for @placeTitleHint.
   ///
-  /// In en, this message translates to:
-  /// **'e.g. Cafe La Habana'**
+  /// In es, this message translates to:
+  /// **'ej. Café La Habana'**
   String get placeTitleHint;
 
   /// No description provided for @placeDescriptionLabel.
   ///
-  /// In en, this message translates to:
-  /// **'Description'**
+  /// In es, this message translates to:
+  /// **'Descripción'**
   String get placeDescriptionLabel;
 
   /// No description provided for @placeDescriptionHint.
   ///
-  /// In en, this message translates to:
-  /// **'What they accept, hours, notes…'**
+  /// In es, this message translates to:
+  /// **'Qué aceptan, horario, notas…'**
   String get placeDescriptionHint;
 
   /// No description provided for @placeTitleRequired.
   ///
-  /// In en, this message translates to:
-  /// **'Enter a title.'**
+  /// In es, this message translates to:
+  /// **'Escribe un título.'**
   String get placeTitleRequired;
 
   /// No description provided for @save.
   ///
-  /// In en, this message translates to:
-  /// **'Save'**
+  /// In es, this message translates to:
+  /// **'Guardar'**
   String get save;
 
   /// No description provided for @cancel.
   ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
+  /// In es, this message translates to:
+  /// **'Cancelar'**
   String get cancel;
 
   /// No description provided for @close.
   ///
-  /// In en, this message translates to:
-  /// **'Close'**
+  /// In es, this message translates to:
+  /// **'Cerrar'**
   String get close;
 
   /// No description provided for @navMap.
   ///
-  /// In en, this message translates to:
-  /// **'Map'**
+  /// In es, this message translates to:
+  /// **'Mapa'**
   String get navMap;
 
   /// No description provided for @navFavorites.
   ///
-  /// In en, this message translates to:
-  /// **'Favorites'**
+  /// In es, this message translates to:
+  /// **'Favoritos'**
   String get navFavorites;
 
   /// No description provided for @navProfile.
   ///
-  /// In en, this message translates to:
-  /// **'Profile'**
+  /// In es, this message translates to:
+  /// **'Perfil'**
   String get navProfile;
 
   /// No description provided for @authSignInTitle.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
   String get authSignInTitle;
 
   /// No description provided for @authPageTitle.
   ///
-  /// In en, this message translates to:
+  /// In es, this message translates to:
   /// **'Paga Aquí'**
   String get authPageTitle;
 
   /// No description provided for @authPageSubtitle.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in with Google to add places and save favorites.'**
+  /// In es, this message translates to:
+  /// **'Inicia sesión con Google para agregar lugares y guardar favoritos.'**
   String get authPageSubtitle;
 
   /// No description provided for @authSignInWithGoogle.
   ///
-  /// In en, this message translates to:
-  /// **'Continue with Google'**
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
   String get authSignInWithGoogle;
 
   /// No description provided for @authSignOut.
   ///
-  /// In en, this message translates to:
-  /// **'Sign out'**
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
   String get authSignOut;
 
   /// No description provided for @authSignedInAs.
   ///
-  /// In en, this message translates to:
-  /// **'Signed in as {email}'**
+  /// In es, this message translates to:
+  /// **'Sesión iniciada como {email}'**
   String authSignedInAs(String email);
 
   /// No description provided for @authWelcome.
   ///
-  /// In en, this message translates to:
-  /// **'Welcome'**
+  /// In es, this message translates to:
+  /// **'Bienvenido'**
   String get authWelcome;
 
   /// No description provided for @authSignInSuccess.
   ///
-  /// In en, this message translates to:
-  /// **'Signed in.'**
+  /// In es, this message translates to:
+  /// **'Sesión iniciada.'**
   String get authSignInSuccess;
 
   /// No description provided for @authRequiredToAddPlace.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in to add a place.'**
+  /// In es, this message translates to:
+  /// **'Inicia sesión para agregar un lugar.'**
   String get authRequiredToAddPlace;
 
   /// No description provided for @authBackTooltip.
   ///
-  /// In en, this message translates to:
-  /// **'Back'**
+  /// In es, this message translates to:
+  /// **'Atrás'**
   String get authBackTooltip;
 
   /// No description provided for @favoritesSignInPrompt.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in to save and see your favorites.'**
+  /// In es, this message translates to:
+  /// **'Inicia sesión para guardar y ver tus favoritos.'**
   String get favoritesSignInPrompt;
 
   /// No description provided for @profileSignInPrompt.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in to manage your account.'**
+  /// In es, this message translates to:
+  /// **'Inicia sesión para gestionar tu cuenta.'**
   String get profileSignInPrompt;
 
   /// No description provided for @errorUnknown.
   ///
-  /// In en, this message translates to:
-  /// **'An unexpected error occurred. Please try again.'**
+  /// In es, this message translates to:
+  /// **'Ocurrió un error inesperado. Por favor, intenta de nuevo.'**
   String get errorUnknown;
 
   /// No description provided for @errorNetworkFailed.
   ///
-  /// In en, this message translates to:
-  /// **'Connection error. Please check your internet and try again.'**
+  /// In es, this message translates to:
+  /// **'Error de conexión. Verifica tu internet e intenta de nuevo.'**
   String get errorNetworkFailed;
 
   /// No description provided for @errorAuthPopupClose.
   ///
-  /// In en, this message translates to:
-  /// **'The Google Sign-In window was closed before completion.'**
+  /// In es, this message translates to:
+  /// **'La ventana de inicio de sesión con Google se cerró antes de completarse.'**
   String get errorAuthPopupClose;
 
   /// No description provided for @errorGoogleSignInInterrupted.
   ///
-  /// In en, this message translates to:
-  /// **'Google Sign-In was interrupted. Please try again.'**
+  /// In es, this message translates to:
+  /// **'El inicio de sesión con Google se interrumpió. Intenta de nuevo.'**
   String get errorGoogleSignInInterrupted;
 
   /// No description provided for @errorGoogleSignInClientConfigurationError.
   ///
-  /// In en, this message translates to:
-  /// **'Google Sign-In is not configured correctly.'**
+  /// In es, this message translates to:
+  /// **'La configuración del inicio de sesión con Google no es válida.'**
   String get errorGoogleSignInClientConfigurationError;
 
   /// No description provided for @errorGoogleSignInProviderConfigurationError.
   ///
-  /// In en, this message translates to:
-  /// **'Google Sign-In is unavailable right now.'**
+  /// In es, this message translates to:
+  /// **'El inicio de sesión con Google no está disponible.'**
   String get errorGoogleSignInProviderConfigurationError;
 
   /// No description provided for @errorGoogleSignInUiUnavailable.
   ///
-  /// In en, this message translates to:
-  /// **'Could not show the Google Sign-In screen.'**
+  /// In es, this message translates to:
+  /// **'No se pudo mostrar la pantalla de inicio de sesión con Google.'**
   String get errorGoogleSignInUiUnavailable;
 
   /// No description provided for @errorUserMismatch.
   ///
-  /// In en, this message translates to:
-  /// **'This Google account does not match the expected user.'**
+  /// In es, this message translates to:
+  /// **'Esta cuenta de Google no coincide con el usuario esperado.'**
   String get errorUserMismatch;
 
   /// No description provided for @errorOverRequestRateLimit.
   ///
-  /// In en, this message translates to:
-  /// **'Too many attempts. Please wait and try again.'**
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera un momento e inténtalo de nuevo.'**
   String get errorOverRequestRateLimit;
 
   /// No description provided for @errorSessionExpired.
   ///
-  /// In en, this message translates to:
-  /// **'Your session expired or needs internet. Sign in again to continue.'**
+  /// In es, this message translates to:
+  /// **'Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar.'**
   String get errorSessionExpired;
 }
 
