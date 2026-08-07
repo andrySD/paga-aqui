@@ -67,6 +67,7 @@ class _CreatePlaceSheetState extends State<CreatePlaceSheet> {
 
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
+  late final ScrollController _scrollController;
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -74,12 +75,14 @@ class _CreatePlaceSheetState extends State<CreatePlaceSheet> {
     super.initState();
     _titleController = TextEditingController();
     _descriptionController = TextEditingController();
+    _scrollController = ScrollController();
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -176,81 +179,90 @@ class _CreatePlaceSheetState extends State<CreatePlaceSheet> {
         final isSaving = state.placeSave.isLoading;
 
         return Padding(
-          padding: EdgeInsets.fromLTRB(24, 12, 24, 24 + bottomInset),
+          padding: EdgeInsets.fromLTRB(28, 12, 12, 24 + bottomInset),
           child: Form(
             key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: colors.inputHint.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(2),
+            child: Scrollbar(
+              controller: _scrollController,
+              thumbVisibility: true,
+              trackVisibility: true,
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                padding: const EdgeInsets.only(right: 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: colors.inputHint.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
-                  ),
+                    Text(
+                      l10n.createPlaceSheetTitle,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _fieldLabel(l10n.placeTitleLabel, colors, textTheme),
+                    TextFormField(
+                      controller: _titleController,
+                      enabled: !isSaving,
+                      textInputAction: TextInputAction.next,
+                      textAlignVertical: TextAlignVertical.center,
+                      style: textTheme.bodyLarge,
+                      decoration: _fieldDecoration(
+                        colors: colors,
+                        hint: l10n.placeTitleHint,
+                        textTheme: textTheme,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return l10n.placeTitleRequired;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    _fieldLabel(l10n.placeDescriptionLabel, colors, textTheme),
+                    TextFormField(
+                      controller: _descriptionController,
+                      enabled: !isSaving,
+                      maxLines: 4,
+                      minLines: 3,
+                      textInputAction: TextInputAction.newline,
+                      textAlignVertical: TextAlignVertical.top,
+                      style: textTheme.bodyLarge,
+                      decoration: _fieldDecoration(
+                        colors: colors,
+                        hint: l10n.placeDescriptionHint,
+                        textTheme: textTheme,
+                        maxLines: 4,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    PrimaryButton(
+                      label: l10n.save,
+                      isLoading: isSaving,
+                      onPressed: _onSave,
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: isSaving
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      child: Text(l10n.cancel),
+                    ),
+                  ],
                 ),
-                Text(
-                  l10n.createPlaceSheetTitle,
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                _fieldLabel(l10n.placeTitleLabel, colors, textTheme),
-                TextFormField(
-                  controller: _titleController,
-                  enabled: !isSaving,
-                  textInputAction: TextInputAction.next,
-                  textAlignVertical: TextAlignVertical.center,
-                  style: textTheme.bodyLarge,
-                  decoration: _fieldDecoration(
-                    colors: colors,
-                    hint: l10n.placeTitleHint,
-                    textTheme: textTheme,
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return l10n.placeTitleRequired;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                _fieldLabel(l10n.placeDescriptionLabel, colors, textTheme),
-                TextFormField(
-                  controller: _descriptionController,
-                  enabled: !isSaving,
-                  maxLines: 4,
-                  minLines: 3,
-                  textInputAction: TextInputAction.newline,
-                  textAlignVertical: TextAlignVertical.top,
-                  style: textTheme.bodyLarge,
-                  decoration: _fieldDecoration(
-                    colors: colors,
-                    hint: l10n.placeDescriptionHint,
-                    textTheme: textTheme,
-                    maxLines: 4,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                PrimaryButton(
-                  label: l10n.save,
-                  isLoading: isSaving,
-                  onPressed: _onSave,
-                ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: isSaving
-                      ? null
-                      : () => Navigator.of(context).pop(),
-                  child: Text(l10n.cancel),
-                ),
-              ],
+              ),
             ),
           ),
         );

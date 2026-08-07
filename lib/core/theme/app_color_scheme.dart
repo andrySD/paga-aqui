@@ -7,6 +7,9 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.tileErrorContainer,
     required this.onTileError,
     required this.markerColor,
+    required this.placeLabelBackground,
+    required this.placeLabelForeground,
+    required this.modalBarrier,
     required this.snackBarBackground,
     required this.snackBarForeground,
     required this.snackBarErrorBackground,
@@ -23,12 +26,17 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.inputFocusedBorder,
     required this.inputHint,
     required this.inputLabel,
+    required this.scrollbarThumb,
+    required this.scrollbarTrack,
   });
 
   final Color mapLoadingBackground;
   final Color tileErrorContainer;
   final Color onTileError;
   final Color markerColor;
+  final Color placeLabelBackground;
+  final Color placeLabelForeground;
+  final Color modalBarrier;
   final Color snackBarBackground;
   final Color snackBarForeground;
   final Color snackBarErrorBackground;
@@ -45,12 +53,17 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   final Color inputFocusedBorder;
   final Color inputHint;
   final Color inputLabel;
+  final Color scrollbarThumb;
+  final Color scrollbarTrack;
 
   static const light = AppColorScheme(
     mapLoadingBackground: Color(0xFFE8EEF2),
     tileErrorContainer: Color(0xFFF9DEDC),
     onTileError: Color(0xFF410E0B),
     markerColor: Color(0xFF1565C0),
+    placeLabelBackground: Color(0xF2FFFFFF),
+    placeLabelForeground: Color(0xFF1C1B1F),
+    modalBarrier: Color(0x8A000000),
     snackBarBackground: Color(0xFF322F35),
     snackBarForeground: Color(0xFFF5EFF7),
     snackBarErrorBackground: Color(0xFFF9DEDC),
@@ -67,6 +80,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     inputFocusedBorder: Color(0xFF1565C0),
     inputHint: Color(0xFF8A9199),
     inputLabel: Color(0xFF3C4450),
+    scrollbarThumb: Color(0x991565C0),
+    scrollbarTrack: Color(0x33E0E3E7),
   );
 
   static const dark = AppColorScheme(
@@ -74,6 +89,9 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     tileErrorContainer: Color(0xFF8C1D18),
     onTileError: Color(0xFFF9DEDC),
     markerColor: Color(0xFF90CAF9),
+    placeLabelBackground: Color(0xF22B2D31),
+    placeLabelForeground: Color(0xFFE3E5E8),
+    modalBarrier: Color(0x8A000000),
     snackBarBackground: Color(0xFFE6E1E5),
     snackBarForeground: Color(0xFF1C1B1F),
     snackBarErrorBackground: Color(0xFF8C1D18),
@@ -90,6 +108,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     inputFocusedBorder: Color(0xFF90CAF9),
     inputHint: Color(0xFF9AA0A6),
     inputLabel: Color(0xFFE3E5E8),
+    scrollbarThumb: Color(0x9990CAF9),
+    scrollbarTrack: Color(0x333F4349),
   );
 
   @override
@@ -98,6 +118,9 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? tileErrorContainer,
     Color? onTileError,
     Color? markerColor,
+    Color? placeLabelBackground,
+    Color? placeLabelForeground,
+    Color? modalBarrier,
     Color? snackBarBackground,
     Color? snackBarForeground,
     Color? snackBarErrorBackground,
@@ -114,12 +137,17 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? inputFocusedBorder,
     Color? inputHint,
     Color? inputLabel,
+    Color? scrollbarThumb,
+    Color? scrollbarTrack,
   }) {
     return AppColorScheme(
       mapLoadingBackground: mapLoadingBackground ?? this.mapLoadingBackground,
       tileErrorContainer: tileErrorContainer ?? this.tileErrorContainer,
       onTileError: onTileError ?? this.onTileError,
       markerColor: markerColor ?? this.markerColor,
+      placeLabelBackground: placeLabelBackground ?? this.placeLabelBackground,
+      placeLabelForeground: placeLabelForeground ?? this.placeLabelForeground,
+      modalBarrier: modalBarrier ?? this.modalBarrier,
       snackBarBackground: snackBarBackground ?? this.snackBarBackground,
       snackBarForeground: snackBarForeground ?? this.snackBarForeground,
       snackBarErrorBackground:
@@ -138,6 +166,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       inputFocusedBorder: inputFocusedBorder ?? this.inputFocusedBorder,
       inputHint: inputHint ?? this.inputHint,
       inputLabel: inputLabel ?? this.inputLabel,
+      scrollbarThumb: scrollbarThumb ?? this.scrollbarThumb,
+      scrollbarTrack: scrollbarTrack ?? this.scrollbarTrack,
     );
   }
 
@@ -151,6 +181,11 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
           Color.lerp(tileErrorContainer, other.tileErrorContainer, t)!,
       onTileError: Color.lerp(onTileError, other.onTileError, t)!,
       markerColor: Color.lerp(markerColor, other.markerColor, t)!,
+      placeLabelBackground:
+          Color.lerp(placeLabelBackground, other.placeLabelBackground, t)!,
+      placeLabelForeground:
+          Color.lerp(placeLabelForeground, other.placeLabelForeground, t)!,
+      modalBarrier: Color.lerp(modalBarrier, other.modalBarrier, t)!,
       snackBarBackground:
           Color.lerp(snackBarBackground, other.snackBarBackground, t)!,
       snackBarForeground:
@@ -179,6 +214,20 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
           Color.lerp(inputFocusedBorder, other.inputFocusedBorder, t)!,
       inputHint: Color.lerp(inputHint, other.inputHint, t)!,
       inputLabel: Color.lerp(inputLabel, other.inputLabel, t)!,
+      scrollbarThumb: Color.lerp(scrollbarThumb, other.scrollbarThumb, t)!,
+      scrollbarTrack: Color.lerp(scrollbarTrack, other.scrollbarTrack, t)!,
     );
   }
+
+  /// Shared [ScrollbarThemeData] for light/dark [ThemeData].
+  ScrollbarThemeData get scrollbarTheme => ScrollbarThemeData(
+        thumbColor: WidgetStatePropertyAll(scrollbarThumb),
+        trackColor: WidgetStatePropertyAll(scrollbarTrack),
+        trackBorderColor: const WidgetStatePropertyAll(Color(0x00000000)),
+        thickness: const WidgetStatePropertyAll(4),
+        radius: const Radius.circular(8),
+        crossAxisMargin: 6,
+        mainAxisMargin: 8,
+        minThumbLength: 32,
+      );
 }
