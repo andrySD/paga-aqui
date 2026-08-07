@@ -218,95 +218,23 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get authSignInTitle;
 
-  /// No description provided for @authSignUpTitle.
+  /// No description provided for @authPageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create account'**
-  String get authSignUpTitle;
+  /// **'Paga Aquí'**
+  String get authPageTitle;
 
-  /// No description provided for @authEmailLabel.
+  /// No description provided for @authPageSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Email'**
-  String get authEmailLabel;
-
-  /// No description provided for @authEmailHint.
-  ///
-  /// In en, this message translates to:
-  /// **'you@example.com'**
-  String get authEmailHint;
-
-  /// No description provided for @authPasswordLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get authPasswordLabel;
-
-  /// No description provided for @authPasswordHint.
-  ///
-  /// In en, this message translates to:
-  /// **'At least 6 characters'**
-  String get authPasswordHint;
-
-  /// No description provided for @authEmailRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your email.'**
-  String get authEmailRequired;
-
-  /// No description provided for @authEmailInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid email.'**
-  String get authEmailInvalid;
-
-  /// No description provided for @authPasswordRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your password.'**
-  String get authPasswordRequired;
-
-  /// No description provided for @authPasswordTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Use at least 6 characters.'**
-  String get authPasswordTooShort;
+  /// **'Sign in with Google to add places and save favorites.'**
+  String get authPageSubtitle;
 
   /// No description provided for @authSignInWithGoogle.
   ///
   /// In en, this message translates to:
   /// **'Continue with Google'**
   String get authSignInWithGoogle;
-
-  /// No description provided for @authSignInWithEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with email'**
-  String get authSignInWithEmail;
-
-  /// No description provided for @authSignUpWithEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Create account'**
-  String get authSignUpWithEmail;
-
-  /// No description provided for @authOrDivider.
-  ///
-  /// In en, this message translates to:
-  /// **'or'**
-  String get authOrDivider;
-
-  /// No description provided for @authSwitchToSignUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Need an account? Sign up'**
-  String get authSwitchToSignUp;
-
-  /// No description provided for @authSwitchToSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Already have an account? Sign in'**
-  String get authSwitchToSignIn;
 
   /// No description provided for @authSignOut.
   ///
@@ -331,12 +259,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in.'**
   String get authSignInSuccess;
-
-  /// No description provided for @authSignUpSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Account created.'**
-  String get authSignUpSuccess;
 
   /// No description provided for @authRequiredToAddPlace.
   ///
@@ -409,24 +331,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Google account does not match the expected user.'**
   String get errorUserMismatch;
-
-  /// No description provided for @errorInvalidCredentials.
-  ///
-  /// In en, this message translates to:
-  /// **'Incorrect email or password.'**
-  String get errorInvalidCredentials;
-
-  /// No description provided for @errorEmailExists.
-  ///
-  /// In en, this message translates to:
-  /// **'An account with this email already exists.'**
-  String get errorEmailExists;
-
-  /// No description provided for @errorWeakPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a stronger password.'**
-  String get errorWeakPassword;
 
   /// No description provided for @errorOverRequestRateLimit.
   ///

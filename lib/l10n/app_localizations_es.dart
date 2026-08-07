@@ -70,49 +70,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authSignInTitle => 'Iniciar sesión';
 
   @override
-  String get authSignUpTitle => 'Crear cuenta';
+  String get authPageTitle => 'Paga Aquí';
 
   @override
-  String get authEmailLabel => 'Correo';
-
-  @override
-  String get authEmailHint => 'tu@ejemplo.com';
-
-  @override
-  String get authPasswordLabel => 'Contraseña';
-
-  @override
-  String get authPasswordHint => 'Al menos 6 caracteres';
-
-  @override
-  String get authEmailRequired => 'Escribe tu correo.';
-
-  @override
-  String get authEmailInvalid => 'Escribe un correo válido.';
-
-  @override
-  String get authPasswordRequired => 'Escribe tu contraseña.';
-
-  @override
-  String get authPasswordTooShort => 'Usa al menos 6 caracteres.';
+  String get authPageSubtitle =>
+      'Inicia sesión con Google para agregar lugares y guardar favoritos.';
 
   @override
   String get authSignInWithGoogle => 'Continuar con Google';
-
-  @override
-  String get authSignInWithEmail => 'Entrar con correo';
-
-  @override
-  String get authSignUpWithEmail => 'Crear cuenta';
-
-  @override
-  String get authOrDivider => 'o';
-
-  @override
-  String get authSwitchToSignUp => '¿No tienes cuenta? Regístrate';
-
-  @override
-  String get authSwitchToSignIn => '¿Ya tienes cuenta? Inicia sesión';
 
   @override
   String get authSignOut => 'Cerrar sesión';
@@ -127,9 +92,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authSignInSuccess => 'Sesión iniciada.';
-
-  @override
-  String get authSignUpSuccess => 'Cuenta creada.';
 
   @override
   String get authRequiredToAddPlace => 'Inicia sesión para agregar un lugar.';
@@ -175,15 +137,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorUserMismatch =>
       'Esta cuenta de Google no coincide con el usuario esperado.';
-
-  @override
-  String get errorInvalidCredentials => 'Correo o contraseña incorrectos.';
-
-  @override
-  String get errorEmailExists => 'Ya existe una cuenta con este correo.';
-
-  @override
-  String get errorWeakPassword => 'Elige una contraseña más segura.';
 
   @override
   String get errorOverRequestRateLimit =>

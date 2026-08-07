@@ -69,49 +69,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignInTitle => 'Sign in';
 
   @override
-  String get authSignUpTitle => 'Create account';
+  String get authPageTitle => 'Paga Aquí';
 
   @override
-  String get authEmailLabel => 'Email';
-
-  @override
-  String get authEmailHint => 'you@example.com';
-
-  @override
-  String get authPasswordLabel => 'Password';
-
-  @override
-  String get authPasswordHint => 'At least 6 characters';
-
-  @override
-  String get authEmailRequired => 'Enter your email.';
-
-  @override
-  String get authEmailInvalid => 'Enter a valid email.';
-
-  @override
-  String get authPasswordRequired => 'Enter your password.';
-
-  @override
-  String get authPasswordTooShort => 'Use at least 6 characters.';
+  String get authPageSubtitle =>
+      'Sign in with Google to add places and save favorites.';
 
   @override
   String get authSignInWithGoogle => 'Continue with Google';
-
-  @override
-  String get authSignInWithEmail => 'Sign in with email';
-
-  @override
-  String get authSignUpWithEmail => 'Create account';
-
-  @override
-  String get authOrDivider => 'or';
-
-  @override
-  String get authSwitchToSignUp => 'Need an account? Sign up';
-
-  @override
-  String get authSwitchToSignIn => 'Already have an account? Sign in';
 
   @override
   String get authSignOut => 'Sign out';
@@ -126,9 +91,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSignInSuccess => 'Signed in.';
-
-  @override
-  String get authSignUpSuccess => 'Account created.';
 
   @override
   String get authRequiredToAddPlace => 'Sign in to add a place.';
@@ -172,15 +134,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorUserMismatch =>
       'This Google account does not match the expected user.';
-
-  @override
-  String get errorInvalidCredentials => 'Incorrect email or password.';
-
-  @override
-  String get errorEmailExists => 'An account with this email already exists.';
-
-  @override
-  String get errorWeakPassword => 'Choose a stronger password.';
 
   @override
   String get errorOverRequestRateLimit =>
