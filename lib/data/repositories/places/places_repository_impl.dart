@@ -1,3 +1,4 @@
+import 'package:paga_aqui/core/errors/app_error_mapper.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
@@ -18,7 +19,8 @@ class PlacesRepositoryImpl implements PlacesRepository {
       }
       return UnionState.data(places);
     } catch (e) {
-      return UnionState.error(message: e.toString());
+      final appError = appErrorFromObject(e);
+      return UnionState.error(code: appError.code, message: e.toString());
     }
   }
 
@@ -38,7 +40,8 @@ class PlacesRepositoryImpl implements PlacesRepository {
       );
       return UnionState.data(Place.fromJson(row));
     } catch (e) {
-      return UnionState.error(message: e.toString());
+      final appError = appErrorFromObject(e);
+      return UnionState.error(code: appError.code, message: e.toString());
     }
   }
 }
