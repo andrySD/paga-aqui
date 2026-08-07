@@ -125,9 +125,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authWelcome => 'Welcome';
 
   @override
-  String get authErrorGeneric => 'Something went wrong. Try again.';
-
-  @override
   String get authSignInSuccess => 'Signed in.';
 
   @override
@@ -137,10 +134,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authRequiredToAddPlace => 'Sign in to add a place.';
 
   @override
-  String get authGoogleUnavailable =>
-      'Google Sign-In is unavailable. Use email instead.';
-
-  @override
   String get authBackTooltip => 'Back';
 
   @override
@@ -148,4 +141,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSignInPrompt => 'Sign in to manage your account.';
+
+  @override
+  String get errorUnknown => 'An unexpected error occurred. Please try again.';
+
+  @override
+  String get errorNetworkFailed =>
+      'Connection error. Please check your internet and try again.';
+
+  @override
+  String get errorAuthPopupClose =>
+      'The Google Sign-In window was closed before completion.';
+
+  @override
+  String get errorGoogleSignInInterrupted =>
+      'Google Sign-In was interrupted. Please try again.';
+
+  @override
+  String get errorGoogleSignInClientConfigurationError =>
+      'Google Sign-In is not configured correctly.';
+
+  @override
+  String get errorGoogleSignInProviderConfigurationError =>
+      'Google Sign-In is unavailable right now.';
+
+  @override
+  String get errorGoogleSignInUiUnavailable =>
+      'Could not show the Google Sign-In screen.';
+
+  @override
+  String get errorUserMismatch =>
+      'This Google account does not match the expected user.';
+
+  @override
+  String get errorInvalidCredentials => 'Incorrect email or password.';
+
+  @override
+  String get errorEmailExists => 'An account with this email already exists.';
+
+  @override
+  String get errorWeakPassword => 'Choose a stronger password.';
+
+  @override
+  String get errorOverRequestRateLimit =>
+      'Too many attempts. Please wait and try again.';
 }

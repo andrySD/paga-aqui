@@ -326,12 +326,6 @@ abstract class AppLocalizations {
   /// **'Welcome'**
   String get authWelcome;
 
-  /// No description provided for @authErrorGeneric.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong. Try again.'**
-  String get authErrorGeneric;
-
   /// No description provided for @authSignInSuccess.
   ///
   /// In en, this message translates to:
@@ -350,12 +344,6 @@ abstract class AppLocalizations {
   /// **'Sign in to add a place.'**
   String get authRequiredToAddPlace;
 
-  /// No description provided for @authGoogleUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Sign-In is unavailable. Use email instead.'**
-  String get authGoogleUnavailable;
-
   /// No description provided for @authBackTooltip.
   ///
   /// In en, this message translates to:
@@ -373,6 +361,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to manage your account.'**
   String get profileSignInPrompt;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred. Please try again.'**
+  String get errorUnknown;
+
+  /// No description provided for @errorNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection error. Please check your internet and try again.'**
+  String get errorNetworkFailed;
+
+  /// No description provided for @errorAuthPopupClose.
+  ///
+  /// In en, this message translates to:
+  /// **'The Google Sign-In window was closed before completion.'**
+  String get errorAuthPopupClose;
+
+  /// No description provided for @errorGoogleSignInInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sign-In was interrupted. Please try again.'**
+  String get errorGoogleSignInInterrupted;
+
+  /// No description provided for @errorGoogleSignInClientConfigurationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sign-In is not configured correctly.'**
+  String get errorGoogleSignInClientConfigurationError;
+
+  /// No description provided for @errorGoogleSignInProviderConfigurationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sign-In is unavailable right now.'**
+  String get errorGoogleSignInProviderConfigurationError;
+
+  /// No description provided for @errorGoogleSignInUiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not show the Google Sign-In screen.'**
+  String get errorGoogleSignInUiUnavailable;
+
+  /// No description provided for @errorUserMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account does not match the expected user.'**
+  String get errorUserMismatch;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get errorEmailExists;
+
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stronger password.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorOverRequestRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait and try again.'**
+  String get errorOverRequestRateLimit;
 }
 
 class _AppLocalizationsDelegate

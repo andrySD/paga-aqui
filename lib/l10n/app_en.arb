@@ -45,12 +45,22 @@
     }
   },
   "authWelcome": "Welcome",
-  "authErrorGeneric": "Something went wrong. Try again.",
   "authSignInSuccess": "Signed in.",
   "authSignUpSuccess": "Account created.",
   "authRequiredToAddPlace": "Sign in to add a place.",
-  "authGoogleUnavailable": "Google Sign-In is unavailable. Use email instead.",
   "authBackTooltip": "Back",
   "favoritesSignInPrompt": "Sign in to save and see your favorites.",
-  "profileSignInPrompt": "Sign in to manage your account."
+  "profileSignInPrompt": "Sign in to manage your account.",
+  "errorUnknown": "An unexpected error occurred. Please try again.",
+  "errorNetworkFailed": "Connection error. Please check your internet and try again.",
+  "errorAuthPopupClose": "The Google Sign-In window was closed before completion.",
+  "errorGoogleSignInInterrupted": "Google Sign-In was interrupted. Please try again.",
+  "errorGoogleSignInClientConfigurationError": "Google Sign-In is not configured correctly.",
+  "errorGoogleSignInProviderConfigurationError": "Google Sign-In is unavailable right now.",
+  "errorGoogleSignInUiUnavailable": "Could not show the Google Sign-In screen.",
+  "errorUserMismatch": "This Google account does not match the expected user.",
+  "errorInvalidCredentials": "Incorrect email or password.",
+  "errorEmailExists": "An account with this email already exists.",
+  "errorWeakPassword": "Choose a stronger password.",
+  "errorOverRequestRateLimit": "Too many attempts. Please wait and try again."
 }

@@ -45,12 +45,22 @@
     }
   },
   "authWelcome": "Bienvenido",
-  "authErrorGeneric": "Algo salió mal. Inténtalo de nuevo.",
   "authSignInSuccess": "Sesión iniciada.",
   "authSignUpSuccess": "Cuenta creada.",
   "authRequiredToAddPlace": "Inicia sesión para agregar un lugar.",
-  "authGoogleUnavailable": "Google no está disponible. Usa el correo.",
   "authBackTooltip": "Atrás",
   "favoritesSignInPrompt": "Inicia sesión para guardar y ver tus favoritos.",
-  "profileSignInPrompt": "Inicia sesión para gestionar tu cuenta."
+  "profileSignInPrompt": "Inicia sesión para gestionar tu cuenta.",
+  "errorUnknown": "Ocurrió un error inesperado. Por favor, intenta de nuevo.",
+  "errorNetworkFailed": "Error de conexión. Verifica tu internet e intenta de nuevo.",
+  "errorAuthPopupClose": "La ventana de inicio de sesión con Google se cerró antes de completarse.",
+  "errorGoogleSignInInterrupted": "El inicio de sesión con Google se interrumpió. Intenta de nuevo.",
+  "errorGoogleSignInClientConfigurationError": "La configuración del inicio de sesión con Google no es válida.",
+  "errorGoogleSignInProviderConfigurationError": "El inicio de sesión con Google no está disponible.",
+  "errorGoogleSignInUiUnavailable": "No se pudo mostrar la pantalla de inicio de sesión con Google.",
+  "errorUserMismatch": "Esta cuenta de Google no coincide con el usuario esperado.",
+  "errorInvalidCredentials": "Correo o contraseña incorrectos.",
+  "errorEmailExists": "Ya existe una cuenta con este correo.",
+  "errorWeakPassword": "Elige una contraseña más segura.",
+  "errorOverRequestRateLimit": "Demasiados intentos. Espera un momento e inténtalo de nuevo."
 }

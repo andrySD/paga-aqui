@@ -126,9 +126,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authWelcome => 'Bienvenido';
 
   @override
-  String get authErrorGeneric => 'Algo salió mal. Inténtalo de nuevo.';
-
-  @override
   String get authSignInSuccess => 'Sesión iniciada.';
 
   @override
@@ -136,10 +133,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authRequiredToAddPlace => 'Inicia sesión para agregar un lugar.';
-
-  @override
-  String get authGoogleUnavailable =>
-      'Google no está disponible. Usa el correo.';
 
   @override
   String get authBackTooltip => 'Atrás';
@@ -150,4 +143,49 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileSignInPrompt => 'Inicia sesión para gestionar tu cuenta.';
+
+  @override
+  String get errorUnknown =>
+      'Ocurrió un error inesperado. Por favor, intenta de nuevo.';
+
+  @override
+  String get errorNetworkFailed =>
+      'Error de conexión. Verifica tu internet e intenta de nuevo.';
+
+  @override
+  String get errorAuthPopupClose =>
+      'La ventana de inicio de sesión con Google se cerró antes de completarse.';
+
+  @override
+  String get errorGoogleSignInInterrupted =>
+      'El inicio de sesión con Google se interrumpió. Intenta de nuevo.';
+
+  @override
+  String get errorGoogleSignInClientConfigurationError =>
+      'La configuración del inicio de sesión con Google no es válida.';
+
+  @override
+  String get errorGoogleSignInProviderConfigurationError =>
+      'El inicio de sesión con Google no está disponible.';
+
+  @override
+  String get errorGoogleSignInUiUnavailable =>
+      'No se pudo mostrar la pantalla de inicio de sesión con Google.';
+
+  @override
+  String get errorUserMismatch =>
+      'Esta cuenta de Google no coincide con el usuario esperado.';
+
+  @override
+  String get errorInvalidCredentials => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get errorEmailExists => 'Ya existe una cuenta con este correo.';
+
+  @override
+  String get errorWeakPassword => 'Elige una contraseña más segura.';
+
+  @override
+  String get errorOverRequestRateLimit =>
+      'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
 }
