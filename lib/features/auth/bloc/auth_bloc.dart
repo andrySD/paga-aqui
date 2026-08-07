@@ -16,10 +16,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<_AuthEventAuthStateChanged>(_onAuthStateChanged);
     on<_AuthEventAuthSyncFailed>(_onAuthSyncFailed);
     on<_AuthEventGoogleSignInPressed>(_onGoogleSignInPressed);
-    on<_AuthEventEmailSignInPressed>(_onEmailSignInPressed);
-    on<_AuthEventEmailSignUpPressed>(_onEmailSignUpPressed);
     on<_AuthEventSignOutPressed>(_onSignOutPressed);
-    on<_AuthEventSignUpModeToggled>(_onSignUpModeToggled);
     on<_AuthEventActionHandled>(_onActionHandled);
   }
 
@@ -130,69 +127,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  Future<void> _onEmailSignInPressed(
-    _AuthEventEmailSignInPressed event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(state.copyWith(action: const UnionState.loading()));
-    final result = await _repository.signInWithEmail(
-      email: event.email,
-      password: event.password,
-    );
-    if (result.isError) {
-      emit(
-        state.copyWith(
-          action: UnionState.error(
-            code: result.errorCode,
-            message: result.errorMessage,
-          ),
-        ),
-      );
-      return;
-    }
-    if (result.isData) {
-      emit(
-        state.copyWith(
-          user: result.data,
-          isSessionFresh: true,
-          action: const UnionState.data(true),
-        ),
-      );
-    }
-  }
-
-  Future<void> _onEmailSignUpPressed(
-    _AuthEventEmailSignUpPressed event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(state.copyWith(action: const UnionState.loading()));
-    final result = await _repository.signUpWithEmail(
-      email: event.email,
-      password: event.password,
-    );
-    if (result.isError) {
-      emit(
-        state.copyWith(
-          action: UnionState.error(
-            code: result.errorCode,
-            message: result.errorMessage,
-          ),
-        ),
-      );
-      return;
-    }
-    if (result.isData) {
-      emit(
-        state.copyWith(
-          user: result.data,
-          isSessionFresh: true,
-          action: const UnionState.data(true),
-          isSignUpMode: false,
-        ),
-      );
-    }
-  }
-
   Future<void> _onSignOutPressed(
     _AuthEventSignOutPressed event,
     Emitter<AuthState> emit,
@@ -210,18 +144,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
                 message: result.errorMessage,
               )
             : const UnionState.initial(),
-      ),
-    );
-  }
-
-  void _onSignUpModeToggled(
-    _AuthEventSignUpModeToggled event,
-    Emitter<AuthState> emit,
-  ) {
-    emit(
-      state.copyWith(
-        isSignUpMode: !state.isSignUpMode,
-        action: const UnionState.initial(),
       ),
     );
   }

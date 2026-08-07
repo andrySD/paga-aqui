@@ -56,18 +56,15 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _AuthEventStarted value)?  started,TResult Function( _AuthEventAuthStateChanged value)?  authStateChanged,TResult Function( _AuthEventAuthSyncFailed value)?  authSyncFailed,TResult Function( _AuthEventGoogleSignInPressed value)?  googleSignInPressed,TResult Function( _AuthEventEmailSignInPressed value)?  emailSignInPressed,TResult Function( _AuthEventEmailSignUpPressed value)?  emailSignUpPressed,TResult Function( _AuthEventSignOutPressed value)?  signOutPressed,TResult Function( _AuthEventSignUpModeToggled value)?  signUpModeToggled,TResult Function( _AuthEventActionHandled value)?  actionHandled,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _AuthEventStarted value)?  started,TResult Function( _AuthEventAuthStateChanged value)?  authStateChanged,TResult Function( _AuthEventAuthSyncFailed value)?  authSyncFailed,TResult Function( _AuthEventGoogleSignInPressed value)?  googleSignInPressed,TResult Function( _AuthEventSignOutPressed value)?  signOutPressed,TResult Function( _AuthEventActionHandled value)?  actionHandled,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _AuthEventStarted() when started != null:
 return started(_that);case _AuthEventAuthStateChanged() when authStateChanged != null:
 return authStateChanged(_that);case _AuthEventAuthSyncFailed() when authSyncFailed != null:
 return authSyncFailed(_that);case _AuthEventGoogleSignInPressed() when googleSignInPressed != null:
-return googleSignInPressed(_that);case _AuthEventEmailSignInPressed() when emailSignInPressed != null:
-return emailSignInPressed(_that);case _AuthEventEmailSignUpPressed() when emailSignUpPressed != null:
-return emailSignUpPressed(_that);case _AuthEventSignOutPressed() when signOutPressed != null:
-return signOutPressed(_that);case _AuthEventSignUpModeToggled() when signUpModeToggled != null:
-return signUpModeToggled(_that);case _AuthEventActionHandled() when actionHandled != null:
+return googleSignInPressed(_that);case _AuthEventSignOutPressed() when signOutPressed != null:
+return signOutPressed(_that);case _AuthEventActionHandled() when actionHandled != null:
 return actionHandled(_that);case _:
   return orElse();
 
@@ -86,18 +83,15 @@ return actionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _AuthEventStarted value)  started,required TResult Function( _AuthEventAuthStateChanged value)  authStateChanged,required TResult Function( _AuthEventAuthSyncFailed value)  authSyncFailed,required TResult Function( _AuthEventGoogleSignInPressed value)  googleSignInPressed,required TResult Function( _AuthEventEmailSignInPressed value)  emailSignInPressed,required TResult Function( _AuthEventEmailSignUpPressed value)  emailSignUpPressed,required TResult Function( _AuthEventSignOutPressed value)  signOutPressed,required TResult Function( _AuthEventSignUpModeToggled value)  signUpModeToggled,required TResult Function( _AuthEventActionHandled value)  actionHandled,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _AuthEventStarted value)  started,required TResult Function( _AuthEventAuthStateChanged value)  authStateChanged,required TResult Function( _AuthEventAuthSyncFailed value)  authSyncFailed,required TResult Function( _AuthEventGoogleSignInPressed value)  googleSignInPressed,required TResult Function( _AuthEventSignOutPressed value)  signOutPressed,required TResult Function( _AuthEventActionHandled value)  actionHandled,}){
 final _that = this;
 switch (_that) {
 case _AuthEventStarted():
 return started(_that);case _AuthEventAuthStateChanged():
 return authStateChanged(_that);case _AuthEventAuthSyncFailed():
 return authSyncFailed(_that);case _AuthEventGoogleSignInPressed():
-return googleSignInPressed(_that);case _AuthEventEmailSignInPressed():
-return emailSignInPressed(_that);case _AuthEventEmailSignUpPressed():
-return emailSignUpPressed(_that);case _AuthEventSignOutPressed():
-return signOutPressed(_that);case _AuthEventSignUpModeToggled():
-return signUpModeToggled(_that);case _AuthEventActionHandled():
+return googleSignInPressed(_that);case _AuthEventSignOutPressed():
+return signOutPressed(_that);case _AuthEventActionHandled():
 return actionHandled(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -115,18 +109,15 @@ return actionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _AuthEventStarted value)?  started,TResult? Function( _AuthEventAuthStateChanged value)?  authStateChanged,TResult? Function( _AuthEventAuthSyncFailed value)?  authSyncFailed,TResult? Function( _AuthEventGoogleSignInPressed value)?  googleSignInPressed,TResult? Function( _AuthEventEmailSignInPressed value)?  emailSignInPressed,TResult? Function( _AuthEventEmailSignUpPressed value)?  emailSignUpPressed,TResult? Function( _AuthEventSignOutPressed value)?  signOutPressed,TResult? Function( _AuthEventSignUpModeToggled value)?  signUpModeToggled,TResult? Function( _AuthEventActionHandled value)?  actionHandled,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _AuthEventStarted value)?  started,TResult? Function( _AuthEventAuthStateChanged value)?  authStateChanged,TResult? Function( _AuthEventAuthSyncFailed value)?  authSyncFailed,TResult? Function( _AuthEventGoogleSignInPressed value)?  googleSignInPressed,TResult? Function( _AuthEventSignOutPressed value)?  signOutPressed,TResult? Function( _AuthEventActionHandled value)?  actionHandled,}){
 final _that = this;
 switch (_that) {
 case _AuthEventStarted() when started != null:
 return started(_that);case _AuthEventAuthStateChanged() when authStateChanged != null:
 return authStateChanged(_that);case _AuthEventAuthSyncFailed() when authSyncFailed != null:
 return authSyncFailed(_that);case _AuthEventGoogleSignInPressed() when googleSignInPressed != null:
-return googleSignInPressed(_that);case _AuthEventEmailSignInPressed() when emailSignInPressed != null:
-return emailSignInPressed(_that);case _AuthEventEmailSignUpPressed() when emailSignUpPressed != null:
-return emailSignUpPressed(_that);case _AuthEventSignOutPressed() when signOutPressed != null:
-return signOutPressed(_that);case _AuthEventSignUpModeToggled() when signUpModeToggled != null:
-return signUpModeToggled(_that);case _AuthEventActionHandled() when actionHandled != null:
+return googleSignInPressed(_that);case _AuthEventSignOutPressed() when signOutPressed != null:
+return signOutPressed(_that);case _AuthEventActionHandled() when actionHandled != null:
 return actionHandled(_that);case _:
   return null;
 
@@ -144,17 +135,14 @@ return actionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)?  authStateChanged,TResult Function()?  authSyncFailed,TResult Function()?  googleSignInPressed,TResult Function( String email,  String password)?  emailSignInPressed,TResult Function( String email,  String password)?  emailSignUpPressed,TResult Function()?  signOutPressed,TResult Function()?  signUpModeToggled,TResult Function()?  actionHandled,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)?  authStateChanged,TResult Function()?  authSyncFailed,TResult Function()?  googleSignInPressed,TResult Function()?  signOutPressed,TResult Function()?  actionHandled,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthEventStarted() when started != null:
 return started();case _AuthEventAuthStateChanged() when authStateChanged != null:
 return authStateChanged(_that.event,_that.session,_that.signOutReason);case _AuthEventAuthSyncFailed() when authSyncFailed != null:
 return authSyncFailed();case _AuthEventGoogleSignInPressed() when googleSignInPressed != null:
-return googleSignInPressed();case _AuthEventEmailSignInPressed() when emailSignInPressed != null:
-return emailSignInPressed(_that.email,_that.password);case _AuthEventEmailSignUpPressed() when emailSignUpPressed != null:
-return emailSignUpPressed(_that.email,_that.password);case _AuthEventSignOutPressed() when signOutPressed != null:
-return signOutPressed();case _AuthEventSignUpModeToggled() when signUpModeToggled != null:
-return signUpModeToggled();case _AuthEventActionHandled() when actionHandled != null:
+return googleSignInPressed();case _AuthEventSignOutPressed() when signOutPressed != null:
+return signOutPressed();case _AuthEventActionHandled() when actionHandled != null:
 return actionHandled();case _:
   return orElse();
 
@@ -173,17 +161,14 @@ return actionHandled();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)  authStateChanged,required TResult Function()  authSyncFailed,required TResult Function()  googleSignInPressed,required TResult Function( String email,  String password)  emailSignInPressed,required TResult Function( String email,  String password)  emailSignUpPressed,required TResult Function()  signOutPressed,required TResult Function()  signUpModeToggled,required TResult Function()  actionHandled,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)  authStateChanged,required TResult Function()  authSyncFailed,required TResult Function()  googleSignInPressed,required TResult Function()  signOutPressed,required TResult Function()  actionHandled,}) {final _that = this;
 switch (_that) {
 case _AuthEventStarted():
 return started();case _AuthEventAuthStateChanged():
 return authStateChanged(_that.event,_that.session,_that.signOutReason);case _AuthEventAuthSyncFailed():
 return authSyncFailed();case _AuthEventGoogleSignInPressed():
-return googleSignInPressed();case _AuthEventEmailSignInPressed():
-return emailSignInPressed(_that.email,_that.password);case _AuthEventEmailSignUpPressed():
-return emailSignUpPressed(_that.email,_that.password);case _AuthEventSignOutPressed():
-return signOutPressed();case _AuthEventSignUpModeToggled():
-return signUpModeToggled();case _AuthEventActionHandled():
+return googleSignInPressed();case _AuthEventSignOutPressed():
+return signOutPressed();case _AuthEventActionHandled():
 return actionHandled();case _:
   throw StateError('Unexpected subclass');
 
@@ -201,17 +186,14 @@ return actionHandled();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)?  authStateChanged,TResult? Function()?  authSyncFailed,TResult? Function()?  googleSignInPressed,TResult? Function( String email,  String password)?  emailSignInPressed,TResult? Function( String email,  String password)?  emailSignUpPressed,TResult? Function()?  signOutPressed,TResult? Function()?  signUpModeToggled,TResult? Function()?  actionHandled,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)?  authStateChanged,TResult? Function()?  authSyncFailed,TResult? Function()?  googleSignInPressed,TResult? Function()?  signOutPressed,TResult? Function()?  actionHandled,}) {final _that = this;
 switch (_that) {
 case _AuthEventStarted() when started != null:
 return started();case _AuthEventAuthStateChanged() when authStateChanged != null:
 return authStateChanged(_that.event,_that.session,_that.signOutReason);case _AuthEventAuthSyncFailed() when authSyncFailed != null:
 return authSyncFailed();case _AuthEventGoogleSignInPressed() when googleSignInPressed != null:
-return googleSignInPressed();case _AuthEventEmailSignInPressed() when emailSignInPressed != null:
-return emailSignInPressed(_that.email,_that.password);case _AuthEventEmailSignUpPressed() when emailSignUpPressed != null:
-return emailSignUpPressed(_that.email,_that.password);case _AuthEventSignOutPressed() when signOutPressed != null:
-return signOutPressed();case _AuthEventSignUpModeToggled() when signUpModeToggled != null:
-return signUpModeToggled();case _AuthEventActionHandled() when actionHandled != null:
+return googleSignInPressed();case _AuthEventSignOutPressed() when signOutPressed != null:
+return signOutPressed();case _AuthEventActionHandled() when actionHandled != null:
 return actionHandled();case _:
   return null;
 
@@ -389,142 +371,6 @@ String toString() {
 /// @nodoc
 
 
-class _AuthEventEmailSignInPressed implements AuthEvent {
-  const _AuthEventEmailSignInPressed({required this.email, required this.password});
-  
-
- final  String email;
- final  String password;
-
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$AuthEventEmailSignInPressedCopyWith<_AuthEventEmailSignInPressed> get copyWith => __$AuthEventEmailSignInPressedCopyWithImpl<_AuthEventEmailSignInPressed>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthEventEmailSignInPressed&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,email,password);
-
-@override
-String toString() {
-  return 'AuthEvent.emailSignInPressed(email: $email, password: $password)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$AuthEventEmailSignInPressedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
-  factory _$AuthEventEmailSignInPressedCopyWith(_AuthEventEmailSignInPressed value, $Res Function(_AuthEventEmailSignInPressed) _then) = __$AuthEventEmailSignInPressedCopyWithImpl;
-@useResult
-$Res call({
- String email, String password
-});
-
-
-
-
-}
-/// @nodoc
-class __$AuthEventEmailSignInPressedCopyWithImpl<$Res>
-    implements _$AuthEventEmailSignInPressedCopyWith<$Res> {
-  __$AuthEventEmailSignInPressedCopyWithImpl(this._self, this._then);
-
-  final _AuthEventEmailSignInPressed _self;
-  final $Res Function(_AuthEventEmailSignInPressed) _then;
-
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? email = null,Object? password = null,}) {
-  return _then(_AuthEventEmailSignInPressed(
-email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _AuthEventEmailSignUpPressed implements AuthEvent {
-  const _AuthEventEmailSignUpPressed({required this.email, required this.password});
-  
-
- final  String email;
- final  String password;
-
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$AuthEventEmailSignUpPressedCopyWith<_AuthEventEmailSignUpPressed> get copyWith => __$AuthEventEmailSignUpPressedCopyWithImpl<_AuthEventEmailSignUpPressed>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthEventEmailSignUpPressed&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,email,password);
-
-@override
-String toString() {
-  return 'AuthEvent.emailSignUpPressed(email: $email, password: $password)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$AuthEventEmailSignUpPressedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
-  factory _$AuthEventEmailSignUpPressedCopyWith(_AuthEventEmailSignUpPressed value, $Res Function(_AuthEventEmailSignUpPressed) _then) = __$AuthEventEmailSignUpPressedCopyWithImpl;
-@useResult
-$Res call({
- String email, String password
-});
-
-
-
-
-}
-/// @nodoc
-class __$AuthEventEmailSignUpPressedCopyWithImpl<$Res>
-    implements _$AuthEventEmailSignUpPressedCopyWith<$Res> {
-  __$AuthEventEmailSignUpPressedCopyWithImpl(this._self, this._then);
-
-  final _AuthEventEmailSignUpPressed _self;
-  final $Res Function(_AuthEventEmailSignUpPressed) _then;
-
-/// Create a copy of AuthEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? email = null,Object? password = null,}) {
-  return _then(_AuthEventEmailSignUpPressed(
-email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
 class _AuthEventSignOutPressed implements AuthEvent {
   const _AuthEventSignOutPressed();
   
@@ -546,38 +392,6 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
   return 'AuthEvent.signOutPressed()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _AuthEventSignUpModeToggled implements AuthEvent {
-  const _AuthEventSignUpModeToggled();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthEventSignUpModeToggled);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'AuthEvent.signUpModeToggled()';
 }
 
 
@@ -625,7 +439,7 @@ mixin _$AuthState {
 /// Cleared only on explicit sign-out, not on network refresh failures.
  User? get user;/// False when token refresh failed (network) or session was rejected remotely
 /// while we still keep [user] for offline browsing.
- bool get isSessionFresh; UnionState<bool> get action; bool get isSignUpMode;
+ bool get isSessionFresh; UnionState<bool> get action;
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -636,16 +450,16 @@ $AuthStateCopyWith<AuthState> get copyWith => _$AuthStateCopyWithImpl<AuthState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthState&&(identical(other.user, user) || other.user == user)&&(identical(other.isSessionFresh, isSessionFresh) || other.isSessionFresh == isSessionFresh)&&(identical(other.action, action) || other.action == action)&&(identical(other.isSignUpMode, isSignUpMode) || other.isSignUpMode == isSignUpMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthState&&(identical(other.user, user) || other.user == user)&&(identical(other.isSessionFresh, isSessionFresh) || other.isSessionFresh == isSessionFresh)&&(identical(other.action, action) || other.action == action));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,isSessionFresh,action,isSignUpMode);
+int get hashCode => Object.hash(runtimeType,user,isSessionFresh,action);
 
 @override
 String toString() {
-  return 'AuthState(user: $user, isSessionFresh: $isSessionFresh, action: $action, isSignUpMode: $isSignUpMode)';
+  return 'AuthState(user: $user, isSessionFresh: $isSessionFresh, action: $action)';
 }
 
 
@@ -656,7 +470,7 @@ abstract mixin class $AuthStateCopyWith<$Res>  {
   factory $AuthStateCopyWith(AuthState value, $Res Function(AuthState) _then) = _$AuthStateCopyWithImpl;
 @useResult
 $Res call({
- User? user, bool isSessionFresh, UnionState<bool> action, bool isSignUpMode
+ User? user, bool isSessionFresh, UnionState<bool> action
 });
 
 
@@ -673,13 +487,12 @@ class _$AuthStateCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? isSessionFresh = null,Object? action = null,Object? isSignUpMode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? user = freezed,Object? isSessionFresh = null,Object? action = null,}) {
   return _then(AuthState(
 user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,isSessionFresh: null == isSessionFresh ? _self.isSessionFresh : isSessionFresh // ignore: cast_nullable_to_non_nullable
 as bool,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
-as UnionState<bool>,isSignUpMode: null == isSignUpMode ? _self.isSignUpMode : isSignUpMode // ignore: cast_nullable_to_non_nullable
-as bool,
+as UnionState<bool>,
   ));
 }
 /// Create a copy of AuthState
@@ -773,10 +586,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( User? user,  bool isSessionFresh,  UnionState<bool> action,  bool isSignUpMode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( User? user,  bool isSessionFresh,  UnionState<bool> action)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthState() when $default != null:
-return $default(_that.user,_that.isSessionFresh,_that.action,_that.isSignUpMode);case _:
+return $default(_that.user,_that.isSessionFresh,_that.action);case _:
   return orElse();
 
 }
@@ -794,10 +607,10 @@ return $default(_that.user,_that.isSessionFresh,_that.action,_that.isSignUpMode)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( User? user,  bool isSessionFresh,  UnionState<bool> action,  bool isSignUpMode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( User? user,  bool isSessionFresh,  UnionState<bool> action)  $default,) {final _that = this;
 switch (_that) {
 case _AuthState():
-return $default(_that.user,_that.isSessionFresh,_that.action,_that.isSignUpMode);case _:
+return $default(_that.user,_that.isSessionFresh,_that.action);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -814,10 +627,10 @@ return $default(_that.user,_that.isSessionFresh,_that.action,_that.isSignUpMode)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( User? user,  bool isSessionFresh,  UnionState<bool> action,  bool isSignUpMode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( User? user,  bool isSessionFresh,  UnionState<bool> action)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthState() when $default != null:
-return $default(_that.user,_that.isSessionFresh,_that.action,_that.isSignUpMode);case _:
+return $default(_that.user,_that.isSessionFresh,_that.action);case _:
   return null;
 
 }
@@ -829,7 +642,7 @@ return $default(_that.user,_that.isSessionFresh,_that.action,_that.isSignUpMode)
 
 
 class _AuthState extends AuthState {
-  const _AuthState({this.user, this.isSessionFresh = true, this.action = const UnionState<bool>.initial(), this.isSignUpMode = false}): super._();
+  const _AuthState({this.user, this.isSessionFresh = true, this.action = const UnionState<bool>.initial()}): super._();
   
 
 /// Soft user: last known identity for local UI (map gate, favorites, profile).
@@ -839,7 +652,6 @@ class _AuthState extends AuthState {
 /// while we still keep [user] for offline browsing.
 @override@JsonKey() final  bool isSessionFresh;
 @override@JsonKey() final  UnionState<bool> action;
-@override@JsonKey() final  bool isSignUpMode;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -851,16 +663,16 @@ _$AuthStateCopyWith<_AuthState> get copyWith => __$AuthStateCopyWithImpl<_AuthSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthState&&(identical(other.user, user) || other.user == user)&&(identical(other.isSessionFresh, isSessionFresh) || other.isSessionFresh == isSessionFresh)&&(identical(other.action, action) || other.action == action)&&(identical(other.isSignUpMode, isSignUpMode) || other.isSignUpMode == isSignUpMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthState&&(identical(other.user, user) || other.user == user)&&(identical(other.isSessionFresh, isSessionFresh) || other.isSessionFresh == isSessionFresh)&&(identical(other.action, action) || other.action == action));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,isSessionFresh,action,isSignUpMode);
+int get hashCode => Object.hash(runtimeType,user,isSessionFresh,action);
 
 @override
 String toString() {
-  return 'AuthState(user: $user, isSessionFresh: $isSessionFresh, action: $action, isSignUpMode: $isSignUpMode)';
+  return 'AuthState(user: $user, isSessionFresh: $isSessionFresh, action: $action)';
 }
 
 
@@ -871,7 +683,7 @@ abstract mixin class _$AuthStateCopyWith<$Res> implements $AuthStateCopyWith<$Re
   factory _$AuthStateCopyWith(_AuthState value, $Res Function(_AuthState) _then) = __$AuthStateCopyWithImpl;
 @override @useResult
 $Res call({
- User? user, bool isSessionFresh, UnionState<bool> action, bool isSignUpMode
+ User? user, bool isSessionFresh, UnionState<bool> action
 });
 
 
@@ -888,13 +700,12 @@ class __$AuthStateCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? isSessionFresh = null,Object? action = null,Object? isSignUpMode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? user = freezed,Object? isSessionFresh = null,Object? action = null,}) {
   return _then(_AuthState(
 user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as User?,isSessionFresh: null == isSessionFresh ? _self.isSessionFresh : isSessionFresh // ignore: cast_nullable_to_non_nullable
 as bool,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
-as UnionState<bool>,isSignUpMode: null == isSignUpMode ? _self.isSignUpMode : isSignUpMode // ignore: cast_nullable_to_non_nullable
-as bool,
+as UnionState<bool>,
   ));
 }
 

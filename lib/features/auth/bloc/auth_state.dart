@@ -14,7 +14,6 @@ abstract class AuthState with _$AuthState {
     @Default(true) bool isSessionFresh,
 
     @Default(UnionState<bool>.initial()) UnionState<bool> action,
-    @Default(false) bool isSignUpMode,
   }) = _AuthState;
 
   bool get isAuthenticated => user != null;
