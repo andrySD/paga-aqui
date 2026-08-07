@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:go_router/go_router.dart';
+import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Full-screen auth (outside the shell) with a back affordance.
 class AuthPage extends StatefulWidget {
@@ -157,10 +158,9 @@ class _AuthPageState extends State<AuthPage> {
                                     : () => context.read<AuthBloc>().add(
                                           const AuthEvent.googleSignInPressed(),
                                         ),
-                                icon: Icon(
-                                  Icons.g_mobiledata,
-                                  size: 28,
-                                  color: materialColors.primary,
+                                icon: Assets.images.googleIcon.svg(
+                                  width: 24,
+                                  height: 24,
                                 ),
                                 label: Text(l10n.authSignInWithGoogle),
                                 style: OutlinedButton.styleFrom(
