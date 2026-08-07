@@ -4,8 +4,15 @@ part of 'auth_bloc.dart';
 class AuthEvent with _$AuthEvent {
   const factory AuthEvent.started() = _AuthEventStarted;
 
-  const factory AuthEvent.sessionChanged(Session? session) =
-      _AuthEventSessionChanged;
+  const factory AuthEvent.authStateChanged({
+    required AuthChangeEvent event,
+    Session? session,
+    SignOutReason? signOutReason,
+  }) = _AuthEventAuthStateChanged;
+
+  /// GoTrue emits stream errors for retryable refresh failures (e.g. network).
+  /// Keep soft session; do not clear [AuthState.user].
+  const factory AuthEvent.authSyncFailed() = _AuthEventAuthSyncFailed;
 
   const factory AuthEvent.googleSignInPressed() =
       _AuthEventGoogleSignInPressed;

@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 part 'auth_bloc.freezed.dart';
 part 'auth_event.dart';
@@ -13,7 +13,8 @@ part 'auth_state.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._repository) : super(const AuthState()) {
     on<_AuthEventStarted>(_onStarted);
-    on<_AuthEventSessionChanged>(_onSessionChanged);
+    on<_AuthEventAuthStateChanged>(_onAuthStateChanged);
+    on<_AuthEventAuthSyncFailed>(_onAuthSyncFailed);
     on<_AuthEventGoogleSignInPressed>(_onGoogleSignInPressed);
     on<_AuthEventEmailSignInPressed>(_onEmailSignInPressed);
     on<_AuthEventEmailSignUpPressed>(_onEmailSignUpPressed);
@@ -23,30 +24,82 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   final AuthRepository _repository;
-  StreamSubscription<Session?>? _sessionSubscription;
+  StreamSubscription<dynamic>? _authSubscription;
 
   Future<void> _onStarted(
     _AuthEventStarted event,
     Emitter<AuthState> emit,
   ) async {
+    final session = _repository.currentSession;
     emit(
       state.copyWith(
         user: _repository.currentUser,
+        isSessionFresh: session != null && !session.isExpired,
         action: const UnionState.initial(),
       ),
     );
 
-    await _sessionSubscription?.cancel();
-    _sessionSubscription = _repository.onSessionChange.listen(
-      (session) => add(AuthEvent.sessionChanged(session)),
+    await _authSubscription?.cancel();
+    _authSubscription = _repository.onAuthStateChange.listen(
+      (authState) => add(
+        AuthEvent.authStateChanged(
+          event: authState.event,
+          session: authState.session,
+          signOutReason: authState.signOutReason,
+        ),
+      ),
+      onError: (_, _) => add(const AuthEvent.authSyncFailed()),
     );
   }
 
-  void _onSessionChanged(
-    _AuthEventSessionChanged event,
+  void _onAuthStateChanged(
+    _AuthEventAuthStateChanged event,
     Emitter<AuthState> emit,
   ) {
-    emit(state.copyWith(user: event.session?.user));
+    switch (event.event) {
+      case AuthChangeEvent.signedOut:
+        // Explicit sign-out from Profile (or our local signOut call).
+        if (event.signOutReason == SignOutReason.userInitiated) {
+          emit(
+            state.copyWith(
+              user: null,
+              isSessionFresh: true,
+            ),
+          );
+          return;
+        }
+        // Involuntary: refresh token rejected (sessionExpired) or stored
+        // session unrecoverable (sessionMissing). Keep [user] so map /
+        // favorites / profile stay usable offline; mark session stale so
+        // writes can fail with a clear error until the user re-auths.
+        emit(state.copyWith(isSessionFresh: false));
+      case AuthChangeEvent.initialSession:
+      case AuthChangeEvent.signedIn:
+      case AuthChangeEvent.tokenRefreshed:
+      case AuthChangeEvent.userUpdated:
+        // Prefer session.user; fall back to soft user if session is briefly null.
+        final nextUser = event.session?.user ?? state.user;
+        emit(
+          state.copyWith(
+            user: nextUser,
+            isSessionFresh: event.session != null,
+          ),
+        );
+      case AuthChangeEvent.passwordRecovery:
+      case AuthChangeEvent.mfaChallengeVerified:
+      // ignore: deprecated_member_use
+      case AuthChangeEvent.userDeleted:
+        // Not used by this app — no AuthState change.
+        break;
+    }
+  }
+
+  void _onAuthSyncFailed(
+    _AuthEventAuthSyncFailed event,
+    Emitter<AuthState> emit,
+  ) {
+    // Network / retryable refresh failure — stay "signed in" for browsing.
+    emit(state.copyWith(isSessionFresh: false));
   }
 
   Future<void> _onGoogleSignInPressed(
@@ -70,6 +123,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(
         state.copyWith(
           user: result.data,
+          isSessionFresh: true,
           action: const UnionState.data(true),
         ),
       );
@@ -100,6 +154,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(
         state.copyWith(
           user: result.data,
+          isSessionFresh: true,
           action: const UnionState.data(true),
         ),
       );
@@ -130,6 +185,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(
         state.copyWith(
           user: result.data,
+          isSessionFresh: true,
           action: const UnionState.data(true),
           isSignUpMode: false,
         ),
@@ -143,14 +199,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(state.copyWith(action: const UnionState.loading()));
     final result = await _repository.signOut();
-    if (result.isError) {
-      emit(state.copyWith(action: result));
-      return;
-    }
+    // Always clear soft session so Profile can leave auth even offline.
     emit(
       state.copyWith(
         user: null,
-        action: const UnionState.initial(),
+        isSessionFresh: true,
+        action: result.isError
+            ? UnionState.error(
+                code: result.errorCode,
+                message: result.errorMessage,
+              )
+            : const UnionState.initial(),
       ),
     );
   }
@@ -176,7 +235,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   @override
   Future<void> close() async {
-    await _sessionSubscription?.cancel();
+    await _authSubscription?.cancel();
     return super.close();
   }
 }
