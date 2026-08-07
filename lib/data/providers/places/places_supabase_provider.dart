@@ -1,3 +1,4 @@
+import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -27,7 +28,10 @@ class PlacesSupabaseProvider implements PlacesProvider {
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw StateError('Must be signed in to create a place.');
+      throw AuthException(
+        'Must be signed in with a fresh session to create a place.',
+        code: AppError.sessionExpired.code,
+      );
     }
 
     final row = await _client
