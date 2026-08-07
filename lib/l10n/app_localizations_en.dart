@@ -15,6 +15,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapTileLoadError => 'Could not load the offline map.';
 
   @override
+  String get mapAndroidOnly => 'The offline map is available on Android only.';
+
+  @override
+  String get mapOsmAttribution => '© OpenStreetMap contributors';
+
+  @override
   String get retry => 'Retry';
 
   @override

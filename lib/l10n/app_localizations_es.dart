@@ -15,6 +15,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapTileLoadError => 'No se pudo cargar el mapa sin conexión.';
 
   @override
+  String get mapAndroidOnly =>
+      'El mapa sin conexión está disponible solo en Android.';
+
+  @override
+  String get mapOsmAttribution => '© OpenStreetMap contributors';
+
+  @override
   String get retry => 'Reintentar';
 
   @override

@@ -110,6 +110,18 @@ abstract class AppLocalizations {
   /// **'Could not load the offline map.'**
   String get mapTileLoadError;
 
+  /// No description provided for @mapAndroidOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The offline map is available on Android only.'**
+  String get mapAndroidOnly;
+
+  /// No description provided for @mapOsmAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get mapOsmAttribution;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
