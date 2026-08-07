@@ -6,11 +6,14 @@ abstract class MapState with _$MapState {
     @Default([]) List<Place> places,
     @Default(UnionState<List<Place>>.initial())
     UnionState<List<Place>> placesLoad,
+    @Default(UnionState<List<Place>>.initial())
+    UnionState<List<Place>> placesRefresh,
     @Default(UnionState<Place>.initial()) UnionState<Place> placeSave,
     @Default(false) bool mapReady,
     @Default(false) bool basemapLoading,
     @Default(false) bool basemapError,
     @Default('mapTileLoadError') String basemapErrorCode,
+    @Default(false) bool showPlacesRefreshHint,
     String? selectedPlaceId,
   }) = _MapState;
 

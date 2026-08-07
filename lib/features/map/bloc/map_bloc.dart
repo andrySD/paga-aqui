@@ -11,6 +11,8 @@ part 'map_state.dart';
 class MapBloc extends Bloc<MapEvent, MapState> {
   MapBloc(this._repository) : super(const MapState(basemapLoading: true)) {
     on<_MapEventStarted>(_onStarted);
+    on<_MapEventPlacesRefreshRequested>(_onPlacesRefreshRequested);
+    on<_MapEventPlacesRefreshHintDismissed>(_onPlacesRefreshHintDismissed);
     on<_MapEventSavePlaceRequested>(_onSavePlaceRequested);
     on<_MapEventSavePlaceHandled>(_onSavePlaceHandled);
     on<_MapEventMapErrorReported>(_onMapErrorReported);
@@ -26,7 +28,23 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     _MapEventStarted event,
     Emitter<MapState> emit,
   ) async {
-    emit(state.copyWith(placesLoad: const UnionState.loading()));
+    final cached = await _repository.loadCached();
+    emit(
+      state.copyWith(
+        places: cached,
+        showPlacesRefreshHint: !_repository.isRefreshHintSeen,
+        placesLoad: cached.isEmpty
+            ? const UnionState.loading()
+            : UnionState.data(cached),
+        placesRefresh: const UnionState.initial(),
+      ),
+    );
+
+    if (cached.isNotEmpty) {
+      return;
+    }
+
+    // Bootstrap: first launch / empty cache — fetch once from remote.
     final result = await _repository.fetchAll();
     if (result.isError) {
       emit(state.copyWith(placesLoad: result));
@@ -49,6 +67,55 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         ),
       );
     }
+  }
+
+  Future<void> _onPlacesRefreshRequested(
+    _MapEventPlacesRefreshRequested event,
+    Emitter<MapState> emit,
+  ) async {
+    if (state.placesRefresh.isLoading) return;
+
+    emit(state.copyWith(placesRefresh: const UnionState.loading()));
+    final result = await _repository.fetchAll();
+
+    if (result.isError) {
+      // Keep existing places and on-disk cache untouched by failed fetchAll.
+      emit(state.copyWith(placesRefresh: result));
+      return;
+    }
+
+    if (!_repository.isRefreshHintSeen) {
+      await _repository.markRefreshHintSeen();
+    }
+
+    if (result.isEmpty) {
+      emit(
+        state.copyWith(
+          places: const [],
+          placesRefresh: result,
+          showPlacesRefreshHint: false,
+        ),
+      );
+      return;
+    }
+
+    if (result.isData) {
+      emit(
+        state.copyWith(
+          places: result.data,
+          placesRefresh: result,
+          showPlacesRefreshHint: false,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onPlacesRefreshHintDismissed(
+    _MapEventPlacesRefreshHintDismissed event,
+    Emitter<MapState> emit,
+  ) async {
+    await _repository.markRefreshHintSeen();
+    emit(state.copyWith(showPlacesRefreshHint: false));
   }
 
   Future<void> _onSavePlaceRequested(
@@ -122,6 +189,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         mapReady: false,
         selectedPlaceId: null,
         placesLoad: const UnionState.initial(),
+        placesRefresh: const UnionState.initial(),
         placeSave: const UnionState.initial(),
       ),
     );

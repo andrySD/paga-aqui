@@ -56,11 +56,13 @@ extension MapEventPatterns on MapEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _MapEventStarted value)?  started,TResult Function( _MapEventMapReady value)?  mapReady,TResult Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult Function( _MapEventMarkerSelected value)?  markerSelected,TResult Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult Function( _MapEventRetryPressed value)?  retryPressed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _MapEventStarted value)?  started,TResult Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult Function( _MapEventMapReady value)?  mapReady,TResult Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult Function( _MapEventMarkerSelected value)?  markerSelected,TResult Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult Function( _MapEventRetryPressed value)?  retryPressed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
-return started(_that);case _MapEventMapReady() when mapReady != null:
+return started(_that);case _MapEventPlacesRefreshRequested() when placesRefreshRequested != null:
+return placesRefreshRequested(_that);case _MapEventPlacesRefreshHintDismissed() when placesRefreshHintDismissed != null:
+return placesRefreshHintDismissed(_that);case _MapEventMapReady() when mapReady != null:
 return mapReady(_that);case _MapEventMapErrorReported() when mapErrorReported != null:
 return mapErrorReported(_that);case _MapEventSavePlaceRequested() when savePlaceRequested != null:
 return savePlaceRequested(_that);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
@@ -85,11 +87,13 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _MapEventStarted value)  started,required TResult Function( _MapEventMapReady value)  mapReady,required TResult Function( _MapEventMapErrorReported value)  mapErrorReported,required TResult Function( _MapEventSavePlaceRequested value)  savePlaceRequested,required TResult Function( _MapEventSavePlaceHandled value)  savePlaceHandled,required TResult Function( _MapEventMarkerSelected value)  markerSelected,required TResult Function( _MapEventMarkerSelectionCleared value)  markerSelectionCleared,required TResult Function( _MapEventRetryPressed value)  retryPressed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _MapEventStarted value)  started,required TResult Function( _MapEventPlacesRefreshRequested value)  placesRefreshRequested,required TResult Function( _MapEventPlacesRefreshHintDismissed value)  placesRefreshHintDismissed,required TResult Function( _MapEventMapReady value)  mapReady,required TResult Function( _MapEventMapErrorReported value)  mapErrorReported,required TResult Function( _MapEventSavePlaceRequested value)  savePlaceRequested,required TResult Function( _MapEventSavePlaceHandled value)  savePlaceHandled,required TResult Function( _MapEventMarkerSelected value)  markerSelected,required TResult Function( _MapEventMarkerSelectionCleared value)  markerSelectionCleared,required TResult Function( _MapEventRetryPressed value)  retryPressed,}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted():
-return started(_that);case _MapEventMapReady():
+return started(_that);case _MapEventPlacesRefreshRequested():
+return placesRefreshRequested(_that);case _MapEventPlacesRefreshHintDismissed():
+return placesRefreshHintDismissed(_that);case _MapEventMapReady():
 return mapReady(_that);case _MapEventMapErrorReported():
 return mapErrorReported(_that);case _MapEventSavePlaceRequested():
 return savePlaceRequested(_that);case _MapEventSavePlaceHandled():
@@ -113,11 +117,13 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _MapEventStarted value)?  started,TResult? Function( _MapEventMapReady value)?  mapReady,TResult? Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult? Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult? Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult? Function( _MapEventMarkerSelected value)?  markerSelected,TResult? Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult? Function( _MapEventRetryPressed value)?  retryPressed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _MapEventStarted value)?  started,TResult? Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult? Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult? Function( _MapEventMapReady value)?  mapReady,TResult? Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult? Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult? Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult? Function( _MapEventMarkerSelected value)?  markerSelected,TResult? Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult? Function( _MapEventRetryPressed value)?  retryPressed,}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
-return started(_that);case _MapEventMapReady() when mapReady != null:
+return started(_that);case _MapEventPlacesRefreshRequested() when placesRefreshRequested != null:
+return placesRefreshRequested(_that);case _MapEventPlacesRefreshHintDismissed() when placesRefreshHintDismissed != null:
+return placesRefreshHintDismissed(_that);case _MapEventMapReady() when mapReady != null:
 return mapReady(_that);case _MapEventMapErrorReported() when mapErrorReported != null:
 return mapErrorReported(_that);case _MapEventSavePlaceRequested() when savePlaceRequested != null:
 return savePlaceRequested(_that);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
@@ -141,10 +147,12 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  mapReady,TResult Function( String code,  String message)?  mapErrorReported,TResult Function( String title,  String description,  double lat,  double lng)?  savePlaceRequested,TResult Function()?  savePlaceHandled,TResult Function( String placeId)?  markerSelected,TResult Function()?  markerSelectionCleared,TResult Function()?  retryPressed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  placesRefreshRequested,TResult Function()?  placesRefreshHintDismissed,TResult Function()?  mapReady,TResult Function( String code,  String message)?  mapErrorReported,TResult Function( String title,  String description,  double lat,  double lng)?  savePlaceRequested,TResult Function()?  savePlaceHandled,TResult Function( String placeId)?  markerSelected,TResult Function()?  markerSelectionCleared,TResult Function()?  retryPressed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
-return started();case _MapEventMapReady() when mapReady != null:
+return started();case _MapEventPlacesRefreshRequested() when placesRefreshRequested != null:
+return placesRefreshRequested();case _MapEventPlacesRefreshHintDismissed() when placesRefreshHintDismissed != null:
+return placesRefreshHintDismissed();case _MapEventMapReady() when mapReady != null:
 return mapReady();case _MapEventMapErrorReported() when mapErrorReported != null:
 return mapErrorReported(_that.code,_that.message);case _MapEventSavePlaceRequested() when savePlaceRequested != null:
 return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
@@ -169,10 +177,12 @@ return retryPressed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  mapReady,required TResult Function( String code,  String message)  mapErrorReported,required TResult Function( String title,  String description,  double lat,  double lng)  savePlaceRequested,required TResult Function()  savePlaceHandled,required TResult Function( String placeId)  markerSelected,required TResult Function()  markerSelectionCleared,required TResult Function()  retryPressed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  placesRefreshRequested,required TResult Function()  placesRefreshHintDismissed,required TResult Function()  mapReady,required TResult Function( String code,  String message)  mapErrorReported,required TResult Function( String title,  String description,  double lat,  double lng)  savePlaceRequested,required TResult Function()  savePlaceHandled,required TResult Function( String placeId)  markerSelected,required TResult Function()  markerSelectionCleared,required TResult Function()  retryPressed,}) {final _that = this;
 switch (_that) {
 case _MapEventStarted():
-return started();case _MapEventMapReady():
+return started();case _MapEventPlacesRefreshRequested():
+return placesRefreshRequested();case _MapEventPlacesRefreshHintDismissed():
+return placesRefreshHintDismissed();case _MapEventMapReady():
 return mapReady();case _MapEventMapErrorReported():
 return mapErrorReported(_that.code,_that.message);case _MapEventSavePlaceRequested():
 return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng);case _MapEventSavePlaceHandled():
@@ -196,10 +206,12 @@ return retryPressed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  mapReady,TResult? Function( String code,  String message)?  mapErrorReported,TResult? Function( String title,  String description,  double lat,  double lng)?  savePlaceRequested,TResult? Function()?  savePlaceHandled,TResult? Function( String placeId)?  markerSelected,TResult? Function()?  markerSelectionCleared,TResult? Function()?  retryPressed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  placesRefreshRequested,TResult? Function()?  placesRefreshHintDismissed,TResult? Function()?  mapReady,TResult? Function( String code,  String message)?  mapErrorReported,TResult? Function( String title,  String description,  double lat,  double lng)?  savePlaceRequested,TResult? Function()?  savePlaceHandled,TResult? Function( String placeId)?  markerSelected,TResult? Function()?  markerSelectionCleared,TResult? Function()?  retryPressed,}) {final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
-return started();case _MapEventMapReady() when mapReady != null:
+return started();case _MapEventPlacesRefreshRequested() when placesRefreshRequested != null:
+return placesRefreshRequested();case _MapEventPlacesRefreshHintDismissed() when placesRefreshHintDismissed != null:
+return placesRefreshHintDismissed();case _MapEventMapReady() when mapReady != null:
 return mapReady();case _MapEventMapErrorReported() when mapErrorReported != null:
 return mapErrorReported(_that.code,_that.message);case _MapEventSavePlaceRequested() when savePlaceRequested != null:
 return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
@@ -238,6 +250,70 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
   return 'MapEvent.started()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _MapEventPlacesRefreshRequested implements MapEvent {
+  const _MapEventPlacesRefreshRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapEventPlacesRefreshRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'MapEvent.placesRefreshRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _MapEventPlacesRefreshHintDismissed implements MapEvent {
+  const _MapEventPlacesRefreshHintDismissed();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapEventPlacesRefreshHintDismissed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'MapEvent.placesRefreshHintDismissed()';
 }
 
 
@@ -583,7 +659,7 @@ String toString() {
 /// @nodoc
 mixin _$MapState {
 
- List<Place> get places; UnionState<List<Place>> get placesLoad; UnionState<Place> get placeSave; bool get mapReady; bool get basemapLoading; bool get basemapError; String get basemapErrorCode; String? get selectedPlaceId;
+ List<Place> get places; UnionState<List<Place>> get placesLoad; UnionState<List<Place>> get placesRefresh; UnionState<Place> get placeSave; bool get mapReady; bool get basemapLoading; bool get basemapError; String get basemapErrorCode; bool get showPlacesRefreshHint; String? get selectedPlaceId;
 /// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -594,16 +670,16 @@ $MapStateCopyWith<MapState> get copyWith => _$MapStateCopyWithImpl<MapState>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapState&&const DeepCollectionEquality().equals(other.places, places)&&(identical(other.placesLoad, placesLoad) || other.placesLoad == placesLoad)&&(identical(other.placeSave, placeSave) || other.placeSave == placeSave)&&(identical(other.mapReady, mapReady) || other.mapReady == mapReady)&&(identical(other.basemapLoading, basemapLoading) || other.basemapLoading == basemapLoading)&&(identical(other.basemapError, basemapError) || other.basemapError == basemapError)&&(identical(other.basemapErrorCode, basemapErrorCode) || other.basemapErrorCode == basemapErrorCode)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapState&&const DeepCollectionEquality().equals(other.places, places)&&(identical(other.placesLoad, placesLoad) || other.placesLoad == placesLoad)&&(identical(other.placesRefresh, placesRefresh) || other.placesRefresh == placesRefresh)&&(identical(other.placeSave, placeSave) || other.placeSave == placeSave)&&(identical(other.mapReady, mapReady) || other.mapReady == mapReady)&&(identical(other.basemapLoading, basemapLoading) || other.basemapLoading == basemapLoading)&&(identical(other.basemapError, basemapError) || other.basemapError == basemapError)&&(identical(other.basemapErrorCode, basemapErrorCode) || other.basemapErrorCode == basemapErrorCode)&&(identical(other.showPlacesRefreshHint, showPlacesRefreshHint) || other.showPlacesRefreshHint == showPlacesRefreshHint)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(places),placesLoad,placeSave,mapReady,basemapLoading,basemapError,basemapErrorCode,selectedPlaceId);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(places),placesLoad,placesRefresh,placeSave,mapReady,basemapLoading,basemapError,basemapErrorCode,showPlacesRefreshHint,selectedPlaceId);
 
 @override
 String toString() {
-  return 'MapState(places: $places, placesLoad: $placesLoad, placeSave: $placeSave, mapReady: $mapReady, basemapLoading: $basemapLoading, basemapError: $basemapError, basemapErrorCode: $basemapErrorCode, selectedPlaceId: $selectedPlaceId)';
+  return 'MapState(places: $places, placesLoad: $placesLoad, placesRefresh: $placesRefresh, placeSave: $placeSave, mapReady: $mapReady, basemapLoading: $basemapLoading, basemapError: $basemapError, basemapErrorCode: $basemapErrorCode, showPlacesRefreshHint: $showPlacesRefreshHint, selectedPlaceId: $selectedPlaceId)';
 }
 
 
@@ -614,11 +690,11 @@ abstract mixin class $MapStateCopyWith<$Res>  {
   factory $MapStateCopyWith(MapState value, $Res Function(MapState) _then) = _$MapStateCopyWithImpl;
 @useResult
 $Res call({
- List<Place> places, UnionState<List<Place>> placesLoad, UnionState<Place> placeSave, bool mapReady, bool basemapLoading, bool basemapError, String basemapErrorCode, String? selectedPlaceId
+ List<Place> places, UnionState<List<Place>> placesLoad, UnionState<List<Place>> placesRefresh, UnionState<Place> placeSave, bool mapReady, bool basemapLoading, bool basemapError, String basemapErrorCode, bool showPlacesRefreshHint, String? selectedPlaceId
 });
 
 
-$UnionStateCopyWith<List<Place>, $Res> get placesLoad;$UnionStateCopyWith<Place, $Res> get placeSave;
+$UnionStateCopyWith<List<Place>, $Res> get placesLoad;$UnionStateCopyWith<List<Place>, $Res> get placesRefresh;$UnionStateCopyWith<Place, $Res> get placeSave;
 
 }
 /// @nodoc
@@ -631,16 +707,18 @@ class _$MapStateCopyWithImpl<$Res>
 
 /// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? placesLoad = null,Object? placeSave = null,Object? mapReady = null,Object? basemapLoading = null,Object? basemapError = null,Object? basemapErrorCode = null,Object? selectedPlaceId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? placesLoad = null,Object? placesRefresh = null,Object? placeSave = null,Object? mapReady = null,Object? basemapLoading = null,Object? basemapError = null,Object? basemapErrorCode = null,Object? showPlacesRefreshHint = null,Object? selectedPlaceId = freezed,}) {
   return _then(MapState(
 places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
 as List<Place>,placesLoad: null == placesLoad ? _self.placesLoad : placesLoad // ignore: cast_nullable_to_non_nullable
+as UnionState<List<Place>>,placesRefresh: null == placesRefresh ? _self.placesRefresh : placesRefresh // ignore: cast_nullable_to_non_nullable
 as UnionState<List<Place>>,placeSave: null == placeSave ? _self.placeSave : placeSave // ignore: cast_nullable_to_non_nullable
 as UnionState<Place>,mapReady: null == mapReady ? _self.mapReady : mapReady // ignore: cast_nullable_to_non_nullable
 as bool,basemapLoading: null == basemapLoading ? _self.basemapLoading : basemapLoading // ignore: cast_nullable_to_non_nullable
 as bool,basemapError: null == basemapError ? _self.basemapError : basemapError // ignore: cast_nullable_to_non_nullable
 as bool,basemapErrorCode: null == basemapErrorCode ? _self.basemapErrorCode : basemapErrorCode // ignore: cast_nullable_to_non_nullable
-as String,selectedPlaceId: freezed == selectedPlaceId ? _self.selectedPlaceId : selectedPlaceId // ignore: cast_nullable_to_non_nullable
+as String,showPlacesRefreshHint: null == showPlacesRefreshHint ? _self.showPlacesRefreshHint : showPlacesRefreshHint // ignore: cast_nullable_to_non_nullable
+as bool,selectedPlaceId: freezed == selectedPlaceId ? _self.selectedPlaceId : selectedPlaceId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -652,6 +730,15 @@ $UnionStateCopyWith<List<Place>, $Res> get placesLoad {
   
   return $UnionStateCopyWith<List<Place>, $Res>(_self.placesLoad, (value) {
     return _then(_self.copyWith(placesLoad: value));
+  });
+}/// Create a copy of MapState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UnionStateCopyWith<List<Place>, $Res> get placesRefresh {
+  
+  return $UnionStateCopyWith<List<Place>, $Res>(_self.placesRefresh, (value) {
+    return _then(_self.copyWith(placesRefresh: value));
   });
 }/// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
@@ -744,10 +831,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  String? selectedPlaceId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapState() when $default != null:
-return $default(_that.places,_that.placesLoad,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.selectedPlaceId);case _:
+return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.showPlacesRefreshHint,_that.selectedPlaceId);case _:
   return orElse();
 
 }
@@ -765,10 +852,10 @@ return $default(_that.places,_that.placesLoad,_that.placeSave,_that.mapReady,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  String? selectedPlaceId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId)  $default,) {final _that = this;
 switch (_that) {
 case _MapState():
-return $default(_that.places,_that.placesLoad,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.selectedPlaceId);case _:
+return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.showPlacesRefreshHint,_that.selectedPlaceId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -785,10 +872,10 @@ return $default(_that.places,_that.placesLoad,_that.placeSave,_that.mapReady,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  String? selectedPlaceId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId)?  $default,) {final _that = this;
 switch (_that) {
 case _MapState() when $default != null:
-return $default(_that.places,_that.placesLoad,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.selectedPlaceId);case _:
+return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.showPlacesRefreshHint,_that.selectedPlaceId);case _:
   return null;
 
 }
@@ -800,7 +887,7 @@ return $default(_that.places,_that.placesLoad,_that.placeSave,_that.mapReady,_th
 
 
 class _MapState extends MapState {
-  const _MapState({ List<Place> places = const [], this.placesLoad = const UnionState<List<Place>>.initial(), this.placeSave = const UnionState<Place>.initial(), this.mapReady = false, this.basemapLoading = false, this.basemapError = false, this.basemapErrorCode = 'mapTileLoadError', this.selectedPlaceId}): _places = places,super._();
+  const _MapState({ List<Place> places = const [], this.placesLoad = const UnionState<List<Place>>.initial(), this.placesRefresh = const UnionState<List<Place>>.initial(), this.placeSave = const UnionState<Place>.initial(), this.mapReady = false, this.basemapLoading = false, this.basemapError = false, this.basemapErrorCode = 'mapTileLoadError', this.showPlacesRefreshHint = false, this.selectedPlaceId}): _places = places,super._();
   
 
  final  List<Place> _places;
@@ -811,11 +898,13 @@ class _MapState extends MapState {
 }
 
 @override@JsonKey() final  UnionState<List<Place>> placesLoad;
+@override@JsonKey() final  UnionState<List<Place>> placesRefresh;
 @override@JsonKey() final  UnionState<Place> placeSave;
 @override@JsonKey() final  bool mapReady;
 @override@JsonKey() final  bool basemapLoading;
 @override@JsonKey() final  bool basemapError;
 @override@JsonKey() final  String basemapErrorCode;
+@override@JsonKey() final  bool showPlacesRefreshHint;
 @override final  String? selectedPlaceId;
 
 /// Create a copy of MapState
@@ -828,16 +917,16 @@ _$MapStateCopyWith<_MapState> get copyWith => __$MapStateCopyWithImpl<_MapState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapState&&const DeepCollectionEquality().equals(other._places, _places)&&(identical(other.placesLoad, placesLoad) || other.placesLoad == placesLoad)&&(identical(other.placeSave, placeSave) || other.placeSave == placeSave)&&(identical(other.mapReady, mapReady) || other.mapReady == mapReady)&&(identical(other.basemapLoading, basemapLoading) || other.basemapLoading == basemapLoading)&&(identical(other.basemapError, basemapError) || other.basemapError == basemapError)&&(identical(other.basemapErrorCode, basemapErrorCode) || other.basemapErrorCode == basemapErrorCode)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapState&&const DeepCollectionEquality().equals(other._places, _places)&&(identical(other.placesLoad, placesLoad) || other.placesLoad == placesLoad)&&(identical(other.placesRefresh, placesRefresh) || other.placesRefresh == placesRefresh)&&(identical(other.placeSave, placeSave) || other.placeSave == placeSave)&&(identical(other.mapReady, mapReady) || other.mapReady == mapReady)&&(identical(other.basemapLoading, basemapLoading) || other.basemapLoading == basemapLoading)&&(identical(other.basemapError, basemapError) || other.basemapError == basemapError)&&(identical(other.basemapErrorCode, basemapErrorCode) || other.basemapErrorCode == basemapErrorCode)&&(identical(other.showPlacesRefreshHint, showPlacesRefreshHint) || other.showPlacesRefreshHint == showPlacesRefreshHint)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),placesLoad,placeSave,mapReady,basemapLoading,basemapError,basemapErrorCode,selectedPlaceId);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),placesLoad,placesRefresh,placeSave,mapReady,basemapLoading,basemapError,basemapErrorCode,showPlacesRefreshHint,selectedPlaceId);
 
 @override
 String toString() {
-  return 'MapState(places: $places, placesLoad: $placesLoad, placeSave: $placeSave, mapReady: $mapReady, basemapLoading: $basemapLoading, basemapError: $basemapError, basemapErrorCode: $basemapErrorCode, selectedPlaceId: $selectedPlaceId)';
+  return 'MapState(places: $places, placesLoad: $placesLoad, placesRefresh: $placesRefresh, placeSave: $placeSave, mapReady: $mapReady, basemapLoading: $basemapLoading, basemapError: $basemapError, basemapErrorCode: $basemapErrorCode, showPlacesRefreshHint: $showPlacesRefreshHint, selectedPlaceId: $selectedPlaceId)';
 }
 
 
@@ -848,11 +937,11 @@ abstract mixin class _$MapStateCopyWith<$Res> implements $MapStateCopyWith<$Res>
   factory _$MapStateCopyWith(_MapState value, $Res Function(_MapState) _then) = __$MapStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<Place> places, UnionState<List<Place>> placesLoad, UnionState<Place> placeSave, bool mapReady, bool basemapLoading, bool basemapError, String basemapErrorCode, String? selectedPlaceId
+ List<Place> places, UnionState<List<Place>> placesLoad, UnionState<List<Place>> placesRefresh, UnionState<Place> placeSave, bool mapReady, bool basemapLoading, bool basemapError, String basemapErrorCode, bool showPlacesRefreshHint, String? selectedPlaceId
 });
 
 
-@override $UnionStateCopyWith<List<Place>, $Res> get placesLoad;@override $UnionStateCopyWith<Place, $Res> get placeSave;
+@override $UnionStateCopyWith<List<Place>, $Res> get placesLoad;@override $UnionStateCopyWith<List<Place>, $Res> get placesRefresh;@override $UnionStateCopyWith<Place, $Res> get placeSave;
 
 }
 /// @nodoc
@@ -865,16 +954,18 @@ class __$MapStateCopyWithImpl<$Res>
 
 /// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? placesLoad = null,Object? placeSave = null,Object? mapReady = null,Object? basemapLoading = null,Object? basemapError = null,Object? basemapErrorCode = null,Object? selectedPlaceId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? placesLoad = null,Object? placesRefresh = null,Object? placeSave = null,Object? mapReady = null,Object? basemapLoading = null,Object? basemapError = null,Object? basemapErrorCode = null,Object? showPlacesRefreshHint = null,Object? selectedPlaceId = freezed,}) {
   return _then(_MapState(
 places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
 as List<Place>,placesLoad: null == placesLoad ? _self.placesLoad : placesLoad // ignore: cast_nullable_to_non_nullable
+as UnionState<List<Place>>,placesRefresh: null == placesRefresh ? _self.placesRefresh : placesRefresh // ignore: cast_nullable_to_non_nullable
 as UnionState<List<Place>>,placeSave: null == placeSave ? _self.placeSave : placeSave // ignore: cast_nullable_to_non_nullable
 as UnionState<Place>,mapReady: null == mapReady ? _self.mapReady : mapReady // ignore: cast_nullable_to_non_nullable
 as bool,basemapLoading: null == basemapLoading ? _self.basemapLoading : basemapLoading // ignore: cast_nullable_to_non_nullable
 as bool,basemapError: null == basemapError ? _self.basemapError : basemapError // ignore: cast_nullable_to_non_nullable
 as bool,basemapErrorCode: null == basemapErrorCode ? _self.basemapErrorCode : basemapErrorCode // ignore: cast_nullable_to_non_nullable
-as String,selectedPlaceId: freezed == selectedPlaceId ? _self.selectedPlaceId : selectedPlaceId // ignore: cast_nullable_to_non_nullable
+as String,showPlacesRefreshHint: null == showPlacesRefreshHint ? _self.showPlacesRefreshHint : showPlacesRefreshHint // ignore: cast_nullable_to_non_nullable
+as bool,selectedPlaceId: freezed == selectedPlaceId ? _self.selectedPlaceId : selectedPlaceId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -887,6 +978,15 @@ $UnionStateCopyWith<List<Place>, $Res> get placesLoad {
   
   return $UnionStateCopyWith<List<Place>, $Res>(_self.placesLoad, (value) {
     return _then(_self.copyWith(placesLoad: value));
+  });
+}/// Create a copy of MapState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UnionStateCopyWith<List<Place>, $Res> get placesRefresh {
+  
+  return $UnionStateCopyWith<List<Place>, $Res>(_self.placesRefresh, (value) {
+    return _then(_self.copyWith(placesRefresh: value));
   });
 }/// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
