@@ -1,0 +1,99 @@
+import 'dart:io';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory tempDir;
+  late Map<String, String> secureStore;
+  late PlacesLocalCache cache;
+
+  Place place(int i) => Place(
+        id: 'id-$i',
+        title: 'Place $i',
+        description: 'Description for place $i with some extra text.',
+        lat: 23.0 + (i * 0.001),
+        lng: -82.0 - (i * 0.001),
+        createdAt: DateTime.utc(2026, 1, 1).add(Duration(minutes: i)),
+      );
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    tempDir = await Directory.systemTemp.createTemp('places_cache_test_');
+    secureStore = <String, String>{};
+    cache = PlacesLocalCache(
+      secureStorage: const FlutterSecureStorage(),
+      prefs: prefs,
+      documentsDirectory: () async => tempDir,
+      secureRead: (key) async => secureStore[key],
+      secureWrite: (key, value) async {
+        secureStore[key] = value;
+      },
+    );
+  });
+
+  tearDown(() async {
+    if (await tempDir.exists()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  test('read returns empty when no file', () async {
+    expect(await cache.read(), isEmpty);
+  });
+
+  test('write/read round-trip preserves places', () async {
+    final places = [place(1), place(2)];
+    await cache.write(places);
+    final loaded = await cache.read();
+    expect(loaded, places);
+    expect(secureStore.containsKey('places_aes_key'), isTrue);
+  });
+
+  test('write empty deletes cache file', () async {
+    await cache.write([place(1)]);
+    expect(await File('${tempDir.path}/places_cache.enc').exists(), isTrue);
+    await cache.write(const []);
+    expect(await File('${tempDir.path}/places_cache.enc').exists(), isFalse);
+    expect(await cache.read(), isEmpty);
+  });
+
+  test('upsert appends and replaces by id', () async {
+    await cache.write([place(1)]);
+    await cache.upsert(place(2));
+    expect(await cache.read(), [place(1), place(2)]);
+
+    final updated = place(1).copyWith(title: 'Updated');
+    await cache.upsert(updated);
+    final loaded = await cache.read();
+    expect(loaded, hasLength(2));
+    expect(loaded.firstWhere((p) => p.id == 'id-1').title, 'Updated');
+  });
+
+  test('large list round-trip (1000 places)', () async {
+    final places = List.generate(1000, place);
+    await cache.write(places);
+    final loaded = await cache.read();
+    expect(loaded, hasLength(1000));
+    expect(loaded.first, places.first);
+    expect(loaded.last, places.last);
+  });
+
+  test('corrupt blob yields empty list', () async {
+    await File('${tempDir.path}/places_cache.enc')
+        .writeAsBytes(List<int>.filled(32, 7));
+    expect(await cache.read(), isEmpty);
+  });
+
+  test('refresh hint flag', () async {
+    expect(cache.isRefreshHintSeen, isFalse);
+    await cache.markRefreshHintSeen();
+    expect(cache.isRefreshHintSeen, isTrue);
+  });
+}
