@@ -140,11 +140,35 @@ abstract class AppLocalizations {
   /// **'Alejar'**
   String get zoomOutTooltip;
 
+  /// No description provided for @refreshPlacesTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar lugares'**
+  String get refreshPlacesTooltip;
+
   /// No description provided for @mapPlacesLoadError.
   ///
   /// In es, this message translates to:
   /// **'No se pudieron cargar los lugares guardados.'**
   String get mapPlacesLoadError;
+
+  /// No description provided for @mapPlacesRefreshSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Lugares actualizados.'**
+  String get mapPlacesRefreshSuccess;
+
+  /// No description provided for @mapPlacesRefreshError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron actualizar los lugares. Se muestran los guardados en el dispositivo.'**
+  String get mapPlacesRefreshError;
+
+  /// No description provided for @mapPlacesRefreshHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para actualizar los lugares desde internet.'**
+  String get mapPlacesRefreshHint;
 
   /// No description provided for @mapPlaceSaveError.
   ///

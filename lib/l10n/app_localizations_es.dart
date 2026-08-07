@@ -31,8 +31,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get zoomOutTooltip => 'Alejar';
 
   @override
+  String get refreshPlacesTooltip => 'Actualizar lugares';
+
+  @override
   String get mapPlacesLoadError =>
       'No se pudieron cargar los lugares guardados.';
+
+  @override
+  String get mapPlacesRefreshSuccess => 'Lugares actualizados.';
+
+  @override
+  String get mapPlacesRefreshError =>
+      'No se pudieron actualizar los lugares. Se muestran los guardados en el dispositivo.';
+
+  @override
+  String get mapPlacesRefreshHint =>
+      'Toca para actualizar los lugares desde internet.';
 
   @override
   String get mapPlaceSaveError => 'No se pudo guardar el lugar.';
