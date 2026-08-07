@@ -11,16 +11,6 @@ abstract class AuthProvider {
 
   Future<AuthResponse> signInWithGoogle();
 
-  Future<AuthResponse> signInWithEmail({
-    required String email,
-    required String password,
-  });
-
-  Future<AuthResponse> signUpWithEmail({
-    required String email,
-    required String password,
-  });
-
   /// Clears the local session (works offline). Prefer local scope for Cuba UX.
   Future<void> signOut();
 }

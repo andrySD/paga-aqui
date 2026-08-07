@@ -86,28 +86,6 @@ class AuthSupabaseProvider implements AuthProvider {
   }
 
   @override
-  Future<AuthResponse> signInWithEmail({
-    required String email,
-    required String password,
-  }) {
-    return _client.auth.signInWithPassword(
-      email: email,
-      password: password,
-    );
-  }
-
-  @override
-  Future<AuthResponse> signUpWithEmail({
-    required String email,
-    required String password,
-  }) {
-    return _client.auth.signUp(
-      email: email,
-      password: password,
-    );
-  }
-
-  @override
   Future<void> signOut() async {
     if (_googleInitialized) {
       try {
