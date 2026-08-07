@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:mbtiles/mbtiles.dart';
+import 'package:paga_aqui/features/map/data/cuba_map_coordinates.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 
 /// Reads Shortbread vector tiles (PBF) from a local MBTiles database.
@@ -27,9 +28,8 @@ class MbtilesVectorTileProvider extends VectorTileProvider {
   TileProviderType get type => TileProviderType.vector;
 
   /// MBTiles stores TMS row; flutter_map / vector_map_tiles use XYZ y.
-  static int xyzToTmsY({required int xyzY, required int zoom}) {
-    return ((1 << zoom) - 1) - xyzY;
-  }
+  static int xyzToTmsY({required int xyzY, required int zoom}) =>
+      CubaMapCoordinates.xyzToTmsY(xyzY: xyzY, zoom: zoom);
 
   @override
   Future<Uint8List> provide(TileIdentity tile) async {
@@ -37,7 +37,7 @@ class MbtilesVectorTileProvider extends VectorTileProvider {
       return Uint8List(0);
     }
 
-    final tmsY = xyzToTmsY(xyzY: tile.y, zoom: tile.z);
+    final tmsY = CubaMapCoordinates.xyzToTmsY(xyzY: tile.y, zoom: tile.z);
     final bytes = mbtiles.getTile(tile.z, tile.x, tmsY);
     if (bytes == null || bytes.isEmpty) {
       // Missing ocean/edge tiles are normal — do not throw (avoids error UX).

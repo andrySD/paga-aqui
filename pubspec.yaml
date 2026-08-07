@@ -41,6 +41,7 @@ dev_dependencies:
   go_router_builder: ^4.2.0
   json_serializable: ^6.14.1
   build_runner: ^2.15.1
+  crypto: ^3.0.6
 
 flutter:
   uses-material-design: true
