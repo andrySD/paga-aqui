@@ -7,7 +7,8 @@ plugins {
 
 android {
     namespace = "com.asddev.paga_aqui"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_secure_storage requires compileSdk 37+.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
