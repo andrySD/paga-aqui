@@ -27,20 +27,9 @@ class AuthSupabaseProvider implements AuthProvider {
   Future<void> _ensureGoogleInitialized() async {
     if (_googleInitialized) return;
 
-    final webClientId = dotenv.env['GOOGLE_WEB_CLIENT_ID']?.trim() ?? '';
-    if (webClientId.isEmpty) {
-      throw StateError(
-        'Missing GOOGLE_WEB_CLIENT_ID in .env. See README.md.',
-      );
-    }
-    if (!webClientId.endsWith('.apps.googleusercontent.com')) {
-      throw StateError(
-        'GOOGLE_WEB_CLIENT_ID must be the Web OAuth Client ID ending in '
-        '.apps.googleusercontent.com (not the Android client, not the secret).',
-      );
-    }
-
-    await _googleSignIn.initialize(serverClientId: webClientId);
+    await _googleSignIn.initialize(
+      serverClientId: dotenv.env['GOOGLE_WEB_CLIENT_ID']?.trim(),
+    );
     _googleInitialized = true;
   }
 
