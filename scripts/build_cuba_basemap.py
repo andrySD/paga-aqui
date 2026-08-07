@@ -28,8 +28,9 @@ from shapely.prepared import prep
 
 # Cuba coverage (WGS84)
 WEST, SOUTH, EAST, NORTH = -85.0, 19.7, -74.0, 23.4
-MIN_ZOOM, MAX_ZOOM = 5, 12
+MIN_ZOOM, MAX_ZOOM = 5, 13
 TILE_SIZE = 256
+WEBP_QUALITY = 80
 
 # Soft OSM-like palette (readable streets, moderate JPEG size)
 OCEAN = (170, 211, 223)
@@ -126,7 +127,13 @@ def load_features(geojson_path: Path) -> tuple[list, list, list, list]:
             rivers.append(g)
             continue
         if props.get("highway"):
-            roads.append((highway_class(props["highway"]), g))
+            roads.append(
+                (
+                    highway_class(props["highway"]),
+                    (props.get("name") or props.get("name:es") or "").strip(),
+                    g,
+                )
+            )
             continue
         place = props.get("place")
         if place in {"city", "town", "village", "hamlet", "suburb"} and props.get("name"):
@@ -287,8 +294,8 @@ def render_tile(
     # Roads — casing then fill; filter minor roads at low zoom
     road_items = items_for_tile(road_buckets, z, x, y, max_zoom)
     for pass_name in ("casing", "fill"):
-        for cls, geom in road_items:
-            if z < 10 and cls not in MAJOR_HIGHWAYS and cls not in {
+        for cls, _name, geom in road_items:
+            if z < 10 and cls not in {
                 "motorway",
                 "trunk",
                 "primary",
@@ -301,6 +308,7 @@ def render_tile(
             if z < 7 and cls not in {"motorway", "trunk", "primary"}:
                 continue
             casing_w, fill_w = ROAD_WIDTH.get(cls, ROAD_WIDTH["default"])
+            zoom_boost = 1.15 if z >= 13 else 1.0
             if pass_name == "casing":
                 draw_lines(
                     draw,
@@ -309,7 +317,7 @@ def render_tile(
                     origin_x,
                     origin_y,
                     ROAD_CASING,
-                    scale_width(casing_w, z),
+                    scale_width(casing_w, z) * zoom_boost,
                 )
             else:
                 draw_lines(
@@ -319,22 +327,48 @@ def render_tile(
                     origin_x,
                     origin_y,
                     ROAD_FILL.get(cls, ROAD_FILL["default"]),
-                    scale_width(fill_w, z),
+                    scale_width(fill_w, z) * zoom_boost,
                 )
 
+    try:
+        font = ImageFont.load_default()
+    except Exception:
+        font = None
+
+    # Street name labels (major from z12, more streets from z13)
+    if font and z >= 12:
+        labeled = 0
+        for cls, name, geom in road_items:
+            if not name or labeled >= 14:
+                continue
+            if z < 13 and cls not in {"motorway", "trunk", "primary", "secondary", "tertiary"}:
+                continue
+            if z >= 13 and cls == "default":
+                continue
+            try:
+                mid = geom.interpolate(0.5, normalized=True)
+            except Exception:
+                continue
+            lon, lat = mid.x, mid.y
+            if not (bounds.west <= lon <= bounds.east and bounds.south <= lat <= bounds.north):
+                continue
+            px, py = lonlat_to_world_px(lon, lat, z)
+            tx, ty = px - origin_x, py - origin_y
+            if tx < 8 or tx > TILE_SIZE - 8 or ty < 8 or ty > TILE_SIZE - 8:
+                continue
+            label = name if len(name) <= 22 else name[:20] + "…"
+            draw.text((tx + 1, ty + 1), label, fill=(255, 255, 255), font=font)
+            draw.text((tx, ty), label, fill=PLACE_FILL, font=font)
+            labeled += 1
+
     # Place labels (cities/towns from z7+, villages from z10+)
-    if z >= 7:
-        try:
-            font = ImageFont.load_default()
-        except Exception:
-            font = None
+    if z >= 7 and font is not None:
         for place_kind, name, geom in places:
             if place_kind in {"village", "hamlet", "suburb"} and z < 10:
                 continue
             if place_kind == "town" and z < 8:
                 continue
             if not isinstance(geom, Point):
-                # centroid of geometry
                 try:
                     geom = geom.centroid
                 except Exception:
@@ -346,14 +380,13 @@ def render_tile(
             tx, ty = px - origin_x, py - origin_y
             r = 2 if place_kind == "city" else 1
             draw.ellipse((tx - r, ty - r, tx + r, ty + r), fill=PLACE_FILL)
-            if font and z >= 8:
+            if z >= 8:
                 draw.text((tx + 4, ty - 6), name, fill=PLACE_FILL, font=font)
 
-    # Encode JPEG for smaller APK
     from io import BytesIO
 
     buf = BytesIO()
-    img.save(buf, format="JPEG", quality=75, optimize=True)
+    img.save(buf, format="WEBP", quality=WEBP_QUALITY, method=4)
     return buf.getvalue()
 
 
@@ -419,7 +452,7 @@ def main() -> int:
     land_prep = prep(land) if land is not None else None
 
     print("Indexing geometries by tile …", flush=True)
-    road_buckets = index_by_tile([(c, g) for c, g in roads], args.min_zoom, args.max_zoom)
+    road_buckets = index_by_tile(roads, args.min_zoom, args.max_zoom)
     coast_buckets = index_by_tile([(g,) for g in coast], args.min_zoom, args.max_zoom)
     river_buckets = index_by_tile([(g,) for g in rivers], args.min_zoom, args.max_zoom)
 
@@ -450,7 +483,7 @@ def main() -> int:
     center_lat = (SOUTH + NORTH) / 2
     metadata = {
         "name": "Paga Aquí — Cuba basemap",
-        "format": "jpg",
+        "format": "webp",
         "bounds": f"{WEST},{SOUTH},{EAST},{NORTH}",
         "center": f"{center_lon},{center_lat},{args.min_zoom + 1}",
         "minzoom": str(args.min_zoom),
@@ -458,7 +491,7 @@ def main() -> int:
         "attribution": "© OpenStreetMap contributors (ODbL)",
         "type": "baselayer",
         "version": "1",
-        "description": "Offline raster basemap of Cuba for Paga Aquí (z5–z12)",
+        "description": "Offline raster basemap of Cuba for Paga Aquí (WebP z5–z13)",
     }
     print(f"Writing {args.output} ({total} tiles) …", flush=True)
     write_mbtiles(args.output, tiles, metadata)

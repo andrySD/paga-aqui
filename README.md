@@ -79,9 +79,7 @@ Use the `SHA1` / `SHA256` under the `debug` variant while developing.
 
 ## Offline map
 
-The Cuba basemap is **bundled** as Shortbread **vector** MBTiles (`assets/maps/cuba.mbtiles`, ~156 MB, zoom 0–14, UI overzoom to 18) with VersaTiles Neutrino styling. The map does not download tiles at runtime; when online, only place data is fetched from Supabase.
-
-Fetch / size / Git LFS: [`scripts/offline_cuba_basemap.md`](scripts/offline_cuba_basemap.md).
+Bundled **Shortbread vector** MBTiles (`assets/maps/cuba.mbtiles`, ~156 MB) + Neutrino style. Initial camera fits Cuba bounds so the island fills the first view; user can zoom out to z5. See [`scripts/offline_cuba_basemap.md`](scripts/offline_cuba_basemap.md).
 
 ## Board
 

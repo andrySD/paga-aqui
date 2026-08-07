@@ -22,7 +22,9 @@ class MapPage extends StatefulWidget {
   const MapPage({super.key});
 
   static const LatLng cubaCenter = LatLng(21.5, -79.5);
-  static const double initialZoom = 6;
+
+  /// Fallback if [CameraFit] is unavailable; BBBike Shortbread center is z7.
+  static const double initialZoom = 7;
 
   static final LatLngBounds cubaBounds = LatLngBounds(
     const LatLng(CubaBasemap.south, CubaBasemap.west),
@@ -157,6 +159,15 @@ class _MapPageState extends State<MapPage> {
                   options: MapOptions(
                     initialCenter: MapPage.cubaCenter,
                     initialZoom: MapPage.initialZoom,
+                    // Frame Cuba so the island fills the first view (less empty
+                    // ocean). User can still zoom out to [CubaBasemap.minZoom].
+                    initialCameraFit: CameraFit.bounds(
+                      bounds: MapPage.cubaBounds,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 24,
+                      ),
+                    ),
                     minZoom: CubaBasemap.minZoom,
                     maxZoom: CubaBasemap.maxZoom,
                     cameraConstraint: CameraConstraint.containCenter(

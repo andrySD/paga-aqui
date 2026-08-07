@@ -21,7 +21,8 @@ class CubaBasemap {
   static const styleSourceId = 'versatiles-shortbread';
 
   /// Bump when replacing [assetPath] so devices re-copy the new file.
-  static const assetVersion = '2';
+  /// v2 = Shortbread; v3 = raster WebP trial; v4 = back to Shortbread after B.
+  static const assetVersion = '4';
 
   static const minZoom = 5.0;
   static const maxNativeZoom = 14.0;
