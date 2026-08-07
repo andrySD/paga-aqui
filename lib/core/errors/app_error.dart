@@ -41,6 +41,9 @@ enum AppError {
   /// Too many auth requests (Supabase).
   overRequestRateLimit('over_request_rate_limit'),
 
+  /// Refresh token rejected or local session missing for a write.
+  sessionExpired('session_expired'),
+
   /// Network / connectivity problem.
   networkFailed('network-request-failed');
 

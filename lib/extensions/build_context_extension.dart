@@ -30,6 +30,7 @@ extension BuildContextX on BuildContext {
         strings.errorEmailExists,
       AppError.weakPassword => strings.errorWeakPassword,
       AppError.overRequestRateLimit => strings.errorOverRequestRateLimit,
+      AppError.sessionExpired => strings.errorSessionExpired,
       AppError.networkFailed => strings.errorNetworkFailed,
       AppError.unknown => strings.errorUnknown,
     };

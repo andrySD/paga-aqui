@@ -1,0 +1,49 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:paga_aqui/core/errors/app_error.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Maps provider / network failures to [AppError] wire codes for UnionState.
+AppError appErrorFromObject(Object error) {
+  if (error is AuthException) {
+    final code = error.code;
+    if (code != null && code.isNotEmpty) {
+      return AppError.fromCode(code);
+    }
+    return AppError.unknown;
+  }
+
+  if (error is AuthRetryableFetchException ||
+      error is SocketException ||
+      error is TimeoutException ||
+      error is HandshakeException) {
+    return AppError.networkFailed;
+  }
+
+  if (error is PostgrestException) {
+    final message = error.message.toLowerCase();
+    final code = error.code;
+    if (code == 'PGRST301' ||
+        message.contains('jwt') ||
+        message.contains('not authenticated')) {
+      return AppError.sessionExpired;
+    }
+    if (message.contains('failed host lookup') ||
+        message.contains('socket') ||
+        message.contains('network')) {
+      return AppError.networkFailed;
+    }
+  }
+
+  final text = error.toString().toLowerCase();
+  if (text.contains('socketexception') ||
+      text.contains('failed host lookup') ||
+      text.contains('network') ||
+      text.contains('timed out') ||
+      text.contains('timeout')) {
+    return AppError.networkFailed;
+  }
+
+  return AppError.unknown;
+}
