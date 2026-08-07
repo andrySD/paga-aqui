@@ -79,7 +79,7 @@ Use the `SHA1` / `SHA256` under the `debug` variant while developing.
 
 ## Offline map
 
-Bundled **Shortbread vector** MBTiles (`assets/maps/cuba.mbtiles`, ~156 MB) + Neutrino style. Initial camera fits Cuba bounds so the island fills the first view; user can zoom out to z5. See [`scripts/offline_cuba_basemap.md`](scripts/offline_cuba_basemap.md).
+Bundled **cropped Shortbread vector** MBTiles (`assets/maps/cuba.mbtiles`, ~80 MB, z0–14) + Neutrino style. Initial camera fits Cuba with a floor of **z6.2** (user can zoom out to z5). See [`scripts/offline_cuba_basemap.md`](scripts/offline_cuba_basemap.md).
 
 ## Board
 
