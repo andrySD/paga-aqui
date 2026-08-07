@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Paga Aquí';
 
   @override
-  String get mapTileLoadError => 'Could not load map tiles.';
+  String get mapTileLoadError => 'Could not load the offline map.';
 
   @override
   String get retry => 'Retry';

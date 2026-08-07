@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Paga Aquí",
-  "mapTileLoadError": "Could not load map tiles.",
+  "mapTileLoadError": "Could not load the offline map.",
   "retry": "Retry",
   "zoomInTooltip": "Zoom in",
   "zoomOutTooltip": "Zoom out",

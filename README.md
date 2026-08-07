@@ -77,6 +77,12 @@ Use the `SHA1` / `SHA256` under the `debug` variant while developing.
 - **Adding a place** requires a signed-in session; otherwise the app opens the auth screen.
 - Auth screen: Google Sign-In only; session persists across restarts via `supabase_flutter`.
 
+## Offline map
+
+The Cuba basemap is **bundled** as Shortbread **vector** MBTiles (`assets/maps/cuba.mbtiles`, ~156 MB, zoom 0–14, UI overzoom to 18) with VersaTiles Neutrino styling. The map does not download tiles at runtime; when online, only place data is fetched from Supabase.
+
+Fetch / size / Git LFS: [`scripts/offline_cuba_basemap.md`](scripts/offline_cuba_basemap.md).
+
 ## Board
 
 Seguimiento en el [Project Paga Aquí](https://github.com/users/andrySD/projects/2) (`Blocked` · `Todo` · `In Progress` · `Done`).

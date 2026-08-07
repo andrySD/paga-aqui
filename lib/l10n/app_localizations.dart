@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapTileLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Could not load map tiles.'**
+  /// **'Could not load the offline map.'**
   String get mapTileLoadError;
 
   /// No description provided for @retry.

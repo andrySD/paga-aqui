@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appTitle": "Paga Aquí",
-  "mapTileLoadError": "No se pudieron cargar los tiles del mapa.",
+  "mapTileLoadError": "No se pudo cargar el mapa sin conexión.",
   "retry": "Reintentar",
   "zoomInTooltip": "Acercar",
   "zoomOutTooltip": "Alejar",
