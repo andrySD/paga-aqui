@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart' hide MapEvent;
+import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
-import 'package:paga_aqui/extensions/color_scheme_extension.dart';
-import 'package:paga_aqui/extensions/l10n_extension.dart';
-import 'package:paga_aqui/extensions/snackbar_extension.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
