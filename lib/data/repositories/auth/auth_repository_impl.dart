@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
@@ -51,11 +52,10 @@ class AuthRepositoryImpl implements AuthRepository {
       await _provider.signOut();
       return const UnionState.data(true);
     } on AuthException catch (e, stackTrace) {
-      _logAuthError('signOut', e, stackTrace);
-      return UnionState.error(code: e.code, message: e.message);
+      return _authExceptionToError('signOut', e, stackTrace);
     } catch (e, stackTrace) {
       _logAuthError('signOut', e, stackTrace);
-      return UnionState.error(message: e.toString());
+      return UnionState.error(code: AppError.unknown.code);
     }
   }
 
@@ -67,19 +67,33 @@ class AuthRepositoryImpl implements AuthRepository {
       final response = await run();
       final user = response.user ?? _provider.currentUser;
       if (user == null) {
-        const message =
-            'Authentication succeeded but no user was returned.';
-        _logAuthError(actionName, StateError(message), StackTrace.current);
-        return const UnionState.error(message: message);
+        _logAuthError(
+          actionName,
+          AuthException(
+            'Authentication succeeded but no user was returned.',
+            code: AppError.unknown.code,
+          ),
+          StackTrace.current,
+        );
+        return UnionState.error(code: AppError.unknown.code);
       }
       return UnionState.data(user);
     } on AuthException catch (e, stackTrace) {
-      _logAuthError(actionName, e, stackTrace);
-      return UnionState.error(code: e.code, message: e.message);
+      return _authExceptionToError(actionName, e, stackTrace);
     } catch (e, stackTrace) {
       _logAuthError(actionName, e, stackTrace);
-      return UnionState.error(message: e.toString());
+      return UnionState.error(code: AppError.unknown.code);
     }
+  }
+
+  UnionState<T> _authExceptionToError<T>(
+    String actionName,
+    AuthException e,
+    StackTrace stackTrace,
+  ) {
+    _logAuthError(actionName, e, stackTrace);
+    final code = AppError.fromCode(e.code ?? AppError.unknown.code).code;
+    return UnionState.error(code: code, message: e.message);
   }
 
   void _logAuthError(String actionName, Object error, StackTrace stackTrace) {
