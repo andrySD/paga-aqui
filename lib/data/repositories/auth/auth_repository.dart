@@ -6,7 +6,7 @@ abstract class AuthRepository {
 
   User? get currentUser;
 
-  Stream<Session?> get onSessionChange;
+  Stream<AuthState> get onAuthStateChange;
 
   Future<UnionState<User>> signInWithGoogle();
 

@@ -18,7 +18,7 @@ class AuthRepositoryImpl implements AuthRepository {
   User? get currentUser => _provider.currentUser;
 
   @override
-  Stream<Session?> get onSessionChange => _provider.onSessionChange;
+  Stream<AuthState> get onAuthStateChange => _provider.onAuthStateChange;
 
   @override
   Future<UnionState<User>> signInWithGoogle() => _mapAuthResponse(
