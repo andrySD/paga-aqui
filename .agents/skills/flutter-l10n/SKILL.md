@@ -32,7 +32,8 @@ Apply when adding or changing any user-visible text: labels, buttons, errors, to
 1. If l10n is not wired yet: enable `generate: true`, add `l10n.yaml`, ARBs, `localizationsDelegates` + `supportedLocales` on `MaterialApp`, and:
 
 ```dart
-extension L10nX on BuildContext {
+// In lib/extensions/build_context_extension.dart
+extension BuildContextX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this)!;
 }
 ```
@@ -52,5 +53,5 @@ extension L10nX on BuildContext {
 lib/l10n/app_en.arb
 lib/l10n/app_es.arb
 l10n.yaml
-lib/core/l10n/l10n_extension.dart   # context.l10n
+lib/extensions/build_context_extension.dart   # context.l10n, localizeError, …
 ```

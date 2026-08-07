@@ -33,7 +33,8 @@ Apply when styling Flutter UI: backgrounds, text colors, icons, banners, FABs, b
 2. Expose:
 
 ```dart
-extension AppColorSchemeX on BuildContext {
+// In lib/extensions/build_context_extension.dart
+extension BuildContextX on BuildContext {
   AppColorScheme get colorScheme =>
       Theme.of(this).extension<AppColorScheme>()!;
 }
