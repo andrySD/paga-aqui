@@ -1,291 +1,275 @@
-import 'package:flutter/material.dart' hide Theme;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_map/flutter_map.dart' hide MapEvent;
-import 'package:latlong2/latlong.dart';
-import 'package:mbtiles/mbtiles.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
-import 'package:paga_aqui/features/map/data/cuba_basemap.dart';
-import 'package:paga_aqui/features/map/data/cuba_basemap_loader.dart';
-import 'package:paga_aqui/features/map/data/mbtiles_vector_tile_provider.dart';
+import 'package:paga_aqui/features/map/data/cuba_map_framing.dart';
+import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
+import 'package:paga_aqui/features/map/platform/mapsforge_map_view.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
-import 'package:paga_aqui/features/map/presentation/place_marker.dart';
-import 'package:vector_map_tiles/vector_map_tiles.dart';
-import 'package:vector_tile_renderer/vector_tile_renderer.dart';
+import 'package:paga_aqui/features/map/presentation/place_details_dialog.dart';
 
-/// Full-screen interactive map centered on Cuba (bundled Shortbread vector basemap).
+/// Full-screen interactive map centered on Cuba (native Mapsforge basemap).
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
 
-  static const LatLng cubaCenter = LatLng(21.5, -79.5);
-
-  /// Fallback when [CameraFit] cannot run; also floor for bounds fit.
-  /// Portrait phones otherwise settle near z5.5 (too much empty ocean).
-  static const double initialZoom = 6.2;
-
-  static final LatLngBounds cubaBounds = LatLngBounds(
-    const LatLng(CubaBasemap.south, CubaBasemap.west),
-    const LatLng(CubaBasemap.north, CubaBasemap.east),
-  );
+  static const double centerLat = CubaMapFraming.centerLat;
+  static const double centerLng = CubaMapFraming.centerLng;
+  static const double initialZoom = CubaMapFraming.initialZoom;
 
   @override
   State<MapPage> createState() => _MapPageState();
 }
 
 class _MapPageState extends State<MapPage> {
-  final MapController _mapController = MapController();
-  MBTiles? _mbtiles;
-  Theme? _theme;
-  MbtilesVectorTileProvider? _tileProvider;
-  Object? _basemapError;
-  bool _basemapReady = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _openBasemap();
-  }
-
-  Future<void> _openBasemap() async {
-    try {
-      final resources = await CubaBasemapLoader.load();
-      final mbtiles = CubaBasemap.open(resources.path);
-      // Do not call mbtiles.getMetadata() — BBBike Shortbread stores
-      // version as "1.0" and mbtiles 0.2 parses it with int.parse (throws).
-      final provider = MbtilesVectorTileProvider(
-        mbtiles: mbtiles,
-        minimumZoom: 0,
-        maximumZoom: CubaBasemap.maxNativeZoom.round(),
-      );
-      if (!mounted) {
-        mbtiles.dispose();
-        return;
-      }
-      setState(() {
-        _mbtiles = mbtiles;
-        _theme = resources.theme;
-        _tileProvider = provider;
-        _basemapReady = true;
-        _basemapError = null;
-      });
-    } catch (error, stackTrace) {
-      debugPrint('Cuba basemap failed: $error\n$stackTrace');
-      if (!mounted) return;
-      setState(() {
-        _basemapError = error;
-        _basemapReady = false;
-      });
-    }
-  }
+  MapsforgeMapController? _mapController;
+  List<Place> _lastSyncedPlaces = const [];
+  bool _markerStyleSent = false;
 
   @override
   void dispose() {
-    _mbtiles?.dispose();
-    _mapController.dispose();
+    _mapController?.dispose();
     super.dispose();
   }
 
-  void _zoomBy(double delta) {
-    final camera = _mapController.camera;
-    final nextZoom = (camera.zoom + delta).clamp(
-      CubaBasemap.minZoom,
-      CubaBasemap.maxZoom,
-    );
-    _mapController.move(camera.center, nextZoom);
+  void _onControllerCreated(MapsforgeMapController controller) {
+    _mapController?.dispose();
+    _mapController = controller;
+    _markerStyleSent = false;
+
+    controller.onMapReady = () {
+      if (!mounted) return;
+      final bloc = context.read<MapBloc>();
+      bloc.add(const MapEvent.mapReady());
+      _syncPlaces(bloc.state.places);
+      _sendMarkerStyle();
+    };
+    controller.onMapError = (code, _) {
+      if (!mounted) return;
+      context.read<MapBloc>().add(MapEvent.mapErrorReported(code: code));
+    };
+    controller.onMapTap = (lat, lng) {
+      if (!mounted) return;
+      final state = context.read<MapBloc>().state;
+      if (state.placeSave.isLoading) return;
+      final isAuthenticated = context.read<AuthBloc>().state.isAuthenticated;
+      if (!isAuthenticated) {
+        const AuthRoute().push(context);
+        return;
+      }
+      CreatePlaceSheet.show(context, lat: lat, lng: lng);
+    };
+    controller.onMarkerTap = (placeId) {
+      if (!mounted) return;
+      context.read<MapBloc>().add(MapEvent.markerSelected(placeId: placeId));
+    };
   }
 
-  List<Marker> _markersFor(List<Place> places, Color color) {
-    return [
-      for (final place in places)
-        Marker(
-          point: LatLng(place.lat, place.lng),
-          width: PlaceMarker.markerWidth,
-          height: PlaceMarker.markerHeight,
-          alignment: Alignment.bottomCenter,
-          child: PlaceMarker(place: place, markerColor: color),
-        ),
-    ];
+  Future<void> _syncPlaces(List<Place> places) async {
+    final controller = _mapController;
+    if (controller == null) return;
+    if (listEquals(places, _lastSyncedPlaces)) return;
+    _lastSyncedPlaces = places;
+    try {
+      await controller.setPlaces(places);
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge setPlaces failed: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> _sendMarkerStyle() async {
+    final controller = _mapController;
+    if (controller == null || _markerStyleSent || !mounted) return;
+    final colors = context.colorScheme;
+    try {
+      await controller.setMarkerStyle(
+        markerColor: colors.markerColor.toARGB32(),
+        labelBackground: colors.placeLabelBackground.toARGB32(),
+        labelForeground: colors.placeLabelForeground.toARGB32(),
+        shadowColor: colors.navBarShadow.toARGB32(),
+      );
+      _markerStyleSent = true;
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge setMarkerStyle failed: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> _zoomBy(double delta) async {
+    try {
+      await _mapController?.zoomBy(delta);
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge zoomBy failed: $error\n$stackTrace');
+    }
   }
 
   Future<void> _retryBasemap() async {
-    _mbtiles?.dispose();
-    CubaBasemapLoader.reset();
-    setState(() {
-      _mbtiles = null;
-      _theme = null;
-      _tileProvider = null;
-      _basemapReady = false;
-      _basemapError = null;
-    });
-    // Refresh places too (existing retry semantics).
     context.read<MapBloc>().add(const MapEvent.retryPressed());
-    await _openBasemap();
+    _lastSyncedPlaces = const [];
+    _markerStyleSent = false;
+    try {
+      await _mapController?.reload();
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge reload failed: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> _openSelectedPlace(Place place) async {
+    await PlaceDetailsDialog.show(context, place: place);
+    if (!mounted) return;
+    context.read<MapBloc>().add(const MapEvent.markerSelectionCleared());
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
     final l10n = context.l10n;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
 
-    return BlocConsumer<MapBloc, MapState>(
-      listenWhen: (previous, current) =>
-          previous.placesLoad.isError != current.placesLoad.isError &&
-          current.placesLoad.isError,
-      listener: (context, state) {
-        if (state.placesLoad.isError) {
-          final code = state.placesLoad.errorCode;
-          final message = code.isNotEmpty
-              ? context.localizeError(code: code)
-              : l10n.mapPlacesLoadError;
-          context.showSnackbar(message, isError: true);
-        }
-      },
-      builder: (context, state) {
-        final showBasemapError = _basemapError != null;
-        final tileProvider = _tileProvider;
-        final theme = _theme;
-
-        return Scaffold(
-          body: Stack(
-            children: [
-              if (tileProvider != null && theme != null)
-                FlutterMap(
-                  mapController: _mapController,
-                  options: MapOptions(
-                    initialCenter: MapPage.cubaCenter,
-                    initialZoom: MapPage.initialZoom,
-                    // Frame Cuba with a floor so portrait phones stay closer
-                    // than pure bounds-fit (~z5.5). User can zoom out to
-                    // [CubaBasemap.minZoom].
-                    initialCameraFit: CameraFit.bounds(
-                      bounds: MapPage.cubaBounds,
-                      minZoom: MapPage.initialZoom,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 24,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<MapBloc, MapState>(
+          listenWhen: (previous, current) =>
+              previous.placesLoad.isError != current.placesLoad.isError &&
+              current.placesLoad.isError,
+          listener: (context, state) {
+            final code = state.placesLoad.errorCode;
+            final message = code.isNotEmpty
+                ? context.localizeError(code: code)
+                : l10n.mapPlacesLoadError;
+            context.showSnackbar(message, isError: true);
+          },
+        ),
+        BlocListener<MapBloc, MapState>(
+          listenWhen: (previous, current) =>
+              previous.places != current.places && current.mapReady,
+          listener: (context, state) {
+            _syncPlaces(state.places);
+          },
+        ),
+        BlocListener<MapBloc, MapState>(
+          listenWhen: (previous, current) =>
+              previous.selectedPlaceId != current.selectedPlaceId &&
+              current.selectedPlace != null,
+          listener: (context, state) {
+            final place = state.selectedPlace;
+            if (place != null) {
+              _openSelectedPlace(place);
+            }
+          },
+        ),
+      ],
+      child: BlocBuilder<MapBloc, MapState>(
+        builder: (context, state) {
+          return Scaffold(
+            body: Stack(
+              children: [
+                if (isAndroid)
+                  MapsforgeMapView(onControllerCreated: _onControllerCreated)
+                else
+                  ColoredBox(
+                    color: colors.mapLoadingBackground,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          l10n.mapAndroidOnly,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
                       ),
                     ),
-                    minZoom: CubaBasemap.minZoom,
-                    maxZoom: CubaBasemap.maxZoom,
-                    cameraConstraint: CameraConstraint.containCenter(
-                      bounds: MapPage.cubaBounds,
-                    ),
-                    onMapReady: () => context
-                        .read<MapBloc>()
-                        .add(const MapEvent.mapReady()),
-                    onTap: (_, latLng) {
-                      if (state.placeSave.isLoading) return;
-                      final isAuthenticated =
-                          context.read<AuthBloc>().state.isAuthenticated;
-                      if (!isAuthenticated) {
-                        const AuthRoute().push(context);
-                        return;
-                      }
-                      CreatePlaceSheet.show(
-                        context,
-                        lat: latLng.latitude,
-                        lng: latLng.longitude,
-                      );
-                    },
                   ),
-                  children: [
-                    VectorTileLayer(
-                      key: ValueKey(state.tileLayerKey),
-                      theme: theme,
-                      tileProviders: TileProviders({
-                        CubaBasemap.styleSourceId: tileProvider,
-                      }),
-                      // Raster mode = best FPS (package default; set explicitly).
-                      layerMode: VectorTileLayerMode.raster,
-                      // Balanced offline caches: cropped Shortbread is already
-                      // local SQLite, so a huge file cache mostly duplicates it.
-                      concurrency: 2,
-                      memoryTileCacheMaxSize: 24 * 1024 * 1024,
-                      memoryTileDataCacheMaxSize: 32,
-                      fileCacheMaximumSizeInBytes: 50 * 1024 * 1024,
-                      textCacheMaxSize: 200,
-                      maximumTileSubstitutionDifference: 2,
+                if (state.basemapLoading && !state.basemapError)
+                  ColoredBox(
+                    color: colors.mapLoadingBackground,
+                    child: const Center(child: CircularProgressIndicator()),
+                  ),
+                if (state.basemapError)
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    top: MediaQuery.paddingOf(context).top + 16,
+                    child: Material(
+                      elevation: 2,
+                      borderRadius: BorderRadius.circular(8),
+                      color: colors.tileErrorContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.map_outlined, color: colors.onTileError),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n.mapTileLoadError,
+                                style: TextStyle(color: colors.onTileError),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _retryBasemap,
+                              child: Text(l10n.retry),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    MarkerLayer(
-                      markers: _markersFor(state.places, colors.markerColor),
-                    ),
-                    const RichAttributionWidget(
-                      attributions: [
-                        TextSourceAttribution('OpenStreetMap contributors'),
-                        TextSourceAttribution('Shortbread / BBBike'),
-                      ],
-                    ),
-                  ],
-                ),
-              // Gate only on basemap install/open — mapReady is one post-frame
-              // after FlutterMap mounts and needlessly delays first paint.
-              if (!_basemapReady && !showBasemapError)
-                ColoredBox(
-                  color: colors.mapLoadingBackground,
-                  child: const Center(child: CircularProgressIndicator()),
-                ),
-              if (showBasemapError)
+                  ),
                 Positioned(
                   left: 16,
-                  right: 16,
-                  top: MediaQuery.paddingOf(context).top + 16,
+                  bottom: MediaQuery.paddingOf(context).bottom + 108,
                   child: Material(
-                    elevation: 2,
+                    color: colors.placeLabelBackground,
                     borderRadius: BorderRadius.circular(8),
-                    color: colors.tileErrorContainer,
+                    elevation: 1,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                        horizontal: 8,
+                        vertical: 4,
                       ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.map_outlined, color: colors.onTileError),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              l10n.mapTileLoadError,
-                              style: TextStyle(color: colors.onTileError),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: _retryBasemap,
-                            child: Text(l10n.retry),
-                          ),
-                        ],
+                      child: Text(
+                        l10n.mapOsmAttribution,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: colors.placeLabelForeground,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              Positioned(
-                right: 16,
-                bottom: MediaQuery.paddingOf(context).bottom + 108,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FloatingActionButton.small(
-                      heroTag: 'zoom_in',
-                      tooltip: l10n.zoomInTooltip,
-                      onPressed: () => _zoomBy(1),
-                      child: const Icon(Icons.add),
+                if (isAndroid)
+                  Positioned(
+                    right: 16,
+                    bottom: MediaQuery.paddingOf(context).bottom + 108,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FloatingActionButton.small(
+                          heroTag: 'zoom_in',
+                          tooltip: l10n.zoomInTooltip,
+                          onPressed: () => _zoomBy(1),
+                          child: const Icon(Icons.add),
+                        ),
+                        const SizedBox(height: 8),
+                        FloatingActionButton.small(
+                          heroTag: 'zoom_out',
+                          tooltip: l10n.zoomOutTooltip,
+                          onPressed: () => _zoomBy(-1),
+                          child: const Icon(Icons.remove),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    FloatingActionButton.small(
-                      heroTag: 'zoom_out',
-                      tooltip: l10n.zoomOutTooltip,
-                      onPressed: () => _zoomBy(-1),
-                      child: const Icon(Icons.remove),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
