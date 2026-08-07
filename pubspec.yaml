@@ -41,6 +41,13 @@ flutter:
   assets:
     - .env
     - assets/images/
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/fraunces/Fraunces-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/fraunces/Fraunces-SemiBold.ttf
+          weight: 600
 
 flutter_gen:
   output: lib/generated/
@@ -49,3 +56,4 @@ flutter_gen:
   assets:
     exclude:
       - .env
+      - assets/fonts/**
