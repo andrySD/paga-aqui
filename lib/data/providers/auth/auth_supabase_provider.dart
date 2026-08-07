@@ -24,8 +24,7 @@ class AuthSupabaseProvider implements AuthProvider {
   User? get currentUser => _client.auth.currentUser;
 
   @override
-  Stream<Session?> get onSessionChange =>
-      _client.auth.onAuthStateChange.map((data) => data.session);
+  Stream<AuthState> get onAuthStateChange => _client.auth.onAuthStateChange;
 
   Future<void> _ensureGoogleInitialized() async {
     if (_googleInitialized) return;
@@ -111,8 +110,13 @@ class AuthSupabaseProvider implements AuthProvider {
   @override
   Future<void> signOut() async {
     if (_googleInitialized) {
-      await _googleSignIn.signOut();
+      try {
+        await _googleSignIn.signOut();
+      } catch (_) {
+        // Ignore Google sign-out failures (offline / already signed out).
+      }
     }
-    await _client.auth.signOut();
+    // Local scope so Profile can sign out without network.
+    await _client.auth.signOut(scope: SignOutScope.local);
   }
 }
