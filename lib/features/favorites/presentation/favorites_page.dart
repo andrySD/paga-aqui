@@ -5,6 +5,7 @@ import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/shell/floating_nav_bar.dart';
+import 'package:paga_aqui/features/app/widgets/refresh_floating_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 
@@ -50,7 +51,6 @@ class FavoritesPage extends StatelessWidget {
           child: BlocBuilder<FavoritesBloc, FavoritesState>(
             builder: (context, state) {
               final refreshing = state.refresh.isLoading;
-              final materialColors = Theme.of(context).colorScheme;
               return Scaffold(
                 body: Stack(
                   children: [
@@ -77,29 +77,15 @@ class FavoritesPage extends StatelessWidget {
                     Positioned(
                       right: 16,
                       bottom: fabBottom,
-                      child: Tooltip(
-                        message: l10n.refreshFavoritesTooltip,
-                        preferBelow: false,
-                        child: FloatingActionButton.small(
-                          heroTag: 'refresh_favorites',
-                          onPressed: refreshing
-                              ? null
-                              : () {
-                                  context.read<FavoritesBloc>().add(
-                                        const FavoritesEvent.refreshRequested(),
-                                      );
-                                },
-                          child: refreshing
-                              ? SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: materialColors.onPrimary,
-                                  ),
-                                )
-                              : const Icon(Icons.refresh),
-                        ),
+                      child: RefreshFloatingButton(
+                        heroTag: 'refresh_favorites',
+                        tooltip: l10n.refreshFavoritesTooltip,
+                        isLoading: refreshing,
+                        onPressed: () {
+                          context.read<FavoritesBloc>().add(
+                                const FavoritesEvent.refreshRequested(),
+                              );
+                        },
                       ),
                     ),
                   ],

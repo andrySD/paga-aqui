@@ -237,4 +237,80 @@ void main() {
 
     await bloc.close();
   });
+
+  test('refreshRequested updates ids and refresh state on success', () async {
+    final place = Place(
+      id: 'b',
+      title: 'B',
+      description: '',
+      lat: 23,
+      lng: -82,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
+    final favRepo = _FakeFavoritesRepository(ids: ['a']);
+    final bloc = FavoritesBloc(
+      repository: favRepo,
+      placesRepository: placesRepo,
+    );
+
+    bloc.add(const FavoritesEvent.authChanged(userId: 'u1'));
+    // Wait until auth hydrate + auto-sync have both settled.
+    var sawAuthSyncLoading = false;
+    await bloc.stream.firstWhere((s) {
+      if (s.userId == 'u1' && s.load.isLoading) sawAuthSyncLoading = true;
+      return sawAuthSyncLoading && s.userId == 'u1' && !s.load.isLoading;
+    });
+
+    favRepo.ids = ['b'];
+    favRepo.places = [place];
+    bloc.add(const FavoritesEvent.refreshRequested());
+    await expectLater(
+      bloc.stream,
+      emitsThrough(
+        isA<FavoritesState>()
+            .having((s) => s.favoritePlaceIds, 'ids', ['b'])
+            .having((s) => s.places, 'places', [place])
+            .having((s) => s.refresh.isData, 'refresh data', isTrue),
+      ),
+    );
+
+    await bloc.close();
+  });
+
+  test('refreshRequested keeps prior favorites on failure', () async {
+    final place = Place(
+      id: 'a',
+      title: 'A',
+      description: '',
+      lat: 23,
+      lng: -82,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
+    final favRepo = _FakeFavoritesRepository(ids: ['a'], places: [place]);
+    final bloc = FavoritesBloc(
+      repository: favRepo,
+      placesRepository: placesRepo,
+    );
+
+    bloc.add(const FavoritesEvent.authChanged(userId: 'u1'));
+    var sawAuthSyncLoading = false;
+    await bloc.stream.firstWhere((s) {
+      if (s.userId == 'u1' && s.load.isLoading) sawAuthSyncLoading = true;
+      return sawAuthSyncLoading && s.userId == 'u1' && !s.load.isLoading;
+    });
+
+    favRepo.failSync = true;
+    bloc.add(const FavoritesEvent.refreshRequested());
+    await expectLater(
+      bloc.stream,
+      emitsThrough(
+        isA<FavoritesState>()
+            .having((s) => s.refresh.isError, 'refresh error', isTrue)
+            .having((s) => s.favoritePlaceIds, 'ids', ['a'])
+            .having((s) => s.places, 'places', [place]),
+      ),
+    );
+
+    await bloc.close();
+  });
 }
