@@ -295,8 +295,7 @@ class MapsforgePlaceMarkerLayer(
     }
 
     /**
-     * Draws Material Design [R.drawable.ic_location_on] tinted to [MarkerStyle.markerColor],
-     * with a thin white underlay for contrast on any basemap.
+     * Draws Material Design [R.drawable.ic_location_on] tinted to [MarkerStyle.markerColor].
      */
     private fun drawMaterialPin(
         canvas: Canvas,
@@ -311,17 +310,6 @@ class MapsforgePlaceMarkerLayer(
         val right = left + pinSize
         // Inset 1px from bitmap bottom so the Material tip AA is not clipped.
         val bottom = top + pinSize - 1
-
-        // White underlay (slightly larger) so the tip reads on dark and light tiles.
-        val halo = (pinSize * 0.06f).toInt().coerceAtLeast(1)
-        DrawableCompat.setTint(drawable, Color.WHITE)
-        drawable.setBounds(
-            left - halo,
-            top - halo,
-            right + halo,
-            (bottom + halo).coerceAtMost(top + pinSize),
-        )
-        drawable.draw(canvas)
 
         DrawableCompat.setTint(drawable, opaqueMarkerColor())
         drawable.setBounds(left, top, right, bottom)
