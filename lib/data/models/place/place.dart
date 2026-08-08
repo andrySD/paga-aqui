@@ -13,6 +13,7 @@ abstract class Place with _$Place {
     required double lng,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'created_by') String? createdBy,
+    @JsonKey(name: 'is_hidden') @Default(false) bool isHidden,
   }) = _Place;
 
   factory Place.fromJson(Map<String, dynamic> json) => _$PlaceFromJson(json);
