@@ -125,6 +125,10 @@ class _FakePlacesRepository implements PlacesRepository {
     _changes.add(PlacesChange.removed(placeId: id));
     return UnionState.data(place);
   }
+
+  @override
+  Future<UnionState<Place>> report(String placeId) async =>
+      const UnionState.error(code: 'unused', message: '');
 }
 
 void main() {

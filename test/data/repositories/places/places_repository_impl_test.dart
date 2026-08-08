@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeProvider implements PlacesProvider {
   final Map<String, Map<String, dynamic>> rows = {};
+  Exception? reportError;
+  final Set<String> reportedBy = {};
 
   @override
   Future<List<Map<String, dynamic>>> fetchAll() async => rows.values
@@ -32,6 +34,7 @@ class _FakeProvider implements PlacesProvider {
       'created_at': DateTime.utc(2026, 1, 1).toIso8601String(),
       'created_by': 'u1',
       'is_hidden': false,
+      'report_count': 0,
     };
     rows['p1'] = row;
     return row;
@@ -50,6 +53,9 @@ class _FakeProvider implements PlacesProvider {
     row['description'] = description;
     row['lat'] = lat;
     row['lng'] = lng;
+    // Simulate creator-update reset trigger.
+    row['report_count'] = 0;
+    row['report_threshold_at'] = null;
     rows[id] = row;
     return row;
   }
@@ -59,6 +65,23 @@ class _FakeProvider implements PlacesProvider {
     final row = Map<String, dynamic>.from(rows[id]!);
     row['is_hidden'] = true;
     rows[id] = row;
+    return row;
+  }
+
+  @override
+  Future<Map<String, dynamic>> report(String placeId) async {
+    if (reportError != null) throw reportError!;
+    if (reportedBy.contains(placeId)) {
+      throw Exception('duplicate key value violates unique constraint');
+    }
+    reportedBy.add(placeId);
+    final row = Map<String, dynamic>.from(rows[placeId]!);
+    final count = (row['report_count'] as int? ?? 0) + 1;
+    row['report_count'] = count;
+    if (count > 10) {
+      row['report_threshold_at'] ??= DateTime.utc(2026, 2, 1).toIso8601String();
+    }
+    rows[placeId] = row;
     return row;
   }
 }
@@ -145,5 +168,89 @@ void main() {
       isA<PlacesChangeUpserted>()
           .having((c) => c.place.title, 'title', 'B'),
     );
+  });
+
+  test('report upserts cache and emits upserted with raised count', () async {
+    await repo.insert(
+      title: 'A',
+      description: 'd',
+      lat: 1,
+      lng: 2,
+    );
+
+    final changes = repo.changes.take(1).toList();
+    final result = await repo.report('p1');
+    final emitted = await changes;
+
+    expect(result.isData, isTrue);
+    expect(result.data.reportCount, 1);
+    expect(provider.rows['p1']!['report_count'], 1);
+
+    final cached = await cache.read();
+    expect(cached.single.reportCount, 1);
+    expect(
+      emitted.single,
+      isA<PlacesChangeUpserted>()
+          .having((c) => c.place.reportCount, 'reportCount', 1),
+    );
+  });
+
+  test('report failure leaves cache unchanged', () async {
+    await repo.insert(
+      title: 'A',
+      description: 'd',
+      lat: 1,
+      lng: 2,
+    );
+    provider.reportError = Exception('offline');
+
+    final before = await cache.read();
+    final result = await repo.report('p1');
+
+    expect(result.isError, isTrue);
+    final after = await cache.read();
+    expect(after.single.reportCount, before.single.reportCount);
+  });
+
+  test('duplicate report maps to already_reported without raising count twice',
+      () async {
+    await repo.insert(
+      title: 'A',
+      description: 'd',
+      lat: 1,
+      lng: 2,
+    );
+    final first = await repo.report('p1');
+    expect(first.isData, isTrue);
+    expect(first.data.reportCount, 1);
+
+    final second = await repo.report('p1');
+    expect(second.isError, isTrue);
+    expect(second.errorCode, 'already_reported');
+    expect(provider.rows['p1']!['report_count'], 1);
+  });
+
+  test('update after reports resets report_count in returned place', () async {
+    await repo.insert(
+      title: 'A',
+      description: 'd',
+      lat: 1,
+      lng: 2,
+    );
+    provider.rows['p1']!['report_count'] = 11;
+    provider.rows['p1']!['report_threshold_at'] =
+        DateTime.utc(2026, 2, 1).toIso8601String();
+
+    final result = await repo.update(
+      id: 'p1',
+      title: 'B',
+      description: 'e',
+      lat: 1,
+      lng: 2,
+    );
+
+    expect(result.data.reportCount, 0);
+    expect(result.data.reportThresholdAt, isNull);
+    expect(result.data.needsCreatorAttention, isFalse);
   });
 }
