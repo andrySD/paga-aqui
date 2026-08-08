@@ -1,5 +1,6 @@
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/models/place/places_change.dart';
 
 abstract class PlacesRepository {
   /// Places from the encrypted local cache (empty if none / corrupt).
@@ -10,7 +11,10 @@ abstract class PlacesRepository {
 
   Future<void> markRefreshHintSeen();
 
-  /// Fetches from remote and replaces the local cache on success.
+  /// Incremental mutations after successful remote + cache writes.
+  Stream<PlacesChange> get changes;
+
+  /// Fetches visible places from remote and replaces the local cache on success.
   Future<UnionState<List<Place>>> fetchAll();
 
   Future<UnionState<Place>> insert({
@@ -19,4 +23,15 @@ abstract class PlacesRepository {
     required double lat,
     required double lng,
   });
+
+  Future<UnionState<Place>> update({
+    required String id,
+    required String title,
+    required String description,
+    required double lat,
+    required double lng,
+  });
+
+  /// Soft-hide: remote `is_hidden = true`, upsert cache, emit [PlacesChange.removed].
+  Future<UnionState<Place>> hide(String id);
 }
