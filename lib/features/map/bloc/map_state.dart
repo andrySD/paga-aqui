@@ -15,6 +15,7 @@ abstract class MapState with _$MapState {
     @Default('mapTileLoadError') String basemapErrorCode,
     @Default(false) bool showPlacesRefreshHint,
     String? selectedPlaceId,
+    PlaceMapPatch? lastPatch,
   }) = _MapState;
 
   const MapState._();
