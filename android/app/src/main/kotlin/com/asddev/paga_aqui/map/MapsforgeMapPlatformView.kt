@@ -32,7 +32,7 @@ import org.mapsforge.map.reader.MapFile
  *
  * Channel: `com.asddev.paga_aqui/mapsforge_map_<viewId>`
  *
- * Flutter → Android: `setPlaces`, `zoomBy`, `reload`, `setMarkerStyle`, `setRenderTheme`
+ * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `reload`, `setMarkerStyle`, `setRenderTheme`
  * Android → Flutter: `mapReady`, `mapError`, `mapTap`, `markerTap`
  */
 class MapsforgeMapPlatformView(
@@ -128,6 +128,26 @@ class MapsforgeMapPlatformView(
                 val position = mapView.model.mapViewPosition
                 val next = (position.zoom + delta).coerceIn(minZoom.toDouble(), maxZoom.toDouble())
                 position.setZoom(next, true)
+                result.success(null)
+            }
+
+            "moveTo" -> {
+                val args = call.arguments as? Map<*, *>
+                val lat = (args?.get("lat") as? Number)?.toDouble()
+                val lng = (args?.get("lng") as? Number)?.toDouble()
+                if (lat == null || lng == null) {
+                    result.error("bad_args", "moveTo requires lat and lng", null)
+                    return
+                }
+                val clampedLat = lat.coerceIn(south, north)
+                val clampedLng = lng.coerceIn(west, east)
+                val position = mapView.model.mapViewPosition
+                position.setCenter(LatLong(clampedLat, clampedLng))
+                val zoom = (args?.get("zoom") as? Number)?.toDouble()
+                if (zoom != null) {
+                    val next = zoom.coerceIn(minZoom.toDouble(), maxZoom.toDouble())
+                    position.setZoom(next, true)
+                }
                 result.success(null)
             }
 

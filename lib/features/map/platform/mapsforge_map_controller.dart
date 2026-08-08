@@ -55,6 +55,19 @@ class MapsforgeMapController {
     });
   }
 
+  /// Centers the camera on WGS84 [lat]/[lng], optionally setting [zoom].
+  Future<void> moveTo({
+    required double lat,
+    required double lng,
+    double? zoom,
+  }) {
+    return _channel.invokeMethod<void>('moveTo', <String, Object?>{
+      'lat': lat,
+      'lng': lng,
+      'zoom': ?zoom,
+    });
+  }
+
   Future<void> reload() => _channel.invokeMethod<void>('reload');
 
   Future<void> setRenderTheme({required bool dark}) {

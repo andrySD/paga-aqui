@@ -53,15 +53,22 @@ void main() {
     expect(payload['lng'], -82.3666);
   });
 
-  test('zoomBy, reload, and setRenderTheme forward to the platform channel',
+  test('zoomBy, moveTo, reload, and setRenderTheme forward to the platform channel',
       () async {
     await controller.zoomBy(1);
+    await controller.moveTo(lat: 23.1, lng: -82.4, zoom: 15);
     await controller.reload();
     await controller.setRenderTheme(dark: true);
 
-    expect(log.map((c) => c.method), ['zoomBy', 'reload', 'setRenderTheme']);
+    expect(
+      log.map((c) => c.method),
+      ['zoomBy', 'moveTo', 'reload', 'setRenderTheme'],
+    );
     expect((log[0].arguments as Map)['delta'], 1);
-    expect((log[2].arguments as Map)['dark'], isTrue);
+    expect((log[1].arguments as Map)['lat'], 23.1);
+    expect((log[1].arguments as Map)['lng'], -82.4);
+    expect((log[1].arguments as Map)['zoom'], 15);
+    expect((log[3].arguments as Map)['dark'], isTrue);
   });
 
   test('incoming mapTap preserves lat/lng order', () async {

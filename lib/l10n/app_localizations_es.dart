@@ -128,6 +128,25 @@ class AppLocalizationsEs extends AppLocalizations {
       'Inicia sesión para guardar y ver tus favoritos.';
 
   @override
+  String get favoritesEmpty =>
+      'Aún no tienes favoritos. Guarda lugares desde el mapa.';
+
+  @override
+  String get favoriteAddSuccess => 'Agregado a favoritos.';
+
+  @override
+  String get favoriteRemoveSuccess => 'Eliminado de favoritos.';
+
+  @override
+  String get favoriteToggleError => 'No se pudieron actualizar los favoritos.';
+
+  @override
+  String get favoriteTooltip => 'Agregar a favoritos';
+
+  @override
+  String get unfavoriteTooltip => 'Quitar de favoritos';
+
+  @override
   String get profileSignInPrompt => 'Inicia sesión para gestionar tu cuenta.';
 
   @override

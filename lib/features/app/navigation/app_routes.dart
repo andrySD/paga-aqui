@@ -106,17 +106,67 @@ class ProfileBranchData extends StatefulShellBranchData {
   const ProfileBranchData();
 }
 
+/// Keeps [MapBloc] alive across `/map?placeId=` query updates.
+final GlobalKey<_MapTabState> _mapTabKey = GlobalKey<_MapTabState>();
+
 class MapRoute extends GoRouteData with $MapRoute {
-  const MapRoute();
+  const MapRoute({this.placeId});
+
+  /// Optional place to center and open when opening the map tab.
+  final String? placeId;
 
   static const String path = '/map';
   static const String name = 'map';
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return BlocProvider(
-      create: (_) => MapBloc(di<PlacesRepository>())
-        ..add(const MapEvent.started()),
+    return MapTab(key: _mapTabKey, focusPlaceId: placeId);
+  }
+}
+
+class MapTab extends StatefulWidget {
+  const MapTab({super.key, this.focusPlaceId});
+
+  final String? focusPlaceId;
+
+  @override
+  State<MapTab> createState() => _MapTabState();
+}
+
+class _MapTabState extends State<MapTab> {
+  late final MapBloc _bloc = MapBloc(di<PlacesRepository>())
+    ..add(const MapEvent.started());
+
+  @override
+  void initState() {
+    super.initState();
+    _requestFocusIfNeeded(widget.focusPlaceId);
+  }
+
+  @override
+  void didUpdateWidget(covariant MapTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focusPlaceId != null &&
+        widget.focusPlaceId != oldWidget.focusPlaceId) {
+      _requestFocusIfNeeded(widget.focusPlaceId);
+    }
+  }
+
+  void _requestFocusIfNeeded(String? placeId) {
+    if (placeId == null || placeId.isEmpty) return;
+    _bloc.add(MapEvent.focusPlaceRequested(placeId: placeId));
+  }
+
+  @override
+  void dispose() {
+    _bloc.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _bloc,
       child: const MapPage(),
     );
   }

@@ -86,10 +86,16 @@ extension $AppShellRouteDataExtension on AppShellRouteData {
 }
 
 mixin $MapRoute on GoRouteData {
-  static MapRoute _fromState(GoRouterState state) => const MapRoute();
+  static MapRoute _fromState(GoRouterState state) =>
+      MapRoute(placeId: state.uri.queryParameters['place-id']);
+
+  MapRoute get _self => this as MapRoute;
 
   @override
-  String get location => GoRouteData.$location('/map');
+  String get location => GoRouteData.$location(
+    '/map',
+    queryParams: {if (_self.placeId != null) 'place-id': _self.placeId},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

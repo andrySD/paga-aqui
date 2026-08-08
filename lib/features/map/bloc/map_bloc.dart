@@ -22,6 +22,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     on<_MapEventMapErrorReported>(_onMapErrorReported);
     on<_MapEventMarkerSelected>(_onMarkerSelected);
     on<_MapEventMarkerSelectionCleared>(_onMarkerSelectionCleared);
+    on<_MapEventFocusPlaceRequested>(_onFocusPlaceRequested);
     on<_MapEventRetryPressed>(_onRetryPressed);
     on<_MapEventMapReady>(_onMapReady);
     on<_MapEventPlacesChanged>(_onPlacesChanged);
@@ -209,14 +210,36 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     _MapEventMarkerSelected event,
     Emitter<MapState> emit,
   ) {
-    emit(state.copyWith(selectedPlaceId: event.placeId));
+    emit(
+      state.copyWith(
+        selectedPlaceId: event.placeId,
+        centerOnSelection: false,
+      ),
+    );
   }
 
   void _onMarkerSelectionCleared(
     _MapEventMarkerSelectionCleared event,
     Emitter<MapState> emit,
   ) {
-    emit(state.copyWith(selectedPlaceId: null));
+    emit(
+      state.copyWith(
+        selectedPlaceId: null,
+        centerOnSelection: false,
+      ),
+    );
+  }
+
+  void _onFocusPlaceRequested(
+    _MapEventFocusPlaceRequested event,
+    Emitter<MapState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        selectedPlaceId: event.placeId,
+        centerOnSelection: true,
+      ),
+    );
   }
 
   void _onRetryPressed(
@@ -229,6 +252,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         basemapError: false,
         mapReady: false,
         selectedPlaceId: null,
+        centerOnSelection: false,
         placesLoad: const UnionState.initial(),
         placesRefresh: const UnionState.initial(),
         placeSave: const UnionState.initial(),

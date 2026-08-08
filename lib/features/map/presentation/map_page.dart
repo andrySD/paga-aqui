@@ -30,6 +30,8 @@ class _MapPageState extends State<MapPage> {
   List<Place> _lastSyncedPlaces = const [];
   bool _markerStyleSent = false;
   Brightness? _lastBrightness;
+  Place? _deferredFocusPlace;
+  bool _deferredFocusCenter = false;
 
   @override
   void dispose() {
@@ -79,6 +81,7 @@ class _MapPageState extends State<MapPage> {
       bloc.add(const MapEvent.mapReady());
       // Style first, then places — avoids painting markers with the previous theme.
       _restyleAndSyncPlaces();
+      _flushDeferredFocus();
     };
     controller.onMapError = (code, _) {
       if (!mounted) return;
@@ -192,7 +195,47 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
-  Future<void> _openSelectedPlace(Place place) async {
+  Future<void> _openSelectedPlace(Place place, {required bool center}) async {
+    if (center && _mapController == null) {
+      _deferredFocusPlace = place;
+      _deferredFocusCenter = center;
+      return;
+    }
+    await _presentSelectedPlace(place, center: center);
+  }
+
+  Future<void> _flushDeferredFocus() async {
+    final place = _deferredFocusPlace;
+    if (place == null) return;
+    final center = _deferredFocusCenter;
+    _deferredFocusPlace = null;
+    _deferredFocusCenter = false;
+    await _presentSelectedPlace(place, center: center);
+  }
+
+  Future<void> _presentSelectedPlace(
+    Place place, {
+    required bool center,
+  }) async {
+    if (center) {
+      try {
+        await _mapController?.moveTo(
+          lat: place.lat,
+          lng: place.lng,
+          zoom: CubaMapFraming.placeFocusZoom,
+        );
+      } catch (error, stackTrace) {
+        debugPrint('Mapsforge moveTo failed: $error\n$stackTrace');
+      }
+      if (!mounted) return;
+      // Drop placeId query so re-opening the map tab does not re-focus.
+      const MapRoute().replace(context);
+      if (!mounted) return;
+      // Favorites already showed place info — only fly the camera.
+      context.read<MapBloc>().add(const MapEvent.markerSelectionCleared());
+      return;
+    }
+    if (!mounted) return;
     await PlaceDetailsDialog.show(context, place: place);
     if (!mounted) return;
     context.read<MapBloc>().add(const MapEvent.markerSelectionCleared());
@@ -251,13 +294,18 @@ class _MapPageState extends State<MapPage> {
           },
         ),
         BlocListener<MapBloc, MapState>(
-          listenWhen: (previous, current) =>
-              previous.selectedPlaceId != current.selectedPlaceId &&
-              current.selectedPlace != null,
+          listenWhen: (previous, current) {
+            if (current.selectedPlace == null) return false;
+            final idChanged =
+                previous.selectedPlaceId != current.selectedPlaceId;
+            final placeResolved =
+                previous.selectedPlace == null && current.selectedPlace != null;
+            return idChanged || placeResolved;
+          },
           listener: (context, state) {
             final place = state.selectedPlace;
             if (place != null) {
-              _openSelectedPlace(place);
+              _openSelectedPlace(place, center: state.centerOnSelection);
             }
           },
         ),

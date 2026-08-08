@@ -6,12 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/core/l10n/app_locale.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
+import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
+import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
+import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,41 +54,60 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AuthBloc(di<AuthRepository>())
-        ..add(const AuthEvent.started()),
-      child: MaterialApp.router(
-        onGenerateTitle: (context) => context.l10n.appTitle,
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        localeListResolutionCallback: resolveAppLocale,
-        localeResolutionCallback: (locale, supportedLocales) =>
-            resolveAppLocale(
-              locale != null ? [locale] : null,
-              supportedLocales,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => AuthBloc(di<AuthRepository>())
+            ..add(const AuthEvent.started()),
+        ),
+        BlocProvider(
+          create: (_) => FavoritesBloc(
+            repository: di<FavoritesRepository>(),
+            placesRepository: di<PlacesRepository>(),
+          ),
+        ),
+      ],
+      child: BlocListener<AuthBloc, AuthState>(
+        listenWhen: (previous, current) =>
+            previous.user?.id != current.user?.id,
+        listener: (context, state) {
+          context.read<FavoritesBloc>().add(
+                FavoritesEvent.authChanged(userId: state.user?.id),
+              );
+        },
+        child: MaterialApp.router(
+          onGenerateTitle: (context) => context.l10n.appTitle,
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          localeListResolutionCallback: resolveAppLocale,
+          localeResolutionCallback: (locale, supportedLocales) =>
+              resolveAppLocale(
+                locale != null ? [locale] : null,
+                supportedLocales,
+              ),
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppColorScheme.light.markerColor,
             ),
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: AppColorScheme.light.markerColor,
+            extensions: const [AppColorScheme.light],
+            scrollbarTheme: AppColorScheme.light.scrollbarTheme,
           ),
-          extensions: const [AppColorScheme.light],
-          scrollbarTheme: AppColorScheme.light.scrollbarTheme,
-        ),
-        darkTheme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: AppColorScheme.dark.markerColor,
-            brightness: Brightness.dark,
+          darkTheme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppColorScheme.dark.markerColor,
+              brightness: Brightness.dark,
+            ),
+            extensions: const [AppColorScheme.dark],
+            scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
           ),
-          extensions: const [AppColorScheme.dark],
-          scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
+          routerConfig: _router,
         ),
-        routerConfig: _router,
       ),
     );
   }

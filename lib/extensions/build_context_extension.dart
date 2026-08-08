@@ -32,37 +32,51 @@ extension BuildContextX on BuildContext {
   }
 
   void showSnackbar(String text, {bool isError = false}) {
-    final colors = colorScheme;
+    ScaffoldMessenger.of(this).showAppSnackbar(
+      text,
+      isError: isError,
+      colors: colorScheme,
+    );
+  }
+}
 
-    ScaffoldMessenger.of(this)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          dismissDirection: DismissDirection.horizontal,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          backgroundColor: colors.snackBarBackground,
-          content: Row(
-            children: [
-              Icon(
-                isError ? Icons.close_rounded : Icons.check_rounded,
-                color: isError
-                    ? colors.snackBarErrorIcon
-                    : colors.snackBarSuccessIcon,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  text,
-                  style: TextStyle(color: colors.snackBarForeground),
-                ),
-              ),
-            ],
-          ),
+extension ScaffoldMessengerX on ScaffoldMessengerState {
+  /// Shows the app snackbar without needing a [BuildContext] after a route pop.
+  void showAppSnackbar(
+    String text, {
+    bool isError = false,
+    AppColorScheme? colors,
+  }) {
+    final scheme = colors ?? AppColorScheme.light;
+
+    hideCurrentSnackBar();
+    showSnackBar(
+      SnackBar(
+        dismissDirection: DismissDirection.horizontal,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
-      );
+        backgroundColor: scheme.snackBarBackground,
+        content: Row(
+          children: [
+            Icon(
+              isError ? Icons.close_rounded : Icons.check_rounded,
+              color: isError
+                  ? scheme.snackBarErrorIcon
+                  : scheme.snackBarSuccessIcon,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(color: scheme.snackBarForeground),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -2,11 +2,16 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:paga_aqui/data/providers/auth/auth_supabase_provider.dart';
+import 'package:paga_aqui/data/providers/favorites/favorites_local_cache.dart';
+import 'package:paga_aqui/data/providers/favorites/favorites_provider.dart';
+import 'package:paga_aqui/data/providers/favorites/favorites_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:paga_aqui/data/providers/places/places_supabase_provider.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository_impl.dart';
+import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
+import 'package:paga_aqui/data/repositories/favorites/favorites_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +32,9 @@ Future<void> initInjection() async {
       prefs: di<SharedPreferences>(),
     ),
   );
+  di.registerLazySingleton<FavoritesLocalCache>(
+    () => FavoritesLocalCache(prefs: di<SharedPreferences>()),
+  );
 
   di.registerLazySingleton<AuthProvider>(AuthSupabaseProvider.new);
   di.registerLazySingleton<AuthRepository>(
@@ -38,6 +46,15 @@ Future<void> initInjection() async {
     () => PlacesRepositoryImpl(
       di<PlacesProvider>(),
       di<PlacesLocalCache>(),
+    ),
+  );
+
+  di.registerLazySingleton<FavoritesProvider>(FavoritesSupabaseProvider.new);
+  di.registerLazySingleton<FavoritesRepository>(
+    () => FavoritesRepositoryImpl(
+      di<FavoritesProvider>(),
+      di<FavoritesLocalCache>(),
+      di<PlacesRepository>(),
     ),
   );
 }
