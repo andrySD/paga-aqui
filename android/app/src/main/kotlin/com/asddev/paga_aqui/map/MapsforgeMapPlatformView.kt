@@ -173,6 +173,7 @@ class MapsforgeMapPlatformView(
                 val args = call.arguments as? Map<*, *>
                 val style = MapsforgePlaceMarkerLayer.MarkerStyle(
                     markerColor = parseColor(args?.get("markerColor"), Color.parseColor("#1E88E5")),
+                    attentionMarkerColor = parseColor(args?.get("attentionMarkerColor"), Color.parseColor("#E53935")),
                     labelBackground = parseColor(args?.get("labelBackground"), Color.parseColor("#FFFFFFFF")),
                     labelForeground = parseColor(args?.get("labelForeground"), Color.parseColor("#1C1B1F")),
                     shadowColor = parseColor(args?.get("shadowColor"), Color.parseColor("#28000000")),
@@ -259,6 +260,7 @@ class MapsforgeMapPlatformView(
         return if (dark) {
             MapsforgePlaceMarkerLayer.MarkerStyle(
                 markerColor = Color.parseColor("#90CAF9"),
+                attentionMarkerColor = Color.parseColor("#EF5350"),
                 labelBackground = Color.parseColor("#121316"),
                 labelForeground = Color.parseColor("#E3E5E8"),
                 shadowColor = Color.parseColor("#59000000"),
@@ -266,6 +268,7 @@ class MapsforgeMapPlatformView(
         } else {
             MapsforgePlaceMarkerLayer.MarkerStyle(
                 markerColor = Color.parseColor("#1E88E5"),
+                attentionMarkerColor = Color.parseColor("#E53935"),
                 labelBackground = Color.parseColor("#FFFFFFFF"),
                 labelForeground = Color.parseColor("#1C1B1F"),
                 shadowColor = Color.parseColor("#28000000"),
@@ -364,6 +367,7 @@ class MapsforgeMapPlatformView(
         val title = raw["title"] as? String ?: ""
         val lat = (raw["lat"] as? Number)?.toDouble() ?: return null
         val lng = (raw["lng"] as? Number)?.toDouble() ?: return null
-        return MapsforgePlaceMarkerLayer.PlaceMarker(id, title, lat, lng)
+        val needsAttention = raw["needsAttention"] as? Boolean ?: false
+        return MapsforgePlaceMarkerLayer.PlaceMarker(id, title, lat, lng, needsAttention)
     }
 }
