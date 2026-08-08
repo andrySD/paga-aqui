@@ -33,7 +33,10 @@ enum AppError {
   sessionExpired('session_expired'),
 
   /// Network / connectivity problem.
-  networkFailed('network-request-failed');
+  networkFailed('network-request-failed'),
+
+  /// User already reported this place (unique constraint).
+  alreadyReported('already_reported');
 
   const AppError(this.code);
 

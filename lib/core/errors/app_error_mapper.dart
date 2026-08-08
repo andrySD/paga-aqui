@@ -24,6 +24,11 @@ AppError appErrorFromObject(Object error) {
   if (error is PostgrestException) {
     final message = error.message.toLowerCase();
     final code = error.code;
+    if (code == '23505' ||
+        message.contains('duplicate key') ||
+        message.contains('unique constraint')) {
+      return AppError.alreadyReported;
+    }
     if (code == 'PGRST301' ||
         message.contains('jwt') ||
         message.contains('not authenticated')) {
@@ -43,6 +48,11 @@ AppError appErrorFromObject(Object error) {
       text.contains('timed out') ||
       text.contains('timeout')) {
     return AppError.networkFailed;
+  }
+  if (text.contains('duplicate key') ||
+      text.contains('unique constraint') ||
+      text.contains('already_reported')) {
+    return AppError.alreadyReported;
   }
 
   return AppError.unknown;
