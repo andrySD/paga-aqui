@@ -24,15 +24,7 @@ class MapsforgeMapController {
   Future<void> setPlaces(List<Place> places) {
     return _channel.invokeMethod<void>(
       'setPlaces',
-      [
-        for (final place in places)
-          <String, Object?>{
-            'id': place.id,
-            'title': place.title,
-            'lat': place.lat,
-            'lng': place.lng,
-          },
-      ],
+      [for (final place in places) _placePayload(place)],
     );
   }
 
@@ -41,13 +33,16 @@ class MapsforgeMapController {
   }
 
   Future<void> upsertPlace(Place place) {
-    return _channel.invokeMethod<void>('upsertPlace', <String, Object?>{
-      'id': place.id,
-      'title': place.title,
-      'lat': place.lat,
-      'lng': place.lng,
-    });
+    return _channel.invokeMethod<void>('upsertPlace', _placePayload(place));
   }
+
+  Map<String, Object?> _placePayload(Place place) => <String, Object?>{
+        'id': place.id,
+        'title': place.title,
+        'lat': place.lat,
+        'lng': place.lng,
+        'needsAttention': place.needsCreatorAttention,
+      };
 
   Future<void> zoomBy(double delta) {
     return _channel.invokeMethod<void>('zoomBy', <String, Object?>{
@@ -78,12 +73,14 @@ class MapsforgeMapController {
 
   Future<void> setMarkerStyle({
     required int markerColor,
+    required int attentionMarkerColor,
     required int labelBackground,
     required int labelForeground,
     required int shadowColor,
   }) {
     return _channel.invokeMethod<void>('setMarkerStyle', <String, Object?>{
       'markerColor': markerColor,
+      'attentionMarkerColor': attentionMarkerColor,
       'labelBackground': labelBackground,
       'labelForeground': labelForeground,
       'shadowColor': shadowColor,
