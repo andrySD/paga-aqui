@@ -13,8 +13,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.modalBarrier,
     required this.snackBarBackground,
     required this.snackBarForeground,
-    required this.snackBarErrorBackground,
-    required this.snackBarErrorForeground,
+    required this.snackBarSuccessIcon,
+    required this.snackBarErrorIcon,
     required this.navBarGlass,
     required this.navBarGlassEnd,
     required this.navBarBorder,
@@ -41,8 +41,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   final Color modalBarrier;
   final Color snackBarBackground;
   final Color snackBarForeground;
-  final Color snackBarErrorBackground;
-  final Color snackBarErrorForeground;
+  final Color snackBarSuccessIcon;
+  final Color snackBarErrorIcon;
   final Color navBarGlass;
   final Color navBarGlassEnd;
   final Color navBarBorder;
@@ -68,9 +68,9 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     placeLabelForeground: Color(0xFF1C1B1F),
     modalBarrier: Color(0x8A000000),
     snackBarBackground: Color(0xFF322F35),
-    snackBarForeground: Color(0xFFF5EFF7),
-    snackBarErrorBackground: Color(0xFFF9DEDC),
-    snackBarErrorForeground: Color(0xFF410E0B),
+    snackBarForeground: Color(0xFFFFFFFF),
+    snackBarSuccessIcon: Color(0xFF4CAF50),
+    snackBarErrorIcon: Color(0xFFEF5350),
     navBarGlass: Color(0x66FFFFFF),
     navBarGlassEnd: Color(0x3DFFFFFF),
     navBarBorder: Color(0x66FFFFFF),
@@ -96,10 +96,10 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     placeLabelBackground: Color(0xFF2B2D31),
     placeLabelForeground: Color(0xFFE3E5E8),
     modalBarrier: Color(0x8A000000),
-    snackBarBackground: Color(0xFFE6E1E5),
-    snackBarForeground: Color(0xFF1C1B1F),
-    snackBarErrorBackground: Color(0xFF8C1D18),
-    snackBarErrorForeground: Color(0xFFF9DEDC),
+    snackBarBackground: Color(0xFF322F35),
+    snackBarForeground: Color(0xFFFFFFFF),
+    snackBarSuccessIcon: Color(0xFF4CAF50),
+    snackBarErrorIcon: Color(0xFFEF5350),
     navBarGlass: Color(0x592B2D31),
     navBarGlassEnd: Color(0x332B2D31),
     navBarBorder: Color(0x40FFFFFF),
@@ -128,8 +128,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? modalBarrier,
     Color? snackBarBackground,
     Color? snackBarForeground,
-    Color? snackBarErrorBackground,
-    Color? snackBarErrorForeground,
+    Color? snackBarSuccessIcon,
+    Color? snackBarErrorIcon,
     Color? navBarGlass,
     Color? navBarGlassEnd,
     Color? navBarBorder,
@@ -156,10 +156,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       modalBarrier: modalBarrier ?? this.modalBarrier,
       snackBarBackground: snackBarBackground ?? this.snackBarBackground,
       snackBarForeground: snackBarForeground ?? this.snackBarForeground,
-      snackBarErrorBackground:
-          snackBarErrorBackground ?? this.snackBarErrorBackground,
-      snackBarErrorForeground:
-          snackBarErrorForeground ?? this.snackBarErrorForeground,
+      snackBarSuccessIcon: snackBarSuccessIcon ?? this.snackBarSuccessIcon,
+      snackBarErrorIcon: snackBarErrorIcon ?? this.snackBarErrorIcon,
       navBarGlass: navBarGlass ?? this.navBarGlass,
       navBarGlassEnd: navBarGlassEnd ?? this.navBarGlassEnd,
       navBarBorder: navBarBorder ?? this.navBarBorder,
@@ -197,16 +195,10 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
           Color.lerp(snackBarBackground, other.snackBarBackground, t)!,
       snackBarForeground:
           Color.lerp(snackBarForeground, other.snackBarForeground, t)!,
-      snackBarErrorBackground: Color.lerp(
-        snackBarErrorBackground,
-        other.snackBarErrorBackground,
-        t,
-      )!,
-      snackBarErrorForeground: Color.lerp(
-        snackBarErrorForeground,
-        other.snackBarErrorForeground,
-        t,
-      )!,
+      snackBarSuccessIcon:
+          Color.lerp(snackBarSuccessIcon, other.snackBarSuccessIcon, t)!,
+      snackBarErrorIcon:
+          Color.lerp(snackBarErrorIcon, other.snackBarErrorIcon, t)!,
       navBarGlass: Color.lerp(navBarGlass, other.navBarGlass, t)!,
       navBarGlassEnd: Color.lerp(navBarGlassEnd, other.navBarGlassEnd, t)!,
       navBarBorder: Color.lerp(navBarBorder, other.navBarBorder, t)!,

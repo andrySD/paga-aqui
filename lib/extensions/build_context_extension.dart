@@ -33,20 +33,35 @@ extension BuildContextX on BuildContext {
 
   void showSnackbar(String text, {bool isError = false}) {
     final colors = colorScheme;
-    final background =
-        isError ? colors.snackBarErrorBackground : colors.snackBarBackground;
-    final foreground =
-        isError ? colors.snackBarErrorForeground : colors.snackBarForeground;
 
     ScaffoldMessenger.of(this)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            text,
-            style: TextStyle(color: foreground),
+          dismissDirection: DismissDirection.horizontal,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-          backgroundColor: background,
+          backgroundColor: colors.snackBarBackground,
+          content: Row(
+            children: [
+              Icon(
+                isError ? Icons.close_rounded : Icons.check_rounded,
+                color: isError
+                    ? colors.snackBarErrorIcon
+                    : colors.snackBarSuccessIcon,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(color: colors.snackBarForeground),
+                ),
+              ),
+            ],
+          ),
         ),
       );
   }
