@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mapsforge.map.rendertheme.StreamRenderTheme
+import org.mapsforge.map.rendertheme.internal.MapsforgeThemes
 
 /**
  * Lightweight JVM unit tests for Mapsforge bridge contracts.
@@ -82,5 +84,59 @@ class MapsforgeBridgeContractTest {
         assertTrue(mid.pinSizeDp <= near.pinSizeDp)
         assertTrue(mid.labelMaxWidthDp <= near.labelMaxWidthDp)
         assertTrue(mid.textSizeDp <= near.textSizeDp)
+    }
+
+    @Test
+    fun renderThemeCacheIdsSeparateLightAndDark() {
+        assertEquals(
+            "cuba_mapsforge_v1_light",
+            MapsforgeRenderTheme.tileCacheId("1", dark = false),
+        )
+        assertEquals(
+            "cuba_mapsforge_v1_dark5",
+            MapsforgeRenderTheme.tileCacheId("1", dark = true),
+        )
+    }
+
+    @Test
+    fun renderThemeSelectsDefaultOrPatchedCruiserDark() {
+        assertEquals(MapsforgeThemes.DEFAULT, MapsforgeRenderTheme.xmlTheme(dark = false))
+        assertTrue(MapsforgeRenderTheme.xmlTheme(dark = true) is StreamRenderTheme)
+        assertEquals(
+            MapsforgeThemes.DARK.relativePathPrefix,
+            MapsforgeRenderTheme.xmlTheme(dark = true).relativePathPrefix,
+        )
+    }
+
+    @Test
+    fun patchCruiserForDarkFixesWhiteLandAndBackground() {
+        val sample = """
+            <rendertheme map-background="#F8F8F8" map-background-outside="#222222">
+            <rule e="way" k="natural" v="land">
+                <area fill="#BBF8F8F8" stroke="#F8F8F8" stroke-width="0.1" />
+            </rule>
+            <line stroke="#EEEEEE" stroke-width="1.2" />
+            </rendertheme>
+        """.trimIndent()
+        val patched = MapsforgeRenderTheme.patchCruiserForDark(sample)
+        assertTrue(patched.contains("""map-background="${MapsforgeRenderTheme.DARK_MAP_BACKGROUND}""""))
+        assertTrue(
+            patched.contains(
+                """fill="${MapsforgeRenderTheme.DARK_LAND_FILL}" stroke="${MapsforgeRenderTheme.DARK_LAND_FILL}"""",
+            ),
+        )
+        // Keep Cruiser dark road casings.
+        assertTrue(patched.contains("""stroke="#EEEEEE""""))
+        assertFalse(patched.contains("""fill="#BBF8F8F8""""))
+    }
+
+    @Test
+    fun parseDarkFlagAcceptsBoolNumberAndString() {
+        assertTrue(MapsforgeRenderTheme.parseDarkFlag(true))
+        assertFalse(MapsforgeRenderTheme.parseDarkFlag(false))
+        assertTrue(MapsforgeRenderTheme.parseDarkFlag(1))
+        assertFalse(MapsforgeRenderTheme.parseDarkFlag(0))
+        assertTrue(MapsforgeRenderTheme.parseDarkFlag("true"))
+        assertFalse(MapsforgeRenderTheme.parseDarkFlag(null))
     }
 }

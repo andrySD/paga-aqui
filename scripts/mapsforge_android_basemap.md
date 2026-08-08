@@ -14,7 +14,7 @@ Supabase; the basemap is offline and bundled in the APK.
 | Size | **64,879,503 bytes (~62 MiB)** |
 | SHA-256 | `c468dc8437a2f9bbed38cb7c458639188d03ca6032632dfc9defc76fd53ea79f` |
 | Magic | `mapsforge binary OSM` |
-| Theme | Built-in `MapsforgeThemes.DEFAULT` |
+| Theme | Light: stock `MapsforgeThemes.DEFAULT`. Dark: patched Cruiser `MapsforgeThemes.DARK` (land/bg fix). `DisplayModel` + View background follow theme (avoids #EEEEEE flash on zoom). Live switch → full `loadBasemap()`. |
 | Library | Mapsforge **0.29.0** via JitPack (`com.github.mapsforge.mapsforge`) |
 | License (lib) | LGPL-3.0 |
 | License (data) | © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)) |

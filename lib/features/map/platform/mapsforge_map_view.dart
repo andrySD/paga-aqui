@@ -28,7 +28,7 @@ class MapsforgeMapView extends StatefulWidget {
 class _MapsforgeMapViewState extends State<MapsforgeMapView> {
   MapsforgeMapController? _controller;
 
-  Map<String, dynamic> get _creationParams => <String, dynamic>{
+  Map<String, dynamic> _creationParams(BuildContext context) => <String, dynamic>{
         'south': CubaMapFraming.south,
         'west': CubaMapFraming.west,
         'north': CubaMapFraming.north,
@@ -38,6 +38,7 @@ class _MapsforgeMapViewState extends State<MapsforgeMapView> {
         'initialZoom': CubaMapFraming.initialZoom,
         'minZoom': CubaMapFraming.minZoom,
         'maxZoom': CubaMapFraming.maxZoom,
+        'dark': Theme.of(context).brightness == Brightness.dark,
       };
 
   void _onPlatformViewCreated(int viewId) {
@@ -74,7 +75,7 @@ class _MapsforgeMapViewState extends State<MapsforgeMapView> {
             id: params.id,
             viewType: MapsforgeMapView.viewType,
             layoutDirection: TextDirection.ltr,
-            creationParams: _creationParams,
+            creationParams: _creationParams(context),
             creationParamsCodec: const StandardMessageCodec(),
             onFocus: () => params.onFocusChanged(true),
           )
@@ -88,7 +89,7 @@ class _MapsforgeMapViewState extends State<MapsforgeMapView> {
     return AndroidView(
       viewType: MapsforgeMapView.viewType,
       layoutDirection: TextDirection.ltr,
-      creationParams: _creationParams,
+      creationParams: _creationParams(context),
       creationParamsCodec: const StandardMessageCodec(),
       onPlatformViewCreated: _onPlatformViewCreated,
       gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{},

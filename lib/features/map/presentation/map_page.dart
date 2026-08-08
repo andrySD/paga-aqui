@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
@@ -28,11 +29,43 @@ class _MapPageState extends State<MapPage> {
   MapsforgeMapController? _mapController;
   List<Place> _lastSyncedPlaces = const [];
   bool _markerStyleSent = false;
+  Brightness? _lastBrightness;
 
   @override
   void dispose() {
     _mapController?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final brightness = Theme.of(context).brightness;
+    final previous = _lastBrightness;
+    _lastBrightness = brightness;
+    // First call only seeds brightness; theme was already passed via creationParams.
+    if (previous == null || previous == brightness) return;
+    _applyTheme(brightness);
+  }
+
+  Future<void> _applyTheme(Brightness brightness) async {
+    final controller = _mapController;
+    if (controller == null || !mounted) return;
+    // setRenderTheme awaits full native basemap reload (clears markers).
+    _lastSyncedPlaces = const [];
+    _markerStyleSent = false;
+    // Drop stale native style so Android seeds from brightness defaults.
+    try {
+      await controller.setRenderTheme(dark: brightness == Brightness.dark);
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge setRenderTheme failed: $error\n$stackTrace');
+      return;
+    }
+    if (!mounted) return;
+    // Style before places so bitmaps use the correct light/dark chrome.
+    await _sendMarkerStyle(force: true);
+    if (!mounted) return;
+    await _syncPlaces(context.read<MapBloc>().state.places);
   }
 
   void _onControllerCreated(MapsforgeMapController controller) {
@@ -44,8 +77,8 @@ class _MapPageState extends State<MapPage> {
       if (!mounted) return;
       final bloc = context.read<MapBloc>();
       bloc.add(const MapEvent.mapReady());
-      _syncPlaces(bloc.state.places);
-      _sendMarkerStyle();
+      // Style first, then places — avoids painting markers with the previous theme.
+      _restyleAndSyncPlaces();
     };
     controller.onMapError = (code, _) {
       if (!mounted) return;
@@ -66,6 +99,12 @@ class _MapPageState extends State<MapPage> {
       if (!mounted) return;
       context.read<MapBloc>().add(MapEvent.markerSelected(placeId: placeId));
     };
+  }
+
+  Future<void> _restyleAndSyncPlaces() async {
+    await _sendMarkerStyle(force: true);
+    if (!mounted) return;
+    await _syncPlaces(context.read<MapBloc>().state.places);
   }
 
   Future<void> _syncPlaces(List<Place> places) async {
@@ -111,10 +150,16 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
-  Future<void> _sendMarkerStyle() async {
+  Future<void> _sendMarkerStyle({bool force = false}) async {
     final controller = _mapController;
-    if (controller == null || _markerStyleSent || !mounted) return;
-    final colors = context.colorScheme;
+    if (controller == null || !mounted) return;
+    if (_markerStyleSent && !force) return;
+    // Pick static light/dark tokens from brightness so a stale ThemeExtension
+    // cannot leave dark labels on a light basemap after a live switch.
+    final brightness = Theme.of(context).brightness;
+    final colors = brightness == Brightness.dark
+        ? AppColorScheme.dark
+        : AppColorScheme.light;
     try {
       await controller.setMarkerStyle(
         markerColor: colors.markerColor.toARGB32(),
