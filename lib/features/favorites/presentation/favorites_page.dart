@@ -15,8 +15,9 @@ class FavoritesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final bottomInset =
+    final fabBottom =
         MediaQuery.paddingOf(context).bottom + FloatingNavBar.bottomInset + 72;
+    final listBottomInset = fabBottom + 56;
 
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, authState) {
@@ -27,30 +28,84 @@ class FavoritesPage extends StatelessWidget {
           );
         }
 
-        return Scaffold(
-          body: SafeArea(
-            child: BlocBuilder<FavoritesBloc, FavoritesState>(
-              builder: (context, state) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+        return BlocListener<FavoritesBloc, FavoritesState>(
+          listenWhen: (previous, current) {
+            final wasLoading = previous.refresh.isLoading;
+            final nowError = current.refresh.isError;
+            final nowSuccess =
+                current.refresh.isData || current.refresh.isEmpty;
+            return wasLoading && (nowError || nowSuccess);
+          },
+          listener: (context, state) {
+            if (state.refresh.isError) {
+              final code = state.refresh.errorCode;
+              final message = code.isNotEmpty
+                  ? context.localizeError(code: code)
+                  : l10n.favoritesRefreshError;
+              context.showSnackbar(message, isError: true);
+              return;
+            }
+            context.showSnackbar(l10n.favoritesRefreshSuccess);
+          },
+          child: BlocBuilder<FavoritesBloc, FavoritesState>(
+            builder: (context, state) {
+              final refreshing = state.refresh.isLoading;
+              final materialColors = Theme.of(context).colorScheme;
+              return Scaffold(
+                body: Stack(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                      child: Text(
-                        l10n.navFavorites,
-                        style: Theme.of(context).textTheme.headlineSmall,
+                    SafeArea(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+                            child: Text(
+                              l10n.navFavorites,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                          ),
+                          Expanded(
+                            child: _FavoritesBody(
+                              state: state,
+                              bottomInset: listBottomInset,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Expanded(
-                      child: _FavoritesBody(
-                        state: state,
-                        bottomInset: bottomInset,
+                    Positioned(
+                      right: 16,
+                      bottom: fabBottom,
+                      child: Tooltip(
+                        message: l10n.refreshFavoritesTooltip,
+                        preferBelow: false,
+                        child: FloatingActionButton.small(
+                          heroTag: 'refresh_favorites',
+                          onPressed: refreshing
+                              ? null
+                              : () {
+                                  context.read<FavoritesBloc>().add(
+                                        const FavoritesEvent.refreshRequested(),
+                                      );
+                                },
+                          child: refreshing
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: materialColors.onPrimary,
+                                  ),
+                                )
+                              : const Icon(Icons.refresh),
+                        ),
                       ),
                     ),
                   ],
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         );
       },

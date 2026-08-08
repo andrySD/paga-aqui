@@ -8,6 +8,8 @@ abstract class FavoritesState with _$FavoritesState {
     @Default([]) List<Place> places,
     @Default(UnionState<List<String>>.initial())
     UnionState<List<String>> load,
+    @Default(UnionState<List<String>>.initial())
+    UnionState<List<String>> refresh,
     @Default(UnionState<bool>.initial()) UnionState<bool> toggle,
     String? togglingPlaceId,
     @Default(false) bool toggleAdded,
