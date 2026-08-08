@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="720" height="160" viewBox="0 0 720 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- App wordmark shown at the bottom of the splash -->
+  <text x="360" y="112"
+    font-family="Fraunces 72pt"
+    font-weight="600"
+    font-size="96"
+    fill="#FFFFFF"
+    text-anchor="middle">Paga Aqu&#237;</text>
+</svg>

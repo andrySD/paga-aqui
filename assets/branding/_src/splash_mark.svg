@@ -1,0 +1,16 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Transparent centered mark for the native splash (renders on #1565C0 background) -->
+  <g transform="translate(256,256) scale(0.82) translate(-256,-256)">
+    <path
+      d="M256 96c-66.27 0-120 53.73-120 120 0 90 120 200 120 200s120-110 120-200c0-66.27-53.73-120-120-120z"
+      fill="#FFFFFF"/>
+    <circle cx="256" cy="216" r="56" fill="#1565C0"/>
+    <path
+      d="M232 218.5l14 14 34-34"
+      stroke="#FFFFFF"
+      stroke-width="18"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"/>
+  </g>
+</svg>
