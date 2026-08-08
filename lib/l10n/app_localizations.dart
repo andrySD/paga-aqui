@@ -458,6 +458,78 @@ abstract class AppLocalizations {
   /// **'No se pudo actualizar el lugar.'**
   String get placeUpdateError;
 
+  /// No description provided for @reportPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar'**
+  String get reportPlace;
+
+  /// No description provided for @reportPlaceTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar un problema con este lugar'**
+  String get reportPlaceTooltip;
+
+  /// No description provided for @reportSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias. Recibimos tu reporte.'**
+  String get reportSuccess;
+
+  /// No description provided for @reportSignInRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para reportar un lugar.'**
+  String get reportSignInRequired;
+
+  /// No description provided for @reportOwnPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes reportar tu propio lugar.'**
+  String get reportOwnPlace;
+
+  /// No description provided for @reportAlreadyReported.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya reportaste este lugar.'**
+  String get reportAlreadyReported;
+
+  /// No description provided for @reportError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo enviar el reporte.'**
+  String get reportError;
+
+  /// No description provided for @myPlacesReportWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Varios usuarios reportaron problemas con este lugar.'**
+  String get myPlacesReportWarning;
+
+  /// No description provided for @myPlacesReportInfoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportes de este lugar'**
+  String get myPlacesReportInfoTitle;
+
+  /// No description provided for @myPlacesReportInfoBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Varios usuarios reportaron problemas con este lugar. Elimínalo o verifica y actualiza la información. Si no respondes en 30 días, el lugar se eliminará automáticamente.'**
+  String get myPlacesReportInfoBody;
+
+  /// No description provided for @myPlacesReportInfoAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get myPlacesReportInfoAction;
+
+  /// No description provided for @profileAttentionBadgeSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Atención necesaria en tus lugares'**
+  String get profileAttentionBadgeSemantics;
+
   /// No description provided for @errorUnknown.
   ///
   /// In es, this message translates to:
