@@ -201,6 +201,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportPlaceTooltip => 'Report a problem with this place';
 
   @override
+  String get placeDetailsDescriptionLabel => 'Description';
+
+  @override
+  String get reportConfirmTitle => 'Report this place?';
+
+  @override
+  String get reportConfirmMessage =>
+      'Let us know if the information is wrong or the place no longer accepts transfers. We\'ll send your report to the creator.';
+
+  @override
+  String get reportConfirmAction => 'Report';
+
+  @override
+  String get placeReportedIndicator =>
+      'This place has reports from other users.';
+
+  @override
+  String get placeReportedInfoTitle => 'This place has reports';
+
+  @override
+  String get placeReportedInfoBody =>
+      'Several users reported problems with this place. The information may be outdated or incorrect.';
+
+  @override
+  String get placeReportedInfoAction => 'Got it';
+
+  @override
   String get reportSuccess => 'Thanks. We received your report.';
 
   @override

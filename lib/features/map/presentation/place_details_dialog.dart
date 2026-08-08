@@ -68,7 +68,7 @@ class PlaceDetailsDialog extends StatelessWidget {
         );
   }
 
-  void _onReportPressed(BuildContext context) {
+  Future<void> _onReportPressed(BuildContext context) async {
     final authState = context.read<AuthBloc>().state;
     final colors = context.colorScheme;
     final l10n = context.l10n;
@@ -97,7 +97,111 @@ class PlaceDetailsDialog extends StatelessWidget {
       return;
     }
 
-    context.read<PlaceReportCubit>().report(place.id);
+    final cubit = context.read<PlaceReportCubit>();
+    final confirmed = await _confirmReport(context);
+    if (confirmed != true) return;
+
+    cubit.report(place.id);
+  }
+
+  Future<bool?> _confirmReport(BuildContext context) {
+    final l10n = context.l10n;
+    return showDialog<bool>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogContext) {
+        return _matchedDialog(
+          dialogContext,
+          title: l10n.reportConfirmTitle,
+          message: l10n.reportConfirmMessage,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.reportConfirmAction),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _showReportInfo(BuildContext context) {
+    final l10n = context.l10n;
+    return showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogContext) {
+        return _matchedDialog(
+          dialogContext,
+          title: l10n.placeReportedInfoTitle,
+          message: l10n.placeReportedInfoBody,
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.placeReportedInfoAction),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Dialog that mirrors [PlaceDetailsDialog]'s width wrapper (24px side inset,
+  /// `maxWidth` 360, radius 20) so nested dialogs match the card width exactly.
+  Widget _matchedDialog(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required List<Widget> actions,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
+    final materialColors = Theme.of(context).colorScheme;
+    final colors = context.colorScheme;
+
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      backgroundColor: materialColors.surface,
+      shadowColor: colors.navBarShadow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_radius),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                title,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                message,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colors.inputLabel,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: actions,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -176,9 +280,11 @@ class PlaceDetailsDialog extends StatelessWidget {
         ),
       ],
       child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Material(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Material(
             color: materialColors.surface,
             elevation: 8,
             shadowColor: colors.navBarShadow,
@@ -191,7 +297,7 @@ class PlaceDetailsDialog extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: Text(
@@ -269,8 +375,54 @@ class PlaceDetailsDialog extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (description.isNotEmpty) ...[
+                  if (place.needsCreatorAttention) ...[
                     const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.flag_rounded,
+                          size: 18,
+                          color: colors.attentionBadge,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.placeReportedIndicator,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colors.attentionBadge,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l10n.placeReportedInfoTitle,
+                          onPressed: () => _showReportInfo(context),
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          icon: Icon(
+                            Icons.info_outline,
+                            size: 20,
+                            color: colors.attentionBadge,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (description.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.placeDetailsDescriptionLabel,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: colors.inputLabel,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
                     Text(
                       description,
                       style: textTheme.bodyLarge?.copyWith(
@@ -285,6 +437,7 @@ class PlaceDetailsDialog extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ),

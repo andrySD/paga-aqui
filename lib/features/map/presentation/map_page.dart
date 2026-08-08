@@ -167,6 +167,7 @@ class _MapPageState extends State<MapPage> {
     try {
       await controller.setMarkerStyle(
         markerColor: colors.markerColor.toARGB32(),
+        attentionMarkerColor: colors.attentionBadge.toARGB32(),
         labelBackground: colors.placeLabelBackground.toARGB32(),
         labelForeground: colors.placeLabelForeground.toARGB32(),
         shadowColor: colors.navBarShadow.toARGB32(),

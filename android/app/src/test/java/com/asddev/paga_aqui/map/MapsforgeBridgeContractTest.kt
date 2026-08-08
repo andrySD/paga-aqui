@@ -41,6 +41,29 @@ class MapsforgeBridgeContractTest {
     }
 
     @Test
+    fun placeMarkerDefaultsToNoReportAttention() {
+        val place = MapsforgePlaceMarkerLayer.PlaceMarker(
+            id = "p1",
+            title = "Cafe",
+            lat = 23.1136,
+            lng = -82.3666,
+        )
+        assertFalse(place.needsAttention)
+    }
+
+    @Test
+    fun placeMarkerCarriesReportAttentionFlag() {
+        val reported = MapsforgePlaceMarkerLayer.PlaceMarker(
+            id = "p1",
+            title = "Cafe",
+            lat = 23.1136,
+            lng = -82.3666,
+            needsAttention = true,
+        )
+        assertTrue(reported.needsAttention)
+    }
+
+    @Test
     fun bandForZoomUsesDiscreteThresholds() {
         assertEquals(
             MapsforgePlaceMarkerLayer.BAND_FAR,

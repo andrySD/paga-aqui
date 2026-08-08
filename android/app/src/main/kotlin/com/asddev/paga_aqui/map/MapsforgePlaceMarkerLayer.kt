@@ -37,10 +37,12 @@ class MapsforgePlaceMarkerLayer(
         val title: String,
         val lat: Double,
         val lng: Double,
+        val needsAttention: Boolean = false,
     )
 
     data class MarkerStyle(
         val markerColor: Int = Color.parseColor("#1E88E5"),
+        val attentionMarkerColor: Int = Color.parseColor("#E53935"),
         val labelBackground: Int = Color.parseColor("#FFFFFFFF"),
         val labelForeground: Int = Color.parseColor("#1C1B1F"),
         val shadowColor: Int = Color.parseColor("#28000000"),
@@ -121,7 +123,8 @@ class MapsforgePlaceMarkerLayer(
             previous != null &&
             previous.title == place.title &&
             previous.lat == place.lat &&
-            previous.lng == place.lng
+            previous.lng == place.lng &&
+            previous.needsAttention == place.needsAttention
         ) {
             return
         }
@@ -131,9 +134,9 @@ class MapsforgePlaceMarkerLayer(
             previous.lat == place.lat &&
             previous.lng == place.lng
         ) {
-            // Same location, title changed — swap bitmap in place.
+            // Same location, title/report-status changed — swap bitmap in place.
             placesById[place.id] = place
-            applyBitmap(existing, place.title)
+            applyBitmap(existing, place.title, needsAttention = place.needsAttention)
             if (redraw) {
                 mapView.layerManager.redrawLayers()
             }
@@ -145,7 +148,11 @@ class MapsforgePlaceMarkerLayer(
             it.onDestroy()
         }
 
-        val bitmap = createMarkerBitmap(place.title, styleForBand(currentBand))
+        val bitmap = createMarkerBitmap(
+            place.title,
+            styleForBand(currentBand),
+            place.needsAttention,
+        )
         val placeId = place.id
         val marker = object : Marker(
             LatLong(place.lat, place.lng),
@@ -195,7 +202,7 @@ class MapsforgePlaceMarkerLayer(
         val style = styleForBand(currentBand)
         for ((id, marker) in markersById) {
             val place = placesById[id] ?: continue
-            applyBitmap(marker, place.title, style)
+            applyBitmap(marker, place.title, place.needsAttention, style)
         }
         if (redraw) {
             mapView.layerManager.redrawLayers()
@@ -205,15 +212,20 @@ class MapsforgePlaceMarkerLayer(
     private fun applyBitmap(
         marker: Marker,
         title: String,
+        needsAttention: Boolean,
         style: MarkerZoomStyle = styleForBand(currentBand),
     ) {
-        val bitmap = createMarkerBitmap(title, style)
+        val bitmap = createMarkerBitmap(title, style, needsAttention)
         // Marker.setBitmap decrements the previous bitmap's refCount.
         marker.setBitmap(bitmap)
         marker.setVerticalOffset(-bitmap.height / 2)
     }
 
-    private fun createMarkerBitmap(title: String, zoomStyle: MarkerZoomStyle): MfBitmap {
+    private fun createMarkerBitmap(
+        title: String,
+        zoomStyle: MarkerZoomStyle,
+        needsAttention: Boolean,
+    ): MfBitmap {
         val density = mapView.model.displayModel.scaleFactor
         val pinSize = (zoomStyle.pinSizeDp * density).toInt().coerceAtLeast(12)
 
@@ -280,6 +292,7 @@ class MapsforgePlaceMarkerLayer(
                 width = width,
                 pinTop = (labelHeight + gap).toFloat(),
                 pinSize = pinSize,
+                needsAttention = needsAttention,
             )
         } else {
             androidBitmap = Bitmap.createBitmap(pinSize, pinSize, Bitmap.Config.ARGB_8888)
@@ -288,6 +301,7 @@ class MapsforgePlaceMarkerLayer(
                 width = pinSize,
                 pinTop = 0f,
                 pinSize = pinSize,
+                needsAttention = needsAttention,
             )
         }
 
@@ -306,6 +320,7 @@ class MapsforgePlaceMarkerLayer(
         width: Int,
         pinTop: Float,
         pinSize: Int,
+        needsAttention: Boolean = false,
     ) {
         val raw = ContextCompat.getDrawable(mapView.context, R.drawable.ic_location_on) ?: return
         val drawable = DrawableCompat.wrap(raw.mutate())
@@ -330,17 +345,19 @@ class MapsforgePlaceMarkerLayer(
         }
         canvas.drawCircle(cx, cy, holeRadius, holePaint)
 
-        DrawableCompat.setTint(drawable, opaqueMarkerColor())
+        DrawableCompat.setTint(drawable, opaqueMarkerColor(needsAttention))
         drawable.setBounds(left, top, right, bottom)
         drawable.draw(canvas)
     }
 
-    private fun opaqueMarkerColor(): Int = Color.argb(
-        255,
-        Color.red(markerStyle.markerColor),
-        Color.green(markerStyle.markerColor),
-        Color.blue(markerStyle.markerColor),
-    )
+    private fun opaqueMarkerColor(needsAttention: Boolean): Int {
+        val color = if (needsAttention) {
+            markerStyle.attentionMarkerColor
+        } else {
+            markerStyle.markerColor
+        }
+        return Color.argb(255, Color.red(color), Color.green(color), Color.blue(color))
+    }
 
     companion object {
         const val BAND_FAR = 0
