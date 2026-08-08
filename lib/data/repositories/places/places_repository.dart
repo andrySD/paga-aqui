@@ -34,4 +34,7 @@ abstract class PlacesRepository {
 
   /// Soft-hide: remote `is_hidden = true`, upsert cache, emit [PlacesChange.removed].
   Future<UnionState<Place>> hide(String id);
+
+  /// Report a place; upserts cache and emits [PlacesChange.upserted] on success.
+  Future<UnionState<Place>> report(String placeId);
 }

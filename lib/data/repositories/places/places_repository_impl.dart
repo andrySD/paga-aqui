@@ -116,4 +116,22 @@ class PlacesRepositoryImpl implements PlacesRepository {
       return UnionState.error(code: appError.code, message: e.toString());
     }
   }
+
+  @override
+  Future<UnionState<Place>> report(String placeId) async {
+    try {
+      final row = await _provider.report(placeId);
+      final place = Place.fromJson(row);
+      await _localCache.upsert(place);
+      if (place.isHidden) {
+        _changesController.add(PlacesChange.removed(placeId: place.id));
+      } else {
+        _changesController.add(PlacesChange.upserted(place: place));
+      }
+      return UnionState.data(place);
+    } catch (e) {
+      final appError = appErrorFromObject(e);
+      return UnionState.error(code: appError.code, message: e.toString());
+    }
+  }
 }
