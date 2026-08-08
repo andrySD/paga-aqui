@@ -268,6 +268,9 @@ class _PlaceTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       title: Text(
         place.title,
         maxLines: 1,
@@ -289,7 +292,12 @@ class _PlaceTile extends StatelessWidget {
       trailing: IconButton(
         tooltip: context.l10n.placeHideConfirmAction,
         onPressed: onHide,
-        icon: Icon(Icons.delete_outline, color: materialColors.error),
+        style: IconButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        icon: Icon(Icons.delete_rounded, color: materialColors.error),
       ),
     );
   }
