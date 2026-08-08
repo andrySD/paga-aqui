@@ -207,6 +207,8 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
                     style: FilledButton.styleFrom(
                       backgroundColor: materialColors.error,
                       foregroundColor: materialColors.onError,
+                      disabledBackgroundColor: materialColors.error,
+                      disabledForegroundColor: materialColors.onError,
                     ),
                     onPressed: loading
                         ? null
@@ -215,16 +217,27 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
                                 placeId: place.id,
                               ),
                             ),
-                    child: loading
-                        ? SizedBox(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Visibility(
+                          visible: !loading,
+                          maintainSize: true,
+                          maintainAnimation: true,
+                          maintainState: true,
+                          child: Text(l10n.placeHideConfirmAction),
+                        ),
+                        if (loading)
+                          SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               color: materialColors.onError,
                             ),
-                          )
-                        : Text(l10n.placeHideConfirmAction),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               );
