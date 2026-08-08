@@ -320,6 +320,42 @@ abstract class AppLocalizations {
   /// **'Inicia sesión para guardar y ver tus favoritos.'**
   String get favoritesSignInPrompt;
 
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes favoritos. Guarda lugares desde el mapa.'**
+  String get favoritesEmpty;
+
+  /// No description provided for @favoriteAddSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregado a favoritos.'**
+  String get favoriteAddSuccess;
+
+  /// No description provided for @favoriteRemoveSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminado de favoritos.'**
+  String get favoriteRemoveSuccess;
+
+  /// No description provided for @favoriteToggleError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron actualizar los favoritos.'**
+  String get favoriteToggleError;
+
+  /// No description provided for @favoriteTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a favoritos'**
+  String get favoriteTooltip;
+
+  /// No description provided for @unfavoriteTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de favoritos'**
+  String get unfavoriteTooltip;
+
   /// No description provided for @profileSignInPrompt.
   ///
   /// In es, this message translates to:

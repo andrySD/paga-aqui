@@ -124,6 +124,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesSignInPrompt => 'Sign in to save and see your favorites.';
 
   @override
+  String get favoritesEmpty => 'No favorites yet. Save places from the map.';
+
+  @override
+  String get favoriteAddSuccess => 'Added to favorites.';
+
+  @override
+  String get favoriteRemoveSuccess => 'Removed from favorites.';
+
+  @override
+  String get favoriteToggleError => 'Could not update favorites.';
+
+  @override
+  String get favoriteTooltip => 'Add to favorites';
+
+  @override
+  String get unfavoriteTooltip => 'Remove from favorites';
+
+  @override
   String get profileSignInPrompt => 'Sign in to manage your account.';
 
   @override
