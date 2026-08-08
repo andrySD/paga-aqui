@@ -254,13 +254,15 @@ class MapsforgeMapPlatformView(
     }
 
     private fun applyMapViewBackground() {
-        // Avoid white flash while tiles load; matches patched dark map-background.
+        // Mapsforge DisplayModel defaults to #FFEEEEEE — that flash shows while
+        // tiles catch up on zoom. Keep View + DisplayModel in theme sync.
         val color = if (darkTheme) {
             Color.parseColor(MapsforgeRenderTheme.DARK_MAP_BACKGROUND)
         } else {
-            Color.parseColor("#E8EEF2")
+            Color.parseColor("#F8F8F8")
         }
         mapView.setBackgroundColor(color)
+        mapView.model.displayModel.setBackgroundColor(color)
     }
 
     private fun attachTileLayer(store: MapDataStore) {
