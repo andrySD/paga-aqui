@@ -40,3 +40,5 @@ Use this when inventing cases. Pick every row that applies; skip only if truly i
 - Only `expect(result.isData)` when fake always succeeds
 - Asserting private method call counts with no user-visible invariant
 - Ignoring flakes by deleting the race assertion
+- Changing the test to match a buggy product (hide the bug instead of fixing code/UI)
+- Covering only paths already exercised by existing tests (no hunt for gaps)

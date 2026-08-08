@@ -1,11 +1,11 @@
 ---
 name: flutter-testing
-description: "Trigger: test, flutter test, unit test, widget test, edge case, adversarial, cobertura. Write aggressive paga-aqui tests — edge/adversarial first, not happy-path-only."
+description: "Trigger: test, flutter test, unit test, widget test, edge case, adversarial, bug, fallo. Attack uncovered flows; if a real bug surfaces, fix production code/UI — do not weaken the test."
 ---
 
 # Flutter testing — adversarial (paga-aqui)
 
-Tests must **attack** the code. A green happy path alone is a failed test suite.
+Tests must **hunt failures** in uncovered flows. A green happy path alone is a failed suite. If a test exposes a real product bug, **fix the code/UI** — never “fix” the test to match broken behavior.
 
 ## Activation Contract
 
@@ -13,44 +13,56 @@ Apply when writing, extending, or reviewing any test under `test/`, or when a fe
 
 ## Hard Rules
 
-- **Happy path is not enough.** Every behavior needs at least one success case **and** failure / empty / race / invariant cases that matter.
+- **Happy path is not enough.** Cover failure / empty / race / invariant cases that matter.
+- **Hunt gaps:** read the implementation and invent flows the current tests do **not** exercise (auth flip mid-flight, double tap, stale cache, signed-out, empty vs error).
 - Prefer **behavior + invariants** over mirroring implementation line-by-line.
-- Fake/stub at repository or provider boundaries; do not hit real Supabase/network in unit tests.
-- Name tests by **scenario risk** (`keeps cache on sync failure`), not by method name alone.
-- Assert **what must not happen** (cleared cache, resurrected user, double emit wipe, snack on auth sync, etc.).
-- Cover concurrency when the code has it: overlapping events, sign-out mid-request, load vs refresh guards.
-- Run with `fvm flutter test <path>`; fix flakes (stream races) instead of weakening asserts.
+- Assert **what must not happen** (cleared cache, resurrected user, snack on auth sync, etc.).
+- Fake/stub at repository or provider boundaries; no real Supabase/network in unit tests.
+- Name tests by **scenario risk** (`keeps cache on sync failure`), not method name alone.
+- Run with `fvm flutter test <path>`. Fix flakes with deterministic fakes — do not delete the assertion.
 - Absolute imports: `package:paga_aqui/...`.
+
+### When a test fails
+
+| Diagnosis | Action |
+| --- | --- |
+| Product/UI/bloc bug (wrong invariant) | **Fix production code** (and UI if needed); keep the failing assert |
+| Test harness flake / bad fake / race in test | Fix the **test** setup; keep the invariant |
+| Spec ambiguous | Ask once; default to user-visible safety (stale-but-present, no auth bleed) |
+
+Never weaken or delete an assert just to get green.
 
 ## Decision Gates
 
 | Target | Minimum aggressive coverage |
 | --- | --- |
-| Bloc/Cubit handler | Success + failure + empty; auth/user cleared mid-flight if applicable |
-| Local cache / sync | Stale-on-failure; per-user key isolation; no wipe on error |
+| Bloc/Cubit handler | Success + failure + empty; auth cleared mid-flight if applicable |
+| Local cache / sync | Stale-on-failure; per-user isolation; no wipe on error |
 | Repository cloud-first write | Cloud fail → local unchanged; success → local updated |
 | Widget / dialog | Loading, error snack, disabled-while-busy, signed-out gate |
-| Pure helper / framing | Boundary values + invalid / out-of-range inputs |
-| Platform channel codec | Encode + decode round-trip; null/malformed payload if realistic |
+| Pure helper / framing | Boundary + invalid / out-of-range |
+| Platform channel codec | Encode/decode; null/malformed if realistic |
 
 Reject the suite if it only asserts “returns data when fake returns data”.
 
 ## Execution Steps
 
-1. List **failure modes** and invariants from the feature (offline, empty, auth flip, concurrent taps, stale UI).
-2. Write adversarial cases first; add one thin happy path last if not already implied.
-3. Use controllable fakes (flags, delayed futures) so races are deterministic.
-4. Assert state fields that encode the invariant (`ids` preserved, `refresh.isError`, list non-empty).
-5. Run the narrow test file; then related feature tests if touch shared fakes/DI.
+1. Diff feature vs existing tests; list **uncovered** failure modes and invariants.
+2. Write adversarial cases that would catch those gaps **first**.
+3. Use controllable fakes (flags, delayed futures / Completers) so races are deterministic.
+4. Run tests. On red: classify product vs harness (table above) and fix the right layer.
+5. Re-run until green **without** dropping invariants; broaden if a fix opens a new gap.
 
 ## Output Contract
 
 - [ ] ≥1 adversarial/edge case per non-trivial behavior (not only success)
+- [ ] Explicit hunt for flows missing from prior tests / code paths
 - [ ] Explicit “must not” asserts where data loss or auth bleed is possible
+- [ ] Any real bug found → production/UI fix landed with the test
 - [ ] No real network; fakes at repo/provider boundary
 - [ ] `fvm flutter test` on changed files passes
 
 ## References
 
-- [references/adversarial-checklist.md](references/adversarial-checklist.md) — catalog of attacks to try
+- [references/adversarial-checklist.md](references/adversarial-checklist.md) — attacks to try
 - Sibling: [flutter-bloc](../flutter-bloc/SKILL.md) for Freezed Bloc layout under test
