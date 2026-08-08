@@ -95,13 +95,27 @@ class MapsforgeMapPlatformView(
                 val places = call.arguments as? List<Map<String, Any?>> ?: emptyList()
                 markerLayer?.setPlaces(
                     places.mapNotNull { raw ->
-                        val id = raw["id"] as? String ?: return@mapNotNull null
-                        val title = raw["title"] as? String ?: ""
-                        val lat = (raw["lat"] as? Number)?.toDouble() ?: return@mapNotNull null
-                        val lng = (raw["lng"] as? Number)?.toDouble() ?: return@mapNotNull null
-                        MapsforgePlaceMarkerLayer.PlaceMarker(id, title, lat, lng)
+                        parsePlaceMarker(raw)
                     },
                 )
+                result.success(null)
+            }
+
+            "removePlace" -> {
+                val placeId = call.arguments as? String
+                if (placeId != null) {
+                    markerLayer?.removePlace(placeId)
+                }
+                result.success(null)
+            }
+
+            "upsertPlace" -> {
+                @Suppress("UNCHECKED_CAST")
+                val raw = call.arguments as? Map<String, Any?>
+                val place = raw?.let { parsePlaceMarker(it) }
+                if (place != null) {
+                    markerLayer?.upsertPlace(place)
+                }
                 result.success(null)
             }
 
@@ -254,5 +268,13 @@ class MapsforgeMapPlatformView(
             is String -> runCatching { Color.parseColor(raw) }.getOrDefault(fallback)
             else -> fallback
         }
+    }
+
+    private fun parsePlaceMarker(raw: Map<String, Any?>): MapsforgePlaceMarkerLayer.PlaceMarker? {
+        val id = raw["id"] as? String ?: return null
+        val title = raw["title"] as? String ?: ""
+        val lat = (raw["lat"] as? Number)?.toDouble() ?: return null
+        val lng = (raw["lng"] as? Number)?.toDouble() ?: return null
+        return MapsforgePlaceMarkerLayer.PlaceMarker(id, title, lat, lng)
     }
 }

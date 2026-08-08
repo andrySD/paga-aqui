@@ -14,6 +14,7 @@ _Place _$PlaceFromJson(Map<String, dynamic> json) => _Place(
   lng: (json['lng'] as num).toDouble(),
   createdAt: DateTime.parse(json['created_at'] as String),
   createdBy: json['created_by'] as String?,
+  isHidden: json['is_hidden'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$PlaceToJson(_Place instance) => <String, dynamic>{
@@ -24,4 +25,5 @@ Map<String, dynamic> _$PlaceToJson(_Place instance) => <String, dynamic>{
   'lng': instance.lng,
   'created_at': instance.createdAt.toIso8601String(),
   'created_by': instance.createdBy,
+  'is_hidden': instance.isHidden,
 };

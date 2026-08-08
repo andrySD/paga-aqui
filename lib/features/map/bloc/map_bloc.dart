@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/models/place/places_change.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 
 part 'map_bloc.freezed.dart';
 part 'map_event.dart';
 part 'map_state.dart';
+part 'place_map_patch.dart';
 
 class MapBloc extends Bloc<MapEvent, MapState> {
   MapBloc(this._repository) : super(const MapState(basemapLoading: true)) {
@@ -20,18 +24,28 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     on<_MapEventMarkerSelectionCleared>(_onMarkerSelectionCleared);
     on<_MapEventRetryPressed>(_onRetryPressed);
     on<_MapEventMapReady>(_onMapReady);
+    on<_MapEventPlacesChanged>(_onPlacesChanged);
+
+    _changesSubscription = _repository.changes.listen(
+      (change) => add(MapEvent.placesChanged(change: change)),
+    );
   }
 
   final PlacesRepository _repository;
+  late final StreamSubscription<PlacesChange> _changesSubscription;
+
+  static List<Place> _visible(List<Place> places) =>
+      places.where((p) => !p.isHidden).toList(growable: false);
 
   Future<void> _onStarted(
     _MapEventStarted event,
     Emitter<MapState> emit,
   ) async {
-    final cached = await _repository.loadCached();
+    final cached = _visible(await _repository.loadCached());
     emit(
       state.copyWith(
         places: cached,
+        lastPatch: PlaceMapPatch.replaced(places: cached),
         showPlacesRefreshHint: !_repository.isRefreshHintSeen,
         placesLoad: cached.isEmpty
             ? const UnionState.loading()
@@ -45,27 +59,18 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     }
 
     // Bootstrap: first launch / empty cache — fetch once from remote.
+    // Visible list is applied via [PlacesChange.replaced] from the repository.
     final result = await _repository.fetchAll();
     if (result.isError) {
       emit(state.copyWith(placesLoad: result));
       return;
     }
     if (result.isEmpty) {
-      emit(
-        state.copyWith(
-          places: const [],
-          placesLoad: result,
-        ),
-      );
+      emit(state.copyWith(placesLoad: result));
       return;
     }
     if (result.isData) {
-      emit(
-        state.copyWith(
-          places: result.data,
-          placesLoad: result,
-        ),
-      );
+      emit(state.copyWith(placesLoad: result));
     }
   }
 
@@ -88,26 +93,12 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       await _repository.markRefreshHintSeen();
     }
 
-    if (result.isEmpty) {
-      emit(
-        state.copyWith(
-          places: const [],
-          placesRefresh: result,
-          showPlacesRefreshHint: false,
-        ),
-      );
-      return;
-    }
-
-    if (result.isData) {
-      emit(
-        state.copyWith(
-          places: result.data,
-          placesRefresh: result,
-          showPlacesRefreshHint: false,
-        ),
-      );
-    }
+    emit(
+      state.copyWith(
+        placesRefresh: result,
+        showPlacesRefreshHint: false,
+      ),
+    );
   }
 
   Future<void> _onPlacesRefreshHintDismissed(
@@ -129,18 +120,8 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       lat: event.lat,
       lng: event.lng,
     );
-    if (result.isError) {
-      emit(state.copyWith(placeSave: result));
-      return;
-    }
-    if (result.isData) {
-      emit(
-        state.copyWith(
-          places: [...state.places, result.data],
-          placeSave: result,
-        ),
-      );
-    }
+    // Visible list update comes from [PlacesChange.upserted].
+    emit(state.copyWith(placeSave: result));
   }
 
   void _onSavePlaceHandled(
@@ -148,6 +129,66 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     Emitter<MapState> emit,
   ) {
     emit(state.copyWith(placeSave: const UnionState.initial()));
+  }
+
+  void _onPlacesChanged(
+    _MapEventPlacesChanged event,
+    Emitter<MapState> emit,
+  ) {
+    event.change.when(
+      removed: (placeId) {
+        final next = [
+          for (final p in state.places)
+            if (p.id != placeId) p,
+        ];
+        emit(
+          state.copyWith(
+            places: next,
+            lastPatch: PlaceMapPatch.removed(placeId: placeId),
+            selectedPlaceId:
+                state.selectedPlaceId == placeId ? null : state.selectedPlaceId,
+          ),
+        );
+      },
+      upserted: (place) {
+        if (place.isHidden) {
+          final next = [
+            for (final p in state.places)
+              if (p.id != place.id) p,
+          ];
+          emit(
+            state.copyWith(
+              places: next,
+              lastPatch: PlaceMapPatch.removed(placeId: place.id),
+              selectedPlaceId: state.selectedPlaceId == place.id
+                  ? null
+                  : state.selectedPlaceId,
+            ),
+          );
+          return;
+        }
+        final without = [
+          for (final p in state.places)
+            if (p.id != place.id) p,
+        ];
+        final next = [...without, place];
+        emit(
+          state.copyWith(
+            places: next,
+            lastPatch: PlaceMapPatch.upserted(place: place),
+          ),
+        );
+      },
+      replaced: (places) {
+        final visible = _visible(places);
+        emit(
+          state.copyWith(
+            places: visible,
+            lastPatch: PlaceMapPatch.replaced(places: visible),
+          ),
+        );
+      },
+    );
   }
 
   void _onMapErrorReported(
@@ -191,6 +232,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         placesLoad: const UnionState.initial(),
         placesRefresh: const UnionState.initial(),
         placeSave: const UnionState.initial(),
+        lastPatch: null,
       ),
     );
     add(const MapEvent.started());
@@ -207,5 +249,11 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         basemapError: false,
       ),
     );
+  }
+
+  @override
+  Future<void> close() {
+    _changesSubscription.cancel();
+    return super.close();
   }
 }

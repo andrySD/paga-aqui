@@ -19,6 +19,8 @@ class MapEvent with _$MapEvent {
     required double lng,
   }) = _MapEventSavePlaceRequested;
   const factory MapEvent.savePlaceHandled() = _MapEventSavePlaceHandled;
+  const factory MapEvent.placesChanged({required PlacesChange change}) =
+      _MapEventPlacesChanged;
   const factory MapEvent.markerSelected({required String placeId}) =
       _MapEventMarkerSelected;
   const factory MapEvent.markerSelectionCleared() =

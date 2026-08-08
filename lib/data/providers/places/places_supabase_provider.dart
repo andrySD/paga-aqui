@@ -15,6 +15,7 @@ class PlacesSupabaseProvider implements PlacesProvider {
     final rows = await _client
         .from(_table)
         .select()
+        .eq('is_hidden', false)
         .order('created_at', ascending: true);
     return List<Map<String, dynamic>>.from(rows as List);
   }
@@ -42,7 +43,59 @@ class PlacesSupabaseProvider implements PlacesProvider {
           'lat': lat,
           'lng': lng,
           'created_by': userId,
+          'is_hidden': false,
         })
+        .select()
+        .single();
+    return Map<String, dynamic>.from(row);
+  }
+
+  @override
+  Future<Map<String, dynamic>> update({
+    required String id,
+    required String title,
+    required String description,
+    required double lat,
+    required double lng,
+  }) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw AuthException(
+        'Must be signed in with a fresh session to update a place.',
+        code: AppError.sessionExpired.code,
+      );
+    }
+
+    final row = await _client
+        .from(_table)
+        .update({
+          'title': title,
+          'description': description,
+          'lat': lat,
+          'lng': lng,
+        })
+        .eq('id', id)
+        .eq('created_by', userId)
+        .select()
+        .single();
+    return Map<String, dynamic>.from(row);
+  }
+
+  @override
+  Future<Map<String, dynamic>> hide(String id) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw AuthException(
+        'Must be signed in with a fresh session to hide a place.',
+        code: AppError.sessionExpired.code,
+      );
+    }
+
+    final row = await _client
+        .from(_table)
+        .update({'is_hidden': true})
+        .eq('id', id)
+        .eq('created_by', userId)
         .select()
         .single();
     return Map<String, dynamic>.from(row);

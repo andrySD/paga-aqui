@@ -63,56 +63,71 @@ class MapsforgePlaceMarkerLayer(
     }
 
     fun setPlaces(places: List<PlaceMarker>) {
-        val layers = mapView.layerManager.layers
         val nextIds = places.map { it.id }.toSet()
 
         for (id in markersById.keys.filter { it !in nextIds }) {
-            markersById.remove(id)?.let { marker ->
-                layers.remove(marker)
-                marker.onDestroy()
-            }
-            markerTitles.remove(id)
+            removePlace(id, redraw = false)
         }
 
         for (place in places) {
-            val existing = markersById[place.id]
-            if (existing != null &&
-                markerTitles[place.id] == place.title &&
-                existing.latLong.latitude == place.lat &&
-                existing.latLong.longitude == place.lng
-            ) {
-                continue
-            }
-
-            existing?.let {
-                layers.remove(it)
-                it.onDestroy()
-            }
-
-            val bitmap = createMarkerBitmap(place.title)
-            val marker = object : Marker(
-                LatLong(place.lat, place.lng),
-                bitmap,
-                0,
-                -bitmap.height / 2,
-            ) {
-                override fun onTap(tapLatLong: LatLong?, layerXY: Point?, tapXY: Point?): Boolean {
-                    // TouchGestureHandler supplies layerXY from getPosition();
-                    // never call contains with a null center.
-                    if (layerXY == null || tapXY == null) return false
-                    if (contains(layerXY, tapXY, mapView)) {
-                        onMarkerTapped?.invoke(place.id)
-                        return true
-                    }
-                    return false
-                }
-            }
-            // Layers.add assigns DisplayModel and enables correct tap layerXY.
-            layers.add(marker)
-            markersById[place.id] = marker
-            markerTitles[place.id] = place.title
+            upsertPlace(place, redraw = false)
         }
         mapView.layerManager.redrawLayers()
+    }
+
+    fun removePlace(placeId: String, redraw: Boolean = true) {
+        val layers = mapView.layerManager.layers
+        markersById.remove(placeId)?.let { marker ->
+            layers.remove(marker)
+            marker.onDestroy()
+        }
+        markerTitles.remove(placeId)
+        if (redraw) {
+            mapView.layerManager.redrawLayers()
+        }
+    }
+
+    fun upsertPlace(place: PlaceMarker, redraw: Boolean = true) {
+        val layers = mapView.layerManager.layers
+        val existing = markersById[place.id]
+        if (existing != null &&
+            markerTitles[place.id] == place.title &&
+            existing.latLong.latitude == place.lat &&
+            existing.latLong.longitude == place.lng
+        ) {
+            return
+        }
+
+        existing?.let {
+            layers.remove(it)
+            it.onDestroy()
+        }
+
+        val bitmap = createMarkerBitmap(place.title)
+        val marker = object : Marker(
+            LatLong(place.lat, place.lng),
+            bitmap,
+            0,
+            -bitmap.height / 2,
+        ) {
+            override fun onTap(tapLatLong: LatLong?, layerXY: Point?, tapXY: Point?): Boolean {
+                // TouchGestureHandler supplies layerXY from getPosition();
+                // never call contains with a null center.
+                if (layerXY == null || tapXY == null) return false
+                if (contains(layerXY, tapXY, mapView)) {
+                    onMarkerTapped?.invoke(place.id)
+                    return true
+                }
+                return false
+            }
+        }
+        // Layers.add assigns DisplayModel and enables correct tap layerXY.
+        layers.add(marker)
+        markersById[place.id] = marker
+        markerTitles[place.id] = place.title
+        if (redraw) {
+            mapView.layerManager.redrawLayers()
+        }
     }
 
     fun clear() {

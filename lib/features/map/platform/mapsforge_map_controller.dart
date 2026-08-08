@@ -36,6 +36,19 @@ class MapsforgeMapController {
     );
   }
 
+  Future<void> removePlace(String placeId) {
+    return _channel.invokeMethod<void>('removePlace', placeId);
+  }
+
+  Future<void> upsertPlace(Place place) {
+    return _channel.invokeMethod<void>('upsertPlace', <String, Object?>{
+      'id': place.id,
+      'title': place.title,
+      'lat': place.lat,
+      'lng': place.lng,
+    });
+  }
+
   Future<void> zoomBy(double delta) {
     return _channel.invokeMethod<void>('zoomBy', <String, Object?>{
       'delta': delta,

@@ -127,6 +127,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignInPrompt => 'Sign in to manage your account.';
 
   @override
+  String get profileMyPlaces => 'My places';
+
+  @override
+  String get myPlacesTitle => 'My places';
+
+  @override
+  String get myPlacesSearchHint => 'Search by name or description';
+
+  @override
+  String get myPlacesEmpty => 'You have no places yet. Add them from the map.';
+
+  @override
+  String get myPlacesLoadError => 'Could not load your places.';
+
+  @override
+  String get editPlaceSheetTitle => 'Edit place';
+
+  @override
+  String get placeHideConfirmTitle => 'Remove this place?';
+
+  @override
+  String get placeHideConfirmMessage =>
+      'It will no longer be visible to other users. You can keep using the app as usual.';
+
+  @override
+  String get placeHideConfirmAction => 'Remove';
+
+  @override
+  String get placeHideSuccess => 'Place removed.';
+
+  @override
+  String get placeHideError => 'Could not remove the place.';
+
+  @override
+  String get placeUpdateSuccess => 'Place updated.';
+
+  @override
+  String get placeUpdateError => 'Could not update the place.';
+
+  @override
   String get errorUnknown => 'An unexpected error occurred. Please try again.';
 
   @override
