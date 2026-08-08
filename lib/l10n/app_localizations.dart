@@ -470,6 +470,54 @@ abstract class AppLocalizations {
   /// **'Reportar un problema con este lugar'**
   String get reportPlaceTooltip;
 
+  /// No description provided for @placeDetailsDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get placeDetailsDescriptionLabel;
+
+  /// No description provided for @reportConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Reportar este lugar?'**
+  String get reportConfirmTitle;
+
+  /// No description provided for @reportConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos si la información es incorrecta o el lugar ya no acepta transferencias. Enviaremos tu reporte al creador.'**
+  String get reportConfirmMessage;
+
+  /// No description provided for @reportConfirmAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar'**
+  String get reportConfirmAction;
+
+  /// No description provided for @placeReportedIndicator.
+  ///
+  /// In es, this message translates to:
+  /// **'Este lugar tiene reportes de otros usuarios.'**
+  String get placeReportedIndicator;
+
+  /// No description provided for @placeReportedInfoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Este lugar tiene reportes'**
+  String get placeReportedInfoTitle;
+
+  /// No description provided for @placeReportedInfoBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Varios usuarios reportaron problemas con este lugar. La información podría estar desactualizada o ser incorrecta.'**
+  String get placeReportedInfoBody;
+
+  /// No description provided for @placeReportedInfoAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get placeReportedInfoAction;
+
   /// No description provided for @reportSuccess.
   ///
   /// In es, this message translates to:
