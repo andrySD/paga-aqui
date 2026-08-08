@@ -4,8 +4,10 @@ import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/shell/floating_nav_bar.dart';
+import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
+import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
 
 /// Profile tab: account header, options, and sign-out when signed in.
 class ProfilePage extends StatelessWidget {
@@ -78,21 +80,36 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  leading: Icon(
-                    Icons.place_outlined,
-                    color: materialColors.primary,
-                  ),
-                  title: Text(l10n.profileMyPlaces),
-                  trailing: Icon(
-                    Icons.chevron_right,
-                    color: materialColors.onSurfaceVariant,
-                  ),
-                  onTap: () => const MyPlacesRoute().push(context),
+                BlocSelector<CreatorAlertsCubit, CreatorAlertsState, bool>(
+                  selector: (state) => state.hasAttention,
+                  builder: (context, hasAttention) {
+                    return ListTile(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      leading: Icon(
+                        Icons.place_outlined,
+                        color: materialColors.primary,
+                      ),
+                      title: Text(l10n.profileMyPlaces),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (hasAttention) ...[
+                            const AttentionBadge(),
+                            const SizedBox(width: 8),
+                          ],
+                          Icon(
+                            Icons.chevron_right,
+                            color: materialColors.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                      onTap: () => const MyPlacesRoute().push(context),
+                    );
+                  },
                 ),
                 const SizedBox(height: 32),
                 PrimaryButton(
