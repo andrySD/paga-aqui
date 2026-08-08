@@ -15,6 +15,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.snackBarForeground,
     required this.snackBarSuccessIcon,
     required this.snackBarErrorIcon,
+    required this.attentionBadge,
     required this.navBarGlass,
     required this.navBarGlassEnd,
     required this.navBarBorder,
@@ -43,6 +44,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   final Color snackBarForeground;
   final Color snackBarSuccessIcon;
   final Color snackBarErrorIcon;
+  final Color attentionBadge;
   final Color navBarGlass;
   final Color navBarGlassEnd;
   final Color navBarBorder;
@@ -71,6 +73,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     snackBarForeground: Color(0xFFFFFFFF),
     snackBarSuccessIcon: Color(0xFF4CAF50),
     snackBarErrorIcon: Color(0xFFEF5350),
+    attentionBadge: Color(0xFFE53935),
     navBarGlass: Color(0x66FFFFFF),
     navBarGlassEnd: Color(0x3DFFFFFF),
     navBarBorder: Color(0x66FFFFFF),
@@ -100,6 +103,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     snackBarForeground: Color(0xFFFFFFFF),
     snackBarSuccessIcon: Color(0xFF4CAF50),
     snackBarErrorIcon: Color(0xFFEF5350),
+    attentionBadge: Color(0xFFEF5350),
     navBarGlass: Color(0x592B2D31),
     navBarGlassEnd: Color(0x332B2D31),
     navBarBorder: Color(0x40FFFFFF),
@@ -130,6 +134,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? snackBarForeground,
     Color? snackBarSuccessIcon,
     Color? snackBarErrorIcon,
+    Color? attentionBadge,
     Color? navBarGlass,
     Color? navBarGlassEnd,
     Color? navBarBorder,
@@ -158,6 +163,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       snackBarForeground: snackBarForeground ?? this.snackBarForeground,
       snackBarSuccessIcon: snackBarSuccessIcon ?? this.snackBarSuccessIcon,
       snackBarErrorIcon: snackBarErrorIcon ?? this.snackBarErrorIcon,
+      attentionBadge: attentionBadge ?? this.attentionBadge,
       navBarGlass: navBarGlass ?? this.navBarGlass,
       navBarGlassEnd: navBarGlassEnd ?? this.navBarGlassEnd,
       navBarBorder: navBarBorder ?? this.navBarBorder,
@@ -199,6 +205,7 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
           Color.lerp(snackBarSuccessIcon, other.snackBarSuccessIcon, t)!,
       snackBarErrorIcon:
           Color.lerp(snackBarErrorIcon, other.snackBarErrorIcon, t)!,
+      attentionBadge: Color.lerp(attentionBadge, other.attentionBadge, t)!,
       navBarGlass: Color.lerp(navBarGlass, other.navBarGlass, t)!,
       navBarGlassEnd: Color.lerp(navBarGlassEnd, other.navBarGlassEnd, t)!,
       navBarBorder: Color.lerp(navBarBorder, other.navBarBorder, t)!,
