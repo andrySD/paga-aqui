@@ -26,14 +26,13 @@ import org.mapsforge.map.datastore.MapDataStore
 import org.mapsforge.map.layer.cache.TileCache
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.reader.MapFile
-import org.mapsforge.map.rendertheme.internal.MapsforgeThemes
 
 /**
  * Embeds Mapsforge [MapView] as a Flutter PlatformView.
  *
  * Channel: `com.asddev.paga_aqui/mapsforge_map_<viewId>`
  *
- * Flutter → Android: `setPlaces`, `zoomBy`, `reload`, `setMarkerStyle`
+ * Flutter → Android: `setPlaces`, `zoomBy`, `reload`, `setMarkerStyle`, `setRenderTheme`
  * Android → Flutter: `mapReady`, `mapError`, `mapTap`, `markerTap`
  */
 class MapsforgeMapPlatformView(
@@ -57,6 +56,9 @@ class MapsforgeMapPlatformView(
     private var markerLayer: MapsforgePlaceMarkerLayer? = null
     private var loadJob: Job? = null
     private var disposed = false
+    private var darkTheme: Boolean
+    /** Last style from Flutter; re-applied when the marker layer is rebuilt. */
+    private var pendingMarkerStyle: MapsforgePlaceMarkerLayer.MarkerStyle? = null
 
     private val south: Double
     private val west: Double
@@ -81,8 +83,10 @@ class MapsforgeMapPlatformView(
         initialZoom = (creationParams?.get("initialZoom") as? Number)?.toDouble() ?: 6.2
         minZoom = ((creationParams?.get("minZoom") as? Number)?.toInt() ?: 5).toByte()
         maxZoom = ((creationParams?.get("maxZoom") as? Number)?.toInt() ?: 21).toByte()
+        darkTheme = MapsforgeRenderTheme.parseDarkFlag(creationParams?.get("dark"))
 
         configureMapView()
+        applyMapViewBackground()
         loadBasemap()
     }
 
@@ -128,20 +132,33 @@ class MapsforgeMapPlatformView(
             }
 
             "reload" -> {
-                loadBasemap()
-                result.success(null)
+                loadBasemap(onComplete = { result.success(null) })
+            }
+
+            "setRenderTheme" -> {
+                val dark = MapsforgeRenderTheme.parseDarkFlag(call.argument<Any>("dark"))
+                if (dark != darkTheme) {
+                    darkTheme = dark
+                    // Drop Flutter's previous-theme style; seed from brightness defaults.
+                    pendingMarkerStyle = defaultMarkerStyle(dark)
+                    applyMapViewBackground()
+                    // Await full reload so Flutter can style markers after tiles+layer exist.
+                    loadBasemap(onComplete = { result.success(null) })
+                } else {
+                    result.success(null)
+                }
             }
 
             "setMarkerStyle" -> {
                 val args = call.arguments as? Map<*, *>
-                markerLayer?.setStyle(
-                    MapsforgePlaceMarkerLayer.MarkerStyle(
-                        markerColor = parseColor(args?.get("markerColor"), Color.parseColor("#1565C0")),
-                        labelBackground = parseColor(args?.get("labelBackground"), Color.parseColor("#FFFFFFFF")),
-                        labelForeground = parseColor(args?.get("labelForeground"), Color.parseColor("#1C1B1F")),
-                        shadowColor = parseColor(args?.get("shadowColor"), Color.parseColor("#28000000")),
-                    ),
+                val style = MapsforgePlaceMarkerLayer.MarkerStyle(
+                    markerColor = parseColor(args?.get("markerColor"), Color.parseColor("#1E88E5")),
+                    labelBackground = parseColor(args?.get("labelBackground"), Color.parseColor("#FFFFFFFF")),
+                    labelForeground = parseColor(args?.get("labelForeground"), Color.parseColor("#1C1B1F")),
+                    shadowColor = parseColor(args?.get("shadowColor"), Color.parseColor("#28000000")),
                 )
+                pendingMarkerStyle = style
+                markerLayer?.setStyle(style)
                 result.success(null)
             }
 
@@ -174,60 +191,33 @@ class MapsforgeMapPlatformView(
         position.setZoom(initialZoom, false)
     }
 
-    private fun loadBasemap() {
+    private fun loadBasemap(onComplete: (() -> Unit)? = null) {
         loadJob?.cancel()
         loadJob = scope.launch {
+            val job = coroutineContext[Job]
             try {
                 tearDownLayers()
                 val file = withContext(Dispatchers.IO) {
                     MapsforgeMapAssetInstaller.ensureInstalled(context)
                 }
-                if (disposed) return@launch
+                if (disposed || loadJob != job) return@launch
 
                 val store = MapFile(file)
                 mapFile = store
 
-                val cache = AndroidUtil.createTileCache(
-                    context,
-                    "cuba_mapsforge_v${MapsforgeMapAssetInstaller.ASSET_VERSION}",
-                    mapView.model.displayModel.tileSize,
-                    1.0f,
-                    mapView.model.frameBufferModel.overdrawFactor,
-                )
-                tileCache = cache
-
-                val layer = object : TileRendererLayer(
-                    cache,
-                    store,
-                    mapView.model.mapViewPosition,
-                    AndroidGraphicFactory.INSTANCE,
-                ) {
-                    override fun onTap(tapLatLong: LatLong?, layerXY: Point?, tapXY: Point?): Boolean {
-                        if (tapLatLong != null) {
-                            emit(
-                                "mapTap",
-                                mapOf(
-                                    "lat" to tapLatLong.latitude,
-                                    "lng" to tapLatLong.longitude,
-                                ),
-                            )
-                            return true
-                        }
-                        return false
-                    }
-                }
-                layer.setXmlRenderTheme(MapsforgeThemes.DEFAULT)
-                tileRendererLayer = layer
-                mapView.layerManager.layers.add(layer)
+                attachTileLayer(store)
 
                 val markers = MapsforgePlaceMarkerLayer(mapView)
                 markers.onMarkerTapped = { placeId ->
                     emit("markerTap", mapOf("placeId" to placeId))
                 }
+                // Seed style before Flutter round-trip so labels never flash wrong theme.
+                markers.setStyle(pendingMarkerStyle ?: defaultMarkerStyle(darkTheme))
                 markerLayer = markers
 
                 emit("mapReady", null)
             } catch (error: Exception) {
+                if (disposed || loadJob != job) return@launch
                 emit(
                     "mapError",
                     mapOf(
@@ -235,13 +225,84 @@ class MapsforgeMapPlatformView(
                         "message" to (error.message ?: error.javaClass.simpleName),
                     ),
                 )
+            } finally {
+                // Only complete the caller if this launch is still the active load.
+                if (!disposed && loadJob == job) {
+                    onComplete?.invoke()
+                }
             }
         }
     }
 
-    private fun tearDownLayers() {
-        markerLayer?.dispose()
-        markerLayer = null
+    /** Mirrors [AppColorScheme] light/dark marker + label colors. */
+    private fun defaultMarkerStyle(dark: Boolean): MapsforgePlaceMarkerLayer.MarkerStyle {
+        return if (dark) {
+            MapsforgePlaceMarkerLayer.MarkerStyle(
+                markerColor = Color.parseColor("#90CAF9"),
+                labelBackground = Color.parseColor("#121316"),
+                labelForeground = Color.parseColor("#E3E5E8"),
+                shadowColor = Color.parseColor("#59000000"),
+            )
+        } else {
+            MapsforgePlaceMarkerLayer.MarkerStyle(
+                markerColor = Color.parseColor("#1E88E5"),
+                labelBackground = Color.parseColor("#FFFFFFFF"),
+                labelForeground = Color.parseColor("#1C1B1F"),
+                shadowColor = Color.parseColor("#28000000"),
+            )
+        }
+    }
+
+    private fun applyMapViewBackground() {
+        // Avoid white flash while tiles load; matches patched dark map-background.
+        val color = if (darkTheme) {
+            Color.parseColor(MapsforgeRenderTheme.DARK_MAP_BACKGROUND)
+        } else {
+            Color.parseColor("#E8EEF2")
+        }
+        mapView.setBackgroundColor(color)
+    }
+
+    private fun attachTileLayer(store: MapDataStore) {
+        val cache = AndroidUtil.createTileCache(
+            context,
+            MapsforgeRenderTheme.tileCacheId(
+                MapsforgeMapAssetInstaller.ASSET_VERSION,
+                darkTheme,
+            ),
+            mapView.model.displayModel.tileSize,
+            1.0f,
+            mapView.model.frameBufferModel.overdrawFactor,
+        )
+        tileCache = cache
+
+        val layer = object : TileRendererLayer(
+            cache,
+            store,
+            mapView.model.mapViewPosition,
+            AndroidGraphicFactory.INSTANCE,
+        ) {
+            override fun onTap(tapLatLong: LatLong?, layerXY: Point?, tapXY: Point?): Boolean {
+                if (tapLatLong != null) {
+                    emit(
+                        "mapTap",
+                        mapOf(
+                            "lat" to tapLatLong.latitude,
+                            "lng" to tapLatLong.longitude,
+                        ),
+                    )
+                    return true
+                }
+                return false
+            }
+        }
+        layer.setXmlRenderTheme(MapsforgeRenderTheme.xmlTheme(darkTheme))
+        tileRendererLayer = layer
+        // Keep basemap under place markers (markers are individual Layers entries).
+        mapView.layerManager.layers.add(0, layer)
+    }
+
+    private fun detachTileLayer() {
         tileRendererLayer?.let {
             mapView.layerManager.layers.remove(it)
             it.onDestroy()
@@ -249,6 +310,12 @@ class MapsforgeMapPlatformView(
         tileRendererLayer = null
         tileCache?.destroy()
         tileCache = null
+    }
+
+    private fun tearDownLayers() {
+        markerLayer?.dispose()
+        markerLayer = null
+        detachTileLayer()
         mapFile?.close()
         mapFile = null
     }
