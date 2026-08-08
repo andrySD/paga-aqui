@@ -326,6 +326,24 @@ abstract class AppLocalizations {
   /// **'Aún no tienes favoritos. Guarda lugares desde el mapa.'**
   String get favoritesEmpty;
 
+  /// No description provided for @refreshFavoritesTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar favoritos'**
+  String get refreshFavoritesTooltip;
+
+  /// No description provided for @favoritesRefreshSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Favoritos actualizados.'**
+  String get favoritesRefreshSuccess;
+
+  /// No description provided for @favoritesRefreshError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron actualizar los favoritos. Se muestran los guardados en el dispositivo.'**
+  String get favoritesRefreshError;
+
   /// No description provided for @favoriteAddSuccess.
   ///
   /// In es, this message translates to:

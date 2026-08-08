@@ -5,6 +5,7 @@ import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/app/widgets/refresh_floating_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/data/cuba_map_framing.dart';
@@ -448,26 +449,15 @@ class _MapPageState extends State<MapPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        FloatingActionButton.small(
+                        RefreshFloatingButton(
                           heroTag: 'refresh_places',
                           tooltip: l10n.refreshPlacesTooltip,
-                          onPressed: refreshing
-                              ? null
-                              : () {
-                                  context.read<MapBloc>().add(
-                                        const MapEvent.placesRefreshRequested(),
-                                      );
-                                },
-                          child: refreshing
-                              ? SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: colors.markerColor,
-                                  ),
-                                )
-                              : const Icon(Icons.refresh),
+                          isLoading: refreshing,
+                          onPressed: () {
+                            context.read<MapBloc>().add(
+                                  const MapEvent.placesRefreshRequested(),
+                                );
+                          },
                         ),
                         const SizedBox(height: 8),
                         FloatingActionButton.small(

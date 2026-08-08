@@ -5,6 +5,7 @@ import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/shell/floating_nav_bar.dart';
+import 'package:paga_aqui/features/app/widgets/refresh_floating_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 
@@ -15,8 +16,9 @@ class FavoritesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final bottomInset =
+    final fabBottom =
         MediaQuery.paddingOf(context).bottom + FloatingNavBar.bottomInset + 72;
+    final listBottomInset = fabBottom + 56;
 
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, authState) {
@@ -27,30 +29,69 @@ class FavoritesPage extends StatelessWidget {
           );
         }
 
-        return Scaffold(
-          body: SafeArea(
-            child: BlocBuilder<FavoritesBloc, FavoritesState>(
-              builder: (context, state) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+        return BlocListener<FavoritesBloc, FavoritesState>(
+          listenWhen: (previous, current) {
+            final wasLoading = previous.refresh.isLoading;
+            final nowError = current.refresh.isError;
+            final nowSuccess =
+                current.refresh.isData || current.refresh.isEmpty;
+            return wasLoading && (nowError || nowSuccess);
+          },
+          listener: (context, state) {
+            if (state.refresh.isError) {
+              final code = state.refresh.errorCode;
+              final message = code.isNotEmpty
+                  ? context.localizeError(code: code)
+                  : l10n.favoritesRefreshError;
+              context.showSnackbar(message, isError: true);
+              return;
+            }
+            context.showSnackbar(l10n.favoritesRefreshSuccess);
+          },
+          child: BlocBuilder<FavoritesBloc, FavoritesState>(
+            builder: (context, state) {
+              final refreshing = state.refresh.isLoading;
+              return Scaffold(
+                body: Stack(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                      child: Text(
-                        l10n.navFavorites,
-                        style: Theme.of(context).textTheme.headlineSmall,
+                    SafeArea(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+                            child: Text(
+                              l10n.navFavorites,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                          ),
+                          Expanded(
+                            child: _FavoritesBody(
+                              state: state,
+                              bottomInset: listBottomInset,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Expanded(
-                      child: _FavoritesBody(
-                        state: state,
-                        bottomInset: bottomInset,
+                    Positioned(
+                      right: 16,
+                      bottom: fabBottom,
+                      child: RefreshFloatingButton(
+                        heroTag: 'refresh_favorites',
+                        tooltip: l10n.refreshFavoritesTooltip,
+                        isLoading: refreshing,
+                        onPressed: () {
+                          context.read<FavoritesBloc>().add(
+                                const FavoritesEvent.refreshRequested(),
+                              );
+                        },
                       ),
                     ),
                   ],
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         );
       },

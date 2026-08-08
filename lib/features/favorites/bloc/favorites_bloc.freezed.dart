@@ -56,12 +56,13 @@ extension FavoritesEventPatterns on FavoritesEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FavoritesEventAuthChanged value)?  authChanged,TResult Function( _FavoritesEventSyncRequested value)?  syncRequested,TResult Function( _FavoritesEventToggleRequested value)?  toggleRequested,TResult Function( _FavoritesEventToggleHandled value)?  toggleHandled,TResult Function( _FavoritesEventPlacesCacheChanged value)?  placesCacheChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FavoritesEventAuthChanged value)?  authChanged,TResult Function( _FavoritesEventSyncRequested value)?  syncRequested,TResult Function( _FavoritesEventRefreshRequested value)?  refreshRequested,TResult Function( _FavoritesEventToggleRequested value)?  toggleRequested,TResult Function( _FavoritesEventToggleHandled value)?  toggleHandled,TResult Function( _FavoritesEventPlacesCacheChanged value)?  placesCacheChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _FavoritesEventAuthChanged() when authChanged != null:
 return authChanged(_that);case _FavoritesEventSyncRequested() when syncRequested != null:
-return syncRequested(_that);case _FavoritesEventToggleRequested() when toggleRequested != null:
+return syncRequested(_that);case _FavoritesEventRefreshRequested() when refreshRequested != null:
+return refreshRequested(_that);case _FavoritesEventToggleRequested() when toggleRequested != null:
 return toggleRequested(_that);case _FavoritesEventToggleHandled() when toggleHandled != null:
 return toggleHandled(_that);case _FavoritesEventPlacesCacheChanged() when placesCacheChanged != null:
 return placesCacheChanged(_that);case _:
@@ -82,12 +83,13 @@ return placesCacheChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FavoritesEventAuthChanged value)  authChanged,required TResult Function( _FavoritesEventSyncRequested value)  syncRequested,required TResult Function( _FavoritesEventToggleRequested value)  toggleRequested,required TResult Function( _FavoritesEventToggleHandled value)  toggleHandled,required TResult Function( _FavoritesEventPlacesCacheChanged value)  placesCacheChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FavoritesEventAuthChanged value)  authChanged,required TResult Function( _FavoritesEventSyncRequested value)  syncRequested,required TResult Function( _FavoritesEventRefreshRequested value)  refreshRequested,required TResult Function( _FavoritesEventToggleRequested value)  toggleRequested,required TResult Function( _FavoritesEventToggleHandled value)  toggleHandled,required TResult Function( _FavoritesEventPlacesCacheChanged value)  placesCacheChanged,}){
 final _that = this;
 switch (_that) {
 case _FavoritesEventAuthChanged():
 return authChanged(_that);case _FavoritesEventSyncRequested():
-return syncRequested(_that);case _FavoritesEventToggleRequested():
+return syncRequested(_that);case _FavoritesEventRefreshRequested():
+return refreshRequested(_that);case _FavoritesEventToggleRequested():
 return toggleRequested(_that);case _FavoritesEventToggleHandled():
 return toggleHandled(_that);case _FavoritesEventPlacesCacheChanged():
 return placesCacheChanged(_that);case _:
@@ -107,12 +109,13 @@ return placesCacheChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FavoritesEventAuthChanged value)?  authChanged,TResult? Function( _FavoritesEventSyncRequested value)?  syncRequested,TResult? Function( _FavoritesEventToggleRequested value)?  toggleRequested,TResult? Function( _FavoritesEventToggleHandled value)?  toggleHandled,TResult? Function( _FavoritesEventPlacesCacheChanged value)?  placesCacheChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FavoritesEventAuthChanged value)?  authChanged,TResult? Function( _FavoritesEventSyncRequested value)?  syncRequested,TResult? Function( _FavoritesEventRefreshRequested value)?  refreshRequested,TResult? Function( _FavoritesEventToggleRequested value)?  toggleRequested,TResult? Function( _FavoritesEventToggleHandled value)?  toggleHandled,TResult? Function( _FavoritesEventPlacesCacheChanged value)?  placesCacheChanged,}){
 final _that = this;
 switch (_that) {
 case _FavoritesEventAuthChanged() when authChanged != null:
 return authChanged(_that);case _FavoritesEventSyncRequested() when syncRequested != null:
-return syncRequested(_that);case _FavoritesEventToggleRequested() when toggleRequested != null:
+return syncRequested(_that);case _FavoritesEventRefreshRequested() when refreshRequested != null:
+return refreshRequested(_that);case _FavoritesEventToggleRequested() when toggleRequested != null:
 return toggleRequested(_that);case _FavoritesEventToggleHandled() when toggleHandled != null:
 return toggleHandled(_that);case _FavoritesEventPlacesCacheChanged() when placesCacheChanged != null:
 return placesCacheChanged(_that);case _:
@@ -132,11 +135,12 @@ return placesCacheChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? userId)?  authChanged,TResult Function()?  syncRequested,TResult Function( String placeId)?  toggleRequested,TResult Function()?  toggleHandled,TResult Function()?  placesCacheChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? userId)?  authChanged,TResult Function()?  syncRequested,TResult Function()?  refreshRequested,TResult Function( String placeId)?  toggleRequested,TResult Function()?  toggleHandled,TResult Function()?  placesCacheChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FavoritesEventAuthChanged() when authChanged != null:
 return authChanged(_that.userId);case _FavoritesEventSyncRequested() when syncRequested != null:
-return syncRequested();case _FavoritesEventToggleRequested() when toggleRequested != null:
+return syncRequested();case _FavoritesEventRefreshRequested() when refreshRequested != null:
+return refreshRequested();case _FavoritesEventToggleRequested() when toggleRequested != null:
 return toggleRequested(_that.placeId);case _FavoritesEventToggleHandled() when toggleHandled != null:
 return toggleHandled();case _FavoritesEventPlacesCacheChanged() when placesCacheChanged != null:
 return placesCacheChanged();case _:
@@ -157,11 +161,12 @@ return placesCacheChanged();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? userId)  authChanged,required TResult Function()  syncRequested,required TResult Function( String placeId)  toggleRequested,required TResult Function()  toggleHandled,required TResult Function()  placesCacheChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? userId)  authChanged,required TResult Function()  syncRequested,required TResult Function()  refreshRequested,required TResult Function( String placeId)  toggleRequested,required TResult Function()  toggleHandled,required TResult Function()  placesCacheChanged,}) {final _that = this;
 switch (_that) {
 case _FavoritesEventAuthChanged():
 return authChanged(_that.userId);case _FavoritesEventSyncRequested():
-return syncRequested();case _FavoritesEventToggleRequested():
+return syncRequested();case _FavoritesEventRefreshRequested():
+return refreshRequested();case _FavoritesEventToggleRequested():
 return toggleRequested(_that.placeId);case _FavoritesEventToggleHandled():
 return toggleHandled();case _FavoritesEventPlacesCacheChanged():
 return placesCacheChanged();case _:
@@ -181,11 +186,12 @@ return placesCacheChanged();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? userId)?  authChanged,TResult? Function()?  syncRequested,TResult? Function( String placeId)?  toggleRequested,TResult? Function()?  toggleHandled,TResult? Function()?  placesCacheChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? userId)?  authChanged,TResult? Function()?  syncRequested,TResult? Function()?  refreshRequested,TResult? Function( String placeId)?  toggleRequested,TResult? Function()?  toggleHandled,TResult? Function()?  placesCacheChanged,}) {final _that = this;
 switch (_that) {
 case _FavoritesEventAuthChanged() when authChanged != null:
 return authChanged(_that.userId);case _FavoritesEventSyncRequested() when syncRequested != null:
-return syncRequested();case _FavoritesEventToggleRequested() when toggleRequested != null:
+return syncRequested();case _FavoritesEventRefreshRequested() when refreshRequested != null:
+return refreshRequested();case _FavoritesEventToggleRequested() when toggleRequested != null:
 return toggleRequested(_that.placeId);case _FavoritesEventToggleHandled() when toggleHandled != null:
 return toggleHandled();case _FavoritesEventPlacesCacheChanged() when placesCacheChanged != null:
 return placesCacheChanged();case _:
@@ -286,6 +292,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
   return 'FavoritesEvent.syncRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _FavoritesEventRefreshRequested implements FavoritesEvent {
+  const _FavoritesEventRefreshRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesEventRefreshRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'FavoritesEvent.refreshRequested()';
 }
 
 
@@ -427,7 +465,7 @@ String toString() {
 /// @nodoc
 mixin _$FavoritesState {
 
- String? get userId; List<String> get favoritePlaceIds; List<Place> get places; UnionState<List<String>> get load; UnionState<bool> get toggle; String? get togglingPlaceId; bool get toggleAdded;
+ String? get userId; List<String> get favoritePlaceIds; List<Place> get places; UnionState<List<String>> get load; UnionState<List<String>> get refresh; UnionState<bool> get toggle; String? get togglingPlaceId; bool get toggleAdded;
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -438,16 +476,16 @@ $FavoritesStateCopyWith<FavoritesState> get copyWith => _$FavoritesStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesState&&(identical(other.userId, userId) || other.userId == userId)&&const DeepCollectionEquality().equals(other.favoritePlaceIds, favoritePlaceIds)&&const DeepCollectionEquality().equals(other.places, places)&&(identical(other.load, load) || other.load == load)&&(identical(other.toggle, toggle) || other.toggle == toggle)&&(identical(other.togglingPlaceId, togglingPlaceId) || other.togglingPlaceId == togglingPlaceId)&&(identical(other.toggleAdded, toggleAdded) || other.toggleAdded == toggleAdded));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesState&&(identical(other.userId, userId) || other.userId == userId)&&const DeepCollectionEquality().equals(other.favoritePlaceIds, favoritePlaceIds)&&const DeepCollectionEquality().equals(other.places, places)&&(identical(other.load, load) || other.load == load)&&(identical(other.refresh, refresh) || other.refresh == refresh)&&(identical(other.toggle, toggle) || other.toggle == toggle)&&(identical(other.togglingPlaceId, togglingPlaceId) || other.togglingPlaceId == togglingPlaceId)&&(identical(other.toggleAdded, toggleAdded) || other.toggleAdded == toggleAdded));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,userId,const DeepCollectionEquality().hash(favoritePlaceIds),const DeepCollectionEquality().hash(places),load,toggle,togglingPlaceId,toggleAdded);
+int get hashCode => Object.hash(runtimeType,userId,const DeepCollectionEquality().hash(favoritePlaceIds),const DeepCollectionEquality().hash(places),load,refresh,toggle,togglingPlaceId,toggleAdded);
 
 @override
 String toString() {
-  return 'FavoritesState(userId: $userId, favoritePlaceIds: $favoritePlaceIds, places: $places, load: $load, toggle: $toggle, togglingPlaceId: $togglingPlaceId, toggleAdded: $toggleAdded)';
+  return 'FavoritesState(userId: $userId, favoritePlaceIds: $favoritePlaceIds, places: $places, load: $load, refresh: $refresh, toggle: $toggle, togglingPlaceId: $togglingPlaceId, toggleAdded: $toggleAdded)';
 }
 
 
@@ -458,11 +496,11 @@ abstract mixin class $FavoritesStateCopyWith<$Res>  {
   factory $FavoritesStateCopyWith(FavoritesState value, $Res Function(FavoritesState) _then) = _$FavoritesStateCopyWithImpl;
 @useResult
 $Res call({
- String? userId, List<String> favoritePlaceIds, List<Place> places, UnionState<List<String>> load, UnionState<bool> toggle, String? togglingPlaceId, bool toggleAdded
+ String? userId, List<String> favoritePlaceIds, List<Place> places, UnionState<List<String>> load, UnionState<List<String>> refresh, UnionState<bool> toggle, String? togglingPlaceId, bool toggleAdded
 });
 
 
-$UnionStateCopyWith<List<String>, $Res> get load;$UnionStateCopyWith<bool, $Res> get toggle;
+$UnionStateCopyWith<List<String>, $Res> get load;$UnionStateCopyWith<List<String>, $Res> get refresh;$UnionStateCopyWith<bool, $Res> get toggle;
 
 }
 /// @nodoc
@@ -475,12 +513,13 @@ class _$FavoritesStateCopyWithImpl<$Res>
 
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = freezed,Object? favoritePlaceIds = null,Object? places = null,Object? load = null,Object? toggle = null,Object? togglingPlaceId = freezed,Object? toggleAdded = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = freezed,Object? favoritePlaceIds = null,Object? places = null,Object? load = null,Object? refresh = null,Object? toggle = null,Object? togglingPlaceId = freezed,Object? toggleAdded = null,}) {
   return _then(FavoritesState(
 userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String?,favoritePlaceIds: null == favoritePlaceIds ? _self.favoritePlaceIds : favoritePlaceIds // ignore: cast_nullable_to_non_nullable
 as List<String>,places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
 as List<Place>,load: null == load ? _self.load : load // ignore: cast_nullable_to_non_nullable
+as UnionState<List<String>>,refresh: null == refresh ? _self.refresh : refresh // ignore: cast_nullable_to_non_nullable
 as UnionState<List<String>>,toggle: null == toggle ? _self.toggle : toggle // ignore: cast_nullable_to_non_nullable
 as UnionState<bool>,togglingPlaceId: freezed == togglingPlaceId ? _self.togglingPlaceId : togglingPlaceId // ignore: cast_nullable_to_non_nullable
 as String?,toggleAdded: null == toggleAdded ? _self.toggleAdded : toggleAdded // ignore: cast_nullable_to_non_nullable
@@ -495,6 +534,15 @@ $UnionStateCopyWith<List<String>, $Res> get load {
   
   return $UnionStateCopyWith<List<String>, $Res>(_self.load, (value) {
     return _then(_self.copyWith(load: value));
+  });
+}/// Create a copy of FavoritesState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UnionStateCopyWith<List<String>, $Res> get refresh {
+  
+  return $UnionStateCopyWith<List<String>, $Res>(_self.refresh, (value) {
+    return _then(_self.copyWith(refresh: value));
   });
 }/// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
@@ -587,10 +635,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? userId,  List<String> favoritePlaceIds,  List<Place> places,  UnionState<List<String>> load,  UnionState<bool> toggle,  String? togglingPlaceId,  bool toggleAdded)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? userId,  List<String> favoritePlaceIds,  List<Place> places,  UnionState<List<String>> load,  UnionState<List<String>> refresh,  UnionState<bool> toggle,  String? togglingPlaceId,  bool toggleAdded)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FavoritesState() when $default != null:
-return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_that.toggle,_that.togglingPlaceId,_that.toggleAdded);case _:
+return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_that.refresh,_that.toggle,_that.togglingPlaceId,_that.toggleAdded);case _:
   return orElse();
 
 }
@@ -608,10 +656,10 @@ return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? userId,  List<String> favoritePlaceIds,  List<Place> places,  UnionState<List<String>> load,  UnionState<bool> toggle,  String? togglingPlaceId,  bool toggleAdded)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? userId,  List<String> favoritePlaceIds,  List<Place> places,  UnionState<List<String>> load,  UnionState<List<String>> refresh,  UnionState<bool> toggle,  String? togglingPlaceId,  bool toggleAdded)  $default,) {final _that = this;
 switch (_that) {
 case _FavoritesState():
-return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_that.toggle,_that.togglingPlaceId,_that.toggleAdded);case _:
+return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_that.refresh,_that.toggle,_that.togglingPlaceId,_that.toggleAdded);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -628,10 +676,10 @@ return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? userId,  List<String> favoritePlaceIds,  List<Place> places,  UnionState<List<String>> load,  UnionState<bool> toggle,  String? togglingPlaceId,  bool toggleAdded)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? userId,  List<String> favoritePlaceIds,  List<Place> places,  UnionState<List<String>> load,  UnionState<List<String>> refresh,  UnionState<bool> toggle,  String? togglingPlaceId,  bool toggleAdded)?  $default,) {final _that = this;
 switch (_that) {
 case _FavoritesState() when $default != null:
-return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_that.toggle,_that.togglingPlaceId,_that.toggleAdded);case _:
+return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_that.refresh,_that.toggle,_that.togglingPlaceId,_that.toggleAdded);case _:
   return null;
 
 }
@@ -643,7 +691,7 @@ return $default(_that.userId,_that.favoritePlaceIds,_that.places,_that.load,_tha
 
 
 class _FavoritesState extends FavoritesState {
-  const _FavoritesState({this.userId,  List<String> favoritePlaceIds = const [],  List<Place> places = const [], this.load = const UnionState<List<String>>.initial(), this.toggle = const UnionState<bool>.initial(), this.togglingPlaceId, this.toggleAdded = false}): _favoritePlaceIds = favoritePlaceIds,_places = places,super._();
+  const _FavoritesState({this.userId,  List<String> favoritePlaceIds = const [],  List<Place> places = const [], this.load = const UnionState<List<String>>.initial(), this.refresh = const UnionState<List<String>>.initial(), this.toggle = const UnionState<bool>.initial(), this.togglingPlaceId, this.toggleAdded = false}): _favoritePlaceIds = favoritePlaceIds,_places = places,super._();
   
 
 @override final  String? userId;
@@ -662,6 +710,7 @@ class _FavoritesState extends FavoritesState {
 }
 
 @override@JsonKey() final  UnionState<List<String>> load;
+@override@JsonKey() final  UnionState<List<String>> refresh;
 @override@JsonKey() final  UnionState<bool> toggle;
 @override final  String? togglingPlaceId;
 @override@JsonKey() final  bool toggleAdded;
@@ -676,16 +725,16 @@ _$FavoritesStateCopyWith<_FavoritesState> get copyWith => __$FavoritesStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesState&&(identical(other.userId, userId) || other.userId == userId)&&const DeepCollectionEquality().equals(other._favoritePlaceIds, _favoritePlaceIds)&&const DeepCollectionEquality().equals(other._places, _places)&&(identical(other.load, load) || other.load == load)&&(identical(other.toggle, toggle) || other.toggle == toggle)&&(identical(other.togglingPlaceId, togglingPlaceId) || other.togglingPlaceId == togglingPlaceId)&&(identical(other.toggleAdded, toggleAdded) || other.toggleAdded == toggleAdded));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesState&&(identical(other.userId, userId) || other.userId == userId)&&const DeepCollectionEquality().equals(other._favoritePlaceIds, _favoritePlaceIds)&&const DeepCollectionEquality().equals(other._places, _places)&&(identical(other.load, load) || other.load == load)&&(identical(other.refresh, refresh) || other.refresh == refresh)&&(identical(other.toggle, toggle) || other.toggle == toggle)&&(identical(other.togglingPlaceId, togglingPlaceId) || other.togglingPlaceId == togglingPlaceId)&&(identical(other.toggleAdded, toggleAdded) || other.toggleAdded == toggleAdded));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,userId,const DeepCollectionEquality().hash(_favoritePlaceIds),const DeepCollectionEquality().hash(_places),load,toggle,togglingPlaceId,toggleAdded);
+int get hashCode => Object.hash(runtimeType,userId,const DeepCollectionEquality().hash(_favoritePlaceIds),const DeepCollectionEquality().hash(_places),load,refresh,toggle,togglingPlaceId,toggleAdded);
 
 @override
 String toString() {
-  return 'FavoritesState(userId: $userId, favoritePlaceIds: $favoritePlaceIds, places: $places, load: $load, toggle: $toggle, togglingPlaceId: $togglingPlaceId, toggleAdded: $toggleAdded)';
+  return 'FavoritesState(userId: $userId, favoritePlaceIds: $favoritePlaceIds, places: $places, load: $load, refresh: $refresh, toggle: $toggle, togglingPlaceId: $togglingPlaceId, toggleAdded: $toggleAdded)';
 }
 
 
@@ -696,11 +745,11 @@ abstract mixin class _$FavoritesStateCopyWith<$Res> implements $FavoritesStateCo
   factory _$FavoritesStateCopyWith(_FavoritesState value, $Res Function(_FavoritesState) _then) = __$FavoritesStateCopyWithImpl;
 @override @useResult
 $Res call({
- String? userId, List<String> favoritePlaceIds, List<Place> places, UnionState<List<String>> load, UnionState<bool> toggle, String? togglingPlaceId, bool toggleAdded
+ String? userId, List<String> favoritePlaceIds, List<Place> places, UnionState<List<String>> load, UnionState<List<String>> refresh, UnionState<bool> toggle, String? togglingPlaceId, bool toggleAdded
 });
 
 
-@override $UnionStateCopyWith<List<String>, $Res> get load;@override $UnionStateCopyWith<bool, $Res> get toggle;
+@override $UnionStateCopyWith<List<String>, $Res> get load;@override $UnionStateCopyWith<List<String>, $Res> get refresh;@override $UnionStateCopyWith<bool, $Res> get toggle;
 
 }
 /// @nodoc
@@ -713,12 +762,13 @@ class __$FavoritesStateCopyWithImpl<$Res>
 
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = freezed,Object? favoritePlaceIds = null,Object? places = null,Object? load = null,Object? toggle = null,Object? togglingPlaceId = freezed,Object? toggleAdded = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = freezed,Object? favoritePlaceIds = null,Object? places = null,Object? load = null,Object? refresh = null,Object? toggle = null,Object? togglingPlaceId = freezed,Object? toggleAdded = null,}) {
   return _then(_FavoritesState(
 userId: freezed == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String?,favoritePlaceIds: null == favoritePlaceIds ? _self._favoritePlaceIds : favoritePlaceIds // ignore: cast_nullable_to_non_nullable
 as List<String>,places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
 as List<Place>,load: null == load ? _self.load : load // ignore: cast_nullable_to_non_nullable
+as UnionState<List<String>>,refresh: null == refresh ? _self.refresh : refresh // ignore: cast_nullable_to_non_nullable
 as UnionState<List<String>>,toggle: null == toggle ? _self.toggle : toggle // ignore: cast_nullable_to_non_nullable
 as UnionState<bool>,togglingPlaceId: freezed == togglingPlaceId ? _self.togglingPlaceId : togglingPlaceId // ignore: cast_nullable_to_non_nullable
 as String?,toggleAdded: null == toggleAdded ? _self.toggleAdded : toggleAdded // ignore: cast_nullable_to_non_nullable
@@ -734,6 +784,15 @@ $UnionStateCopyWith<List<String>, $Res> get load {
   
   return $UnionStateCopyWith<List<String>, $Res>(_self.load, (value) {
     return _then(_self.copyWith(load: value));
+  });
+}/// Create a copy of FavoritesState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UnionStateCopyWith<List<String>, $Res> get refresh {
+  
+  return $UnionStateCopyWith<List<String>, $Res>(_self.refresh, (value) {
+    return _then(_self.copyWith(refresh: value));
   });
 }/// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.

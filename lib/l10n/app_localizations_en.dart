@@ -127,6 +127,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesEmpty => 'No favorites yet. Save places from the map.';
 
   @override
+  String get refreshFavoritesTooltip => 'Refresh favorites';
+
+  @override
+  String get favoritesRefreshSuccess => 'Favorites updated.';
+
+  @override
+  String get favoritesRefreshError =>
+      'Could not update favorites. Showing favorites saved on this device.';
+
+  @override
   String get favoriteAddSuccess => 'Added to favorites.';
 
   @override

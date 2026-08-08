@@ -14,6 +14,7 @@ Apply on **any** Flutter UI or feature work in this repo before writing widgets.
 1. **State**: Bloc + Freezed (project layout). Cubit only for tiny helpers. No `setState` unless asked. → [flutter-bloc](../flutter-bloc/SKILL.md)
 2. **Text**: Internationalized. Locales **es** + **en** only for now. Use `context.l10n.miLabel`. → [flutter-l10n](../flutter-l10n/SKILL.md)
 3. **Colors**: No manual colors. Define in the ColorScheme theme-extension file. Use `context.colorScheme.miColor`. → [flutter-theme-colors](../flutter-theme-colors/SKILL.md)
+4. **Tests**: Adversarial / edge cases required; happy path alone is insufficient. → [flutter-testing](../flutter-testing/SKILL.md)
 
 If infrastructure (l10n, theme extension, `flutter_bloc`, `freezed`/`build_runner`) is missing, **add it** as part of the task rather than bypassing these rules.
 
@@ -24,7 +25,8 @@ If infrastructure (l10n, theme extension, `flutter_bloc`, `freezed`/`build_runne
 | Loading flags, errors, map/UI state | flutter-bloc |
 | Labels, errors, tooltips, buttons | flutter-l10n |
 | Any Color / theme styling | flutter-theme-colors |
-| New screen from scratch | All three |
+| Unit / widget / bloc tests | flutter-testing |
+| New screen from scratch | All four (bloc, l10n, colors, testing) |
 
 ## Execution Steps
 
@@ -40,3 +42,4 @@ New/changed UI must satisfy:
 - [ ] Freezed Bloc/Cubit (project file layout) + `BlocBuilder`/`Listener`
 - [ ] Strings via `context.l10n.*` (es + en ARB keys)
 - [ ] Colors via `context.colorScheme.*`
+- [ ] Tests include adversarial/edge cases (not happy path only) → [flutter-testing](../flutter-testing/SKILL.md)

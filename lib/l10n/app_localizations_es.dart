@@ -132,6 +132,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aún no tienes favoritos. Guarda lugares desde el mapa.';
 
   @override
+  String get refreshFavoritesTooltip => 'Actualizar favoritos';
+
+  @override
+  String get favoritesRefreshSuccess => 'Favoritos actualizados.';
+
+  @override
+  String get favoritesRefreshError =>
+      'No se pudieron actualizar los favoritos. Se muestran los guardados en el dispositivo.';
+
+  @override
   String get favoriteAddSuccess => 'Agregado a favoritos.';
 
   @override

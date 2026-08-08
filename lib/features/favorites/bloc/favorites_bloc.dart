@@ -21,6 +21,7 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
         super(const FavoritesState()) {
     on<_FavoritesEventAuthChanged>(_onAuthChanged);
     on<_FavoritesEventSyncRequested>(_onSyncRequested);
+    on<_FavoritesEventRefreshRequested>(_onRefreshRequested);
     on<_FavoritesEventToggleRequested>(_onToggleRequested);
     on<_FavoritesEventToggleHandled>(_onToggleHandled);
     on<_FavoritesEventPlacesCacheChanged>(_onPlacesCacheChanged);
@@ -72,7 +73,7 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
   ) async {
     final userId = state.userId;
     if (userId == null || userId.isEmpty) return;
-    if (state.load.isLoading) return;
+    if (state.load.isLoading || state.refresh.isLoading) return;
 
     emit(state.copyWith(load: const UnionState.loading()));
     final result = await _repository.syncFromRemote(userId);
@@ -103,6 +104,46 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
         favoritePlaceIds: ids,
         places: places,
         load: ids.isEmpty ? const UnionState.empty() : UnionState.data(ids),
+      ),
+    );
+  }
+
+  Future<void> _onRefreshRequested(
+    _FavoritesEventRefreshRequested event,
+    Emitter<FavoritesState> emit,
+  ) async {
+    final userId = state.userId;
+    if (userId == null || userId.isEmpty) return;
+    if (state.refresh.isLoading || state.load.isLoading) return;
+
+    emit(state.copyWith(refresh: const UnionState.loading()));
+    final result = await _repository.syncFromRemote(userId);
+    if (state.userId != userId) return;
+
+    if (result.isError) {
+      // Keep existing local favorites on refresh failure.
+      final places = await _repository.loadCachedPlaces(userId);
+      if (state.userId != userId) return;
+      emit(
+        state.copyWith(
+          places: places,
+          refresh: result,
+        ),
+      );
+      return;
+    }
+
+    final ids = result.isEmpty
+        ? const <String>[]
+        : (result.isData ? result.data : const <String>[]);
+    final places = await _repository.loadCachedPlaces(userId);
+    if (state.userId != userId) return;
+    emit(
+      state.copyWith(
+        favoritePlaceIds: ids,
+        places: places,
+        load: ids.isEmpty ? const UnionState.empty() : UnionState.data(ids),
+        refresh: result,
       ),
     );
   }
