@@ -80,6 +80,37 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
+  Future<void> _applyMapPatch(PlaceMapPatch patch) async {
+    final controller = _mapController;
+    if (controller == null) return;
+    try {
+      await patch.when(
+        removed: (placeId) async {
+          await controller.removePlace(placeId);
+          _lastSyncedPlaces = [
+            for (final p in _lastSyncedPlaces)
+              if (p.id != placeId) p,
+          ];
+        },
+        upserted: (place) async {
+          await controller.upsertPlace(place);
+          final without = [
+            for (final p in _lastSyncedPlaces)
+              if (p.id != place.id) p,
+          ];
+          _lastSyncedPlaces = [...without, place];
+        },
+        replaced: (places) async {
+          if (listEquals(places, _lastSyncedPlaces)) return;
+          _lastSyncedPlaces = places;
+          await controller.setPlaces(places);
+        },
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge place patch failed: $error\n$stackTrace');
+    }
+  }
+
   Future<void> _sendMarkerStyle() async {
     final controller = _mapController;
     if (controller == null || _markerStyleSent || !mounted) return;
@@ -164,9 +195,14 @@ class _MapPageState extends State<MapPage> {
         ),
         BlocListener<MapBloc, MapState>(
           listenWhen: (previous, current) =>
-              previous.places != current.places && current.mapReady,
+              current.mapReady &&
+              current.lastPatch != null &&
+              previous.lastPatch != current.lastPatch,
           listener: (context, state) {
-            _syncPlaces(state.places);
+            final patch = state.lastPatch;
+            if (patch != null) {
+              _applyMapPatch(patch);
+            }
           },
         ),
         BlocListener<MapBloc, MapState>(
