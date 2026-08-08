@@ -7,4 +7,15 @@ abstract class PlacesProvider {
     required double lat,
     required double lng,
   });
+
+  Future<Map<String, dynamic>> update({
+    required String id,
+    required String title,
+    required String description,
+    required double lat,
+    required double lng,
+  });
+
+  /// Soft-hide: sets `is_hidden = true` (no hard DELETE).
+  Future<Map<String, dynamic>> hide(String id);
 }
