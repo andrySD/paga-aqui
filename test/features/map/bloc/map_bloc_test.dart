@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/models/place/places_change.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 
@@ -16,10 +19,13 @@ class _FakePlacesRepository implements PlacesRepository {
   bool fetchShouldFail;
   int fetchAllCalls = 0;
   bool hintSeen = false;
+  final _changes = StreamController<PlacesChange>.broadcast();
 
   static Place sample({
     String id = 'p1',
     String title = 'Cafe',
+    String? createdBy,
+    bool isHidden = false,
   }) =>
       Place(
         id: id,
@@ -28,7 +34,12 @@ class _FakePlacesRepository implements PlacesRepository {
         lat: 23.1,
         lng: -82.4,
         createdAt: DateTime.utc(2026, 1, 1),
+        createdBy: createdBy,
+        isHidden: isHidden,
       );
+
+  @override
+  Stream<PlacesChange> get changes => _changes.stream;
 
   @override
   Future<List<Place>> loadCached() async => List<Place>.from(cached);
@@ -50,8 +61,10 @@ class _FakePlacesRepository implements PlacesRepository {
     final result = fetchResult ?? const UnionState.data([]);
     if (result.isData) {
       cached = List<Place>.from(result.data);
+      _changes.add(PlacesChange.replaced(places: cached));
     } else if (result.isEmpty) {
       cached = [];
+      _changes.add(const PlacesChange.replaced(places: []));
     }
     return result;
   }
@@ -72,6 +85,44 @@ class _FakePlacesRepository implements PlacesRepository {
       createdAt: DateTime.utc(2026, 1, 1),
     );
     cached = [...cached, place];
+    _changes.add(PlacesChange.upserted(place: place));
+    return UnionState.data(place);
+  }
+
+  @override
+  Future<UnionState<Place>> update({
+    required String id,
+    required String title,
+    required String description,
+    required double lat,
+    required double lng,
+  }) async {
+    final place = Place(
+      id: id,
+      title: title,
+      description: description,
+      lat: lat,
+      lng: lng,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
+    cached = [
+      for (final p in cached)
+        if (p.id != id) p,
+      place,
+    ];
+    _changes.add(PlacesChange.upserted(place: place));
+    return UnionState.data(place);
+  }
+
+  @override
+  Future<UnionState<Place>> hide(String id) async {
+    final existing = cached.firstWhere((p) => p.id == id);
+    final place = existing.copyWith(isHidden: true);
+    cached = [
+      for (final p in cached)
+        if (p.id != id) p else place,
+    ];
+    _changes.add(PlacesChange.removed(placeId: id));
     return UnionState.data(place);
   }
 }
@@ -160,7 +211,6 @@ void main() {
             .having((s) => s.placesLoad.isData, 'placesLoad.data', isTrue),
       ),
     );
-    // Allow started handler to finish.
     await Future<void>.delayed(Duration.zero);
     expect(repo.fetchAllCalls, 0);
     await bloc.close();
@@ -240,6 +290,48 @@ void main() {
       ),
     );
     expect(repo.hintSeen, isTrue);
+    await bloc.close();
+  });
+
+  test('placesChanged removed drops place without full replace patch', () async {
+    final repo = _FakePlacesRepository(
+      cached: [
+        _FakePlacesRepository.sample(id: 'a'),
+        _FakePlacesRepository.sample(id: 'b', title: 'B'),
+      ],
+    );
+    final bloc = MapBloc(repo);
+    bloc.add(const MapEvent.started());
+    await bloc.stream.firstWhere((s) => s.places.length == 2);
+
+    bloc.add(
+      const MapEvent.placesChanged(
+        change: PlacesChange.removed(placeId: 'a'),
+      ),
+    );
+    await bloc.stream.firstWhere((s) => s.places.length == 1);
+
+    expect(bloc.state.places.single.id, 'b');
+    expect(
+      bloc.state.lastPatch,
+      isA<PlaceMapPatchRemoved>().having((p) => p.placeId, 'id', 'a'),
+    );
+    await bloc.close();
+  });
+
+  test('started ignores hidden places from cache', () async {
+    final repo = _FakePlacesRepository(
+      cached: [
+        _FakePlacesRepository.sample(id: 'visible'),
+        _FakePlacesRepository.sample(id: 'gone', isHidden: true),
+      ],
+    );
+    final bloc = MapBloc(repo);
+    bloc.add(const MapEvent.started());
+    await bloc.stream.firstWhere((s) => s.placesLoad.isData);
+
+    expect(bloc.state.places, hasLength(1));
+    expect(bloc.state.places.single.id, 'visible');
     await bloc.close();
   });
 }
