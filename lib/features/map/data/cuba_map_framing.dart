@@ -10,6 +10,9 @@ class CubaMapFraming {
   /// Fallback / floor for bounds fit. Portrait phones otherwise feel too far.
   static const initialZoom = 6.2;
 
+  /// Camera zoom when focusing a place from Favorites (street / block level).
+  static const placeFocusZoom = 17.5;
+
   static const minZoom = 5.0;
   static const maxZoom = 21.0;
 
