@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
 
-/// Soft fade + scale when the active tab index changes 
+/// Soft fade + scale when the active tab index changes.
 class TabSwitchTransition extends StatefulWidget {
   const TabSwitchTransition({
     super.key,
@@ -12,7 +13,7 @@ class TabSwitchTransition extends StatefulWidget {
   final int index;
   final Widget child;
 
-  static const Duration duration = Duration(milliseconds: 220);
+  static const Duration duration = AppPageTransitions.duration;
 
   @override
   State<TabSwitchTransition> createState() => _TabSwitchTransitionState();
@@ -22,17 +23,18 @@ class _TabSwitchTransitionState extends State<TabSwitchTransition>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: TabSwitchTransition.duration,
+    duration: AppPageTransitions.duration,
     value: 1,
   );
 
   late final Animation<double> _fade = CurveTween(
-    curve: Curves.easeOutQuad,
+    curve: AppPageTransitions.curve,
   ).animate(_controller);
 
-  late final Animation<double> _scale = Tween<double>(begin: 0.9, end: 1)
-      .chain(CurveTween(curve: Curves.easeOutQuad))
-      .animate(_controller);
+  late final Animation<double> _scale =
+      Tween<double>(begin: AppPageTransitions.scaleBegin, end: 1)
+          .chain(CurveTween(curve: AppPageTransitions.curve))
+          .animate(_controller);
 
   int? _animatingToIndex;
 

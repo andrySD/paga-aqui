@@ -31,6 +31,7 @@ class AppShell extends StatelessWidget {
               onDestinationSelected: (index) {
                 navigationShell.goBranch(
                   index,
+                  // Re-tap current tab → branch root.
                   initialLocation: index == navigationShell.currentIndex,
                 );
               },
