@@ -296,6 +296,10 @@ class MapsforgePlaceMarkerLayer(
 
     /**
      * Draws Material Design [R.drawable.ic_location_on] tinted to [MarkerStyle.markerColor].
+     *
+     * The Material glyph has a transparent center hole — fill that disc with the
+     * theme label background so the basemap does not show through, without a
+     * white halo around the outside of the pin.
      */
     private fun drawMaterialPin(
         canvas: Canvas,
@@ -310,6 +314,21 @@ class MapsforgePlaceMarkerLayer(
         val right = left + pinSize
         // Inset 1px from bitmap bottom so the Material tip AA is not clipped.
         val bottom = top + pinSize - 1
+
+        // location_on viewport 24x24: inner hole centered at (12, 9), radius 2.5.
+        val cx = left + pinSize * (12f / 24f)
+        val cy = top + pinSize * (9f / 24f)
+        val holeRadius = pinSize * (2.5f / 24f) * 1.15f // slight overfill so map never peeks
+        val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(
+                255,
+                Color.red(markerStyle.labelBackground),
+                Color.green(markerStyle.labelBackground),
+                Color.blue(markerStyle.labelBackground),
+            )
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(cx, cy, holeRadius, holePaint)
 
         DrawableCompat.setTint(drawable, opaqueMarkerColor())
         drawable.setBounds(left, top, right, bottom)
