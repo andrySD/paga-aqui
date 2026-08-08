@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/shell/app_shell.dart';
+import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
+import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
+import 'package:paga_aqui/features/profile/my_places/presentation/my_places_page.dart';
 import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
 
 part 'app_routes.g.dart';
@@ -57,6 +60,12 @@ class AuthRoute extends GoRouteData with $AuthRoute {
         TypedGoRoute<ProfileRoute>(
           path: ProfileRoute.path,
           name: ProfileRoute.name,
+          routes: <TypedRoute<RouteData>>[
+            TypedGoRoute<MyPlacesRoute>(
+              path: MyPlacesRoute.path,
+              name: MyPlacesRoute.name,
+            ),
+          ],
         ),
       ],
     ),
@@ -124,5 +133,27 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const ProfilePage();
+  }
+}
+
+class MyPlacesRoute extends GoRouteData with $MyPlacesRoute {
+  const MyPlacesRoute();
+
+  static const String path = 'my-places';
+  static const String name = 'my-places';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    final userId = context.read<AuthBloc>().state.user?.id;
+    if (userId == null || userId.isEmpty) {
+      return const ProfilePage();
+    }
+    return BlocProvider(
+      create: (_) => MyPlacesBloc(
+        repository: di<PlacesRepository>(),
+        userId: userId,
+      )..add(const MyPlacesEvent.started()),
+      child: const MyPlacesPage(),
+    );
   }
 }
