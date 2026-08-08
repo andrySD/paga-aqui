@@ -240,7 +240,7 @@ class MapsforgeMapPlatformView(
     }
 
     private fun tearDownLayers() {
-        markerLayer?.clear()
+        markerLayer?.dispose()
         markerLayer = null
         tileRendererLayer?.let {
             mapView.layerManager.layers.remove(it)
