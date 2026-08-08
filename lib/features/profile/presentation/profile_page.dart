@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
+import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/shell/floating_nav_bar.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 
-/// Profile tab: account when signed in; CTA to auth screen when signed out.
+/// Profile tab: account header, options, and sign-out when signed in.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
@@ -27,20 +28,15 @@ class ProfilePage extends StatelessWidget {
           );
         }
 
+        final email = state.user?.email ?? '';
+
         return Scaffold(
           body: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(24, 24, 24, bottomInset),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(16, 24, 16, bottomInset),
+              children: [
+                Row(
                   children: [
-                    Text(
-                      l10n.authWelcome,
-                      style: theme.textTheme.headlineSmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
                     CircleAvatar(
                       radius: 28,
                       backgroundColor: materialColors.primaryContainer,
@@ -50,23 +46,63 @@ class ProfilePage extends StatelessWidget {
                         size: 32,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.authSignedInAs(state.user?.email ?? ''),
-                      style: theme.textTheme.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 24),
-                    PrimaryButton(
-                      label: l10n.authSignOut,
-                      isLoading: state.isActionLoading,
-                      onPressed: () => context.read<AuthBloc>().add(
-                            const AuthEvent.signOutPressed(),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.authWelcome,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
+                          const SizedBox(height: 4),
+                          Text(
+                            email,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: materialColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 28),
+                Text(
+                  l10n.navProfile,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: materialColors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  leading: Icon(
+                    Icons.place_outlined,
+                    color: materialColors.primary,
+                  ),
+                  title: Text(l10n.profileMyPlaces),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: materialColors.onSurfaceVariant,
+                  ),
+                  onTap: () => const MyPlacesRoute().push(context),
+                ),
+                const SizedBox(height: 32),
+                PrimaryButton(
+                  label: l10n.authSignOut,
+                  isLoading: state.isActionLoading,
+                  onPressed: () => context.read<AuthBloc>().add(
+                        const AuthEvent.signOutPressed(),
+                      ),
+                ),
+              ],
             ),
           ),
         );
