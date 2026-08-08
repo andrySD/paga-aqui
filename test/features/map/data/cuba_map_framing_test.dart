@@ -8,6 +8,7 @@ void main() {
       expect(CubaMapFraming.centerLat, 21.5);
       expect(CubaMapFraming.centerLng, -79.5);
       expect(CubaMapFraming.initialZoom, 6.2);
+      expect(CubaMapFraming.placeFocusZoom, 17.5);
       expect(CubaMapFraming.minZoom, 5.0);
       expect(CubaMapFraming.maxZoom, 21.0);
       expect(CubaMapFraming.west, -85.0);

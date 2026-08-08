@@ -196,6 +196,20 @@ void main() {
     await bloc.close();
   });
 
+  test('focusPlaceRequested selects place and requests camera center', () async {
+    final bloc = MapBloc(_FakePlacesRepository());
+    bloc.add(const MapEvent.focusPlaceRequested(placeId: 'fav-1'));
+    await expectLater(
+      bloc.stream,
+      emits(
+        isA<MapState>()
+            .having((s) => s.selectedPlaceId, 'id', 'fav-1')
+            .having((s) => s.centerOnSelection, 'center', isTrue),
+      ),
+    );
+    await bloc.close();
+  });
+
   test('started hydrates from cache without remote fetch', () async {
     final repo = _FakePlacesRepository(
       cached: [_FakePlacesRepository.sample()],
