@@ -15,6 +15,9 @@ abstract class MapState with _$MapState {
     @Default('mapTileLoadError') String basemapErrorCode,
     @Default(false) bool showPlacesRefreshHint,
     String? selectedPlaceId,
+    /// When true, MapPage should center the camera on [selectedPlace] without
+    /// opening the details dialog (e.g. favorite → map navigation).
+    @Default(false) bool centerOnSelection,
     PlaceMapPatch? lastPatch,
   }) = _MapState;
 

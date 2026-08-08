@@ -25,5 +25,7 @@ class MapEvent with _$MapEvent {
       _MapEventMarkerSelected;
   const factory MapEvent.markerSelectionCleared() =
       _MapEventMarkerSelectionCleared;
+  const factory MapEvent.focusPlaceRequested({required String placeId}) =
+      _MapEventFocusPlaceRequested;
   const factory MapEvent.retryPressed() = _MapEventRetryPressed;
 }
