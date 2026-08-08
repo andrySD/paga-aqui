@@ -23,6 +23,7 @@ Place _samplePlace({
   String title = 'Cafe La Habana',
   String description = 'Accepts transfers until 8pm',
   String? createdBy,
+  int reportCount = 0,
 }) {
   return Place(
     id: 'p1',
@@ -32,6 +33,7 @@ Place _samplePlace({
     lng: -82.4,
     createdAt: DateTime.utc(2026, 1, 1),
     createdBy: createdBy,
+    reportCount: reportCount,
   );
 }
 
@@ -325,9 +327,54 @@ void main() {
       await tester.tap(find.byIcon(Icons.flag_outlined));
       await tester.pumpAndSettle();
 
+      // Confirmation is required before the report is sent.
+      expect(placesRepo.reportCalls, 0);
+      expect(find.text('Report this place?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Report'));
+      await tester.pumpAndSettle();
+
       expect(placesRepo.reportCalls, 1);
       expect(find.text('Thanks. We received your report.'), findsOneWidget);
       expect(find.byType(PlaceDetailsDialog), findsNothing);
+    });
+
+    testWidgets('report confirmation cancel does not call repo',
+        (tester) async {
+      final placesRepo = _FakePlacesRepository();
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) {
+              return TextButton(
+                onPressed: () => PlaceDetailsDialog.show(
+                  context,
+                  place: _samplePlace(createdBy: 'owner-1'),
+                  repository: placesRepo,
+                ),
+                child: const Text('open'),
+              );
+            },
+          ),
+          placesRepo: placesRepo,
+          authRepo: _FakeAuthRepository(user: _user('reporter-1')),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Report this place?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(placesRepo.reportCalls, 0);
+      // Confirmation dismissed but the details dialog stays open.
+      expect(find.text('Report this place?'), findsNothing);
+      expect(find.byType(PlaceDetailsDialog), findsOneWidget);
     });
 
     testWidgets('duplicate report shows already-reported snackbar',
@@ -364,6 +411,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.flag_outlined));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.widgetWithText(FilledButton, 'Report'));
+      await tester.pumpAndSettle();
+
       expect(find.text('You already reported this place.'), findsOneWidget);
     });
 
@@ -377,6 +427,87 @@ void main() {
       await tester.pump();
 
       expect(find.byIcon(Icons.flag_outlined), findsNothing);
+    });
+
+    testWidgets('shows description label above description', (tester) async {
+      await tester.pumpWidget(
+        _wrap(PlaceDetailsDialog(place: _samplePlace())),
+      );
+      await tester.pump();
+
+      expect(find.text('Description'), findsOneWidget);
+      expect(find.text('Accepts transfers until 8pm'), findsOneWidget);
+    });
+
+    testWidgets('hides description label when description empty',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(PlaceDetailsDialog(place: _samplePlace(description: '   '))),
+      );
+      await tester.pump();
+
+      expect(find.text('Description'), findsNothing);
+    });
+
+    testWidgets('shows report-status indicator and info dialog when reported',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(PlaceDetailsDialog(place: _samplePlace(reportCount: 11))),
+      );
+      await tester.pump();
+
+      expect(
+        find.text('This place has reports from other users.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byIcon(Icons.info_outline));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Several users reported problems'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('omits report-status indicator below threshold',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(PlaceDetailsDialog(place: _samplePlace(reportCount: 10))),
+      );
+      await tester.pump();
+
+      expect(
+        find.text('This place has reports from other users.'),
+        findsNothing,
+      );
+      expect(find.byIcon(Icons.info_outline), findsNothing);
+    });
+
+    testWidgets('keeps symmetric side margins on narrow screens',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _wrap(PlaceDetailsDialog(place: _samplePlace())),
+      );
+      await tester.pump();
+
+      // The card is wrapped in a symmetric horizontal inset so it never
+      // touches the screen edges on narrow devices.
+      final cardWidth = tester.getSize(
+        find
+            .descendant(
+              of: find.byType(PlaceDetailsDialog),
+              matching: find.byType(ConstrainedBox),
+            )
+            .first,
+      ).width;
+      // 320 screen minus 24px margin per side leaves at most 272px.
+      expect(cardWidth, lessThanOrEqualTo(320 - 48 + 0.5));
     });
   });
 }
