@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
+import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
 import 'package:paga_aqui/features/app/shell/app_shell.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
@@ -15,12 +16,18 @@ import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
 
 part 'app_routes.g.dart';
 
+/// Root navigator — used by fullscreen routes outside the tab shell
+/// (e.g. [MyPlacesRoute] via `$parentNavigatorKey`).
+final GlobalKey<NavigatorState> rootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'root');
+
 /// Builds the typed application router.
 GoRouter buildAppRouter({
   String? initialLocation,
   bool debugLogDiagnostics = false,
 }) {
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     routes: $appRoutes,
     initialLocation: initialLocation ?? MapRoute.path,
     debugLogDiagnostics: debugLogDiagnostics,
@@ -35,8 +42,11 @@ class AuthRoute extends GoRouteData with $AuthRoute {
   static const String name = 'auth';
 
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return const AuthPage();
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: const AuthPage(),
+    );
   }
 }
 
@@ -136,24 +146,37 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
   }
 }
 
+/// Fullscreen over the tab shell (root navigator) so Profile branch state stays
+/// at `/profile` when switching tabs — avoids Mis lugares flash on return.
+///
+/// TODO: Later put Mis lugares back inside the shell (drop `$parentNavigatorKey`)
+/// without reintroducing the IndexedStack restore flash.
 class MyPlacesRoute extends GoRouteData with $MyPlacesRoute {
   const MyPlacesRoute();
 
   static const String path = 'my-places';
   static const String name = 'my-places';
 
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
   @override
-  Widget build(BuildContext context, GoRouterState state) {
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
     final userId = context.read<AuthBloc>().state.user?.id;
+    final Widget child;
     if (userId == null || userId.isEmpty) {
-      return const ProfilePage();
+      child = const ProfilePage();
+    } else {
+      child = BlocProvider(
+        create: (_) => MyPlacesBloc(
+          repository: di<PlacesRepository>(),
+          userId: userId,
+        )..add(const MyPlacesEvent.started()),
+        child: const MyPlacesPage(),
+      );
     }
-    return BlocProvider(
-      create: (_) => MyPlacesBloc(
-        repository: di<PlacesRepository>(),
-        userId: userId,
-      )..add(const MyPlacesEvent.started()),
-      child: const MyPlacesPage(),
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: child,
     );
   }
 }

@@ -70,6 +70,7 @@ RouteBase get $appShellRouteData => StatefulShellRouteData.$route(
               path: 'my-places',
               name: 'my-places',
               hasOverriddenOnExit: false,
+              parentNavigatorKey: MyPlacesRoute.$parentNavigatorKey,
               factory: $MyPlacesRoute._fromState,
             ),
           ],
