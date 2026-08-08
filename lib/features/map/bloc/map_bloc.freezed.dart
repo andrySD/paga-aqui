@@ -812,8 +812,8 @@ String toString() {
 /// @nodoc
 mixin _$MapState {
 
- List<Place> get places; UnionState<List<Place>> get placesLoad; UnionState<List<Place>> get placesRefresh; UnionState<Place> get placeSave; bool get mapReady; bool get basemapLoading; bool get basemapError; String get basemapErrorCode; bool get showPlacesRefreshHint; String? get selectedPlaceId;/// When true, MapPage should center the camera on [selectedPlace] before
-/// opening details (e.g. favorite → map navigation).
+ List<Place> get places; UnionState<List<Place>> get placesLoad; UnionState<List<Place>> get placesRefresh; UnionState<Place> get placeSave; bool get mapReady; bool get basemapLoading; bool get basemapError; String get basemapErrorCode; bool get showPlacesRefreshHint; String? get selectedPlaceId;/// When true, MapPage should center the camera on [selectedPlace] without
+/// opening the details dialog (e.g. favorite → map navigation).
  bool get centerOnSelection; PlaceMapPatch? get lastPatch;
 /// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
@@ -1075,8 +1075,8 @@ class _MapState extends MapState {
 @override@JsonKey() final  String basemapErrorCode;
 @override@JsonKey() final  bool showPlacesRefreshHint;
 @override final  String? selectedPlaceId;
-/// When true, MapPage should center the camera on [selectedPlace] before
-/// opening details (e.g. favorite → map navigation).
+/// When true, MapPage should center the camera on [selectedPlace] without
+/// opening the details dialog (e.g. favorite → map navigation).
 @override@JsonKey() final  bool centerOnSelection;
 @override final  PlaceMapPatch? lastPatch;
 
