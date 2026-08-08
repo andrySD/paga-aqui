@@ -9,10 +9,12 @@ class FloatingNavBar extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.showProfileBadge = false,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final bool showProfileBadge;
 
   static const double height = 64;
   static const double horizontalInset = 16;
@@ -103,6 +105,7 @@ class FloatingNavBar extends StatelessWidget {
                             selectedIcon: destinations[i].selectedIcon,
                             label: destinations[i].label,
                             selected: selectedIndex == i,
+                            showBadge: i == 2 && showProfileBadge,
                             onTap: () => onDestinationSelected(i),
                           ),
                         ),
@@ -125,6 +128,7 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.showBadge = false,
   });
 
   final IconData icon;
@@ -132,6 +136,7 @@ class _NavItem extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final bool showBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -150,10 +155,30 @@ class _NavItem extends StatelessWidget {
               scale: selected ? 1.08 : 1,
               duration: const Duration(milliseconds: 280),
               curve: Curves.easeOutCubic,
-              child: Icon(
-                selected ? selectedIcon : icon,
-                color: color,
-                size: 24,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    selected ? selectedIcon : icon,
+                    color: color,
+                    size: 24,
+                  ),
+                  if (showBadge)
+                    Positioned(
+                      right: -2,
+                      top: -1,
+                      child: Semantics(
+                        label: context.l10n.profileAttentionBadgeSemantics,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.attentionBadge,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const SizedBox(width: 8, height: 8),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 2),

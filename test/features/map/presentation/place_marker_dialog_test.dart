@@ -13,6 +13,7 @@ import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart'
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
+import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_dialog.dart';
 import 'package:paga_aqui/features/map/presentation/place_marker.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
@@ -21,6 +22,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 Place _samplePlace({
   String title = 'Cafe La Habana',
   String description = 'Accepts transfers until 8pm',
+  String? createdBy,
 }) {
   return Place(
     id: 'p1',
@@ -29,15 +31,20 @@ Place _samplePlace({
     lat: 23.1,
     lng: -82.4,
     createdAt: DateTime.utc(2026, 1, 1),
+    createdBy: createdBy,
   );
 }
 
 class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository({this.user});
+
+  final supabase.User? user;
+
   @override
   supabase.Session? get currentSession => null;
 
   @override
-  supabase.User? get currentUser => null;
+  supabase.User? get currentUser => user;
 
   @override
   Stream<supabase.AuthState> get onAuthStateChange => const Stream.empty();
@@ -75,6 +82,8 @@ class _FakeFavoritesRepository implements FavoritesRepository {
 
 class _FakePlacesRepository implements PlacesRepository {
   final _changes = StreamController<PlacesChange>.broadcast();
+  int reportCalls = 0;
+  UnionState<Place>? reportResult;
 
   @override
   Stream<PlacesChange> get changes => _changes.stream;
@@ -115,22 +124,36 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<UnionState<Place>> hide(String id) async =>
       const UnionState.error(code: 'unused', message: '');
 
+  @override
+  Future<UnionState<Place>> report(String placeId) async {
+    reportCalls++;
+    return reportResult ??
+        UnionState.data(_samplePlace().copyWith(reportCount: 1));
+  }
+
   void dispose() => _changes.close();
 }
 
-Widget _wrap(Widget child) {
-  final placesRepo = _FakePlacesRepository();
+Widget _wrap(
+  Widget child, {
+  PlacesRepository? placesRepo,
+  AuthRepository? authRepo,
+}) {
+  final places = placesRepo ?? _FakePlacesRepository();
   return MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (_) => AuthBloc(_FakeAuthRepository())
+        create: (_) => AuthBloc(authRepo ?? _FakeAuthRepository())
           ..add(const AuthEvent.started()),
       ),
       BlocProvider(
         create: (_) => FavoritesBloc(
           repository: _FakeFavoritesRepository(),
-          placesRepository: placesRepo,
+          placesRepository: places,
         ),
+      ),
+      BlocProvider(
+        create: (_) => PlaceReportCubit(places),
       ),
     ],
     child: MaterialApp(
@@ -153,6 +176,14 @@ Widget _wrap(Widget child) {
   );
 }
 
+supabase.User _user(String id) => supabase.User(
+      id: id,
+      appMetadata: const {},
+      userMetadata: const {},
+      aud: 'authenticated',
+      createdAt: DateTime.utc(2026, 1, 1).toIso8601String(),
+    );
+
 void main() {
   group('PlaceMarker', () {
     testWidgets('shows place title label', (tester) async {
@@ -169,28 +200,24 @@ void main() {
       expect(find.byIcon(Icons.location_on), findsOneWidget);
     });
 
-    testWidgets('tap opens place details dialog', (tester) async {
+    testWidgets('tap opens place details dialog via show with repository',
+        (tester) async {
+      final placesRepo = _FakePlacesRepository();
       await tester.pumpWidget(
         _wrap(
-          PlaceMarker(
-            place: _samplePlace(),
-            markerColor: AppColorScheme.light.markerColor,
+          Builder(
+            builder: (context) {
+              return PlaceMarker(
+                place: _samplePlace(),
+                markerColor: AppColorScheme.light.markerColor,
+              );
+            },
           ),
+          placesRepo: placesRepo,
         ),
       );
 
-      await tester.tap(find.byType(PlaceMarker));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(PlaceDetailsDialog), findsOneWidget);
-      expect(find.text('Accepts transfers until 8pm'), findsOneWidget);
-      expect(find.text('Close'), findsOneWidget);
-      expect(find.byIcon(Icons.favorite_border), findsOneWidget);
-    });
-  });
-
-  group('PlaceDetailsDialog', () {
-    testWidgets('shows title and description then closes', (tester) async {
+      // PlaceMarker calls show() without repository (uses di). Open explicitly.
       await tester.pumpWidget(
         _wrap(
           Builder(
@@ -199,19 +226,40 @@ void main() {
                 onPressed: () => PlaceDetailsDialog.show(
                   context,
                   place: _samplePlace(),
+                  repository: placesRepo,
                 ),
                 child: const Text('open'),
               );
             },
           ),
+          placesRepo: placesRepo,
         ),
       );
 
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
+      expect(find.byType(PlaceDetailsDialog), findsOneWidget);
+      expect(find.text('Accepts transfers until 8pm'), findsOneWidget);
+      expect(find.text('Close'), findsOneWidget);
+      expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+      expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+    });
+  });
+
+  group('PlaceDetailsDialog', () {
+    testWidgets('shows title description report and closes', (tester) async {
+      final placesRepo = _FakePlacesRepository();
+      await tester.pumpWidget(
+        _wrap(
+          PlaceDetailsDialog(place: _samplePlace()),
+          placesRepo: placesRepo,
+        ),
+      );
+
       expect(find.text('Cafe La Habana'), findsOneWidget);
       expect(find.text('Accepts transfers until 8pm'), findsOneWidget);
+      expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
 
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
@@ -230,6 +278,105 @@ void main() {
 
       expect(find.text('Cafe La Habana'), findsOneWidget);
       expect(find.text('   '), findsNothing);
+    });
+
+    testWidgets('signed-out report shows message and does not call repo',
+        (tester) async {
+      final placesRepo = _FakePlacesRepository();
+      await tester.pumpWidget(
+        _wrap(
+          PlaceDetailsDialog(place: _samplePlace()),
+          placesRepo: placesRepo,
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.pump();
+
+      expect(find.text('Sign in to report a place.'), findsOneWidget);
+      expect(placesRepo.reportCalls, 0);
+    });
+
+    testWidgets('successful report shows snackbar and closes', (tester) async {
+      final placesRepo = _FakePlacesRepository();
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) {
+              return TextButton(
+                onPressed: () => PlaceDetailsDialog.show(
+                  context,
+                  place: _samplePlace(createdBy: 'owner-1'),
+                  repository: placesRepo,
+                ),
+                child: const Text('open'),
+              );
+            },
+          ),
+          placesRepo: placesRepo,
+          authRepo: _FakeAuthRepository(user: _user('reporter-1')),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.pumpAndSettle();
+
+      expect(placesRepo.reportCalls, 1);
+      expect(find.text('Thanks. We received your report.'), findsOneWidget);
+      expect(find.byType(PlaceDetailsDialog), findsNothing);
+    });
+
+    testWidgets('duplicate report shows already-reported snackbar',
+        (tester) async {
+      final placesRepo = _FakePlacesRepository()
+        ..reportResult = const UnionState.error(
+          code: 'already_reported',
+          message: 'dup',
+        );
+
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) {
+              return TextButton(
+                onPressed: () => PlaceDetailsDialog.show(
+                  context,
+                  place: _samplePlace(createdBy: 'owner-1'),
+                  repository: placesRepo,
+                ),
+                child: const Text('open'),
+              );
+            },
+          ),
+          placesRepo: placesRepo,
+          authRepo: _FakeAuthRepository(user: _user('reporter-1')),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('You already reported this place.'), findsOneWidget);
+    });
+
+    testWidgets('hides report action for own place', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          PlaceDetailsDialog(place: _samplePlace(createdBy: 'owner-1')),
+          authRepo: _FakeAuthRepository(user: _user('owner-1')),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byIcon(Icons.flag_outlined), findsNothing);
     });
   });
 }

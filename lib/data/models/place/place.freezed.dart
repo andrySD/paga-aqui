@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Place {
 
- String get id; String get title; String get description; double get lat; double get lng;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'created_by') String? get createdBy;@JsonKey(name: 'is_hidden') bool get isHidden;
+ String get id; String get title; String get description; double get lat; double get lng;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'created_by') String? get createdBy;@JsonKey(name: 'is_hidden') bool get isHidden;@JsonKey(name: 'report_count') int get reportCount;@JsonKey(name: 'report_threshold_at') DateTime? get reportThresholdAt;
 /// Create a copy of Place
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,16 @@ $PlaceCopyWith<Place> get copyWith => _$PlaceCopyWithImpl<Place>(this as Place, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Place&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Place&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&(identical(other.reportCount, reportCount) || other.reportCount == reportCount)&&(identical(other.reportThresholdAt, reportThresholdAt) || other.reportThresholdAt == reportThresholdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,lat,lng,createdAt,createdBy,isHidden);
+int get hashCode => Object.hash(runtimeType,id,title,description,lat,lng,createdAt,createdBy,isHidden,reportCount,reportThresholdAt);
 
 @override
 String toString() {
-  return 'Place(id: $id, title: $title, description: $description, lat: $lat, lng: $lng, createdAt: $createdAt, createdBy: $createdBy, isHidden: $isHidden)';
+  return 'Place(id: $id, title: $title, description: $description, lat: $lat, lng: $lng, createdAt: $createdAt, createdBy: $createdBy, isHidden: $isHidden, reportCount: $reportCount, reportThresholdAt: $reportThresholdAt)';
 }
 
 
@@ -49,7 +49,7 @@ abstract mixin class $PlaceCopyWith<$Res>  {
   factory $PlaceCopyWith(Place value, $Res Function(Place) _then) = _$PlaceCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String description, double lat, double lng,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'created_by') String? createdBy,@JsonKey(name: 'is_hidden') bool isHidden
+ String id, String title, String description, double lat, double lng,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'created_by') String? createdBy,@JsonKey(name: 'is_hidden') bool isHidden,@JsonKey(name: 'report_count') int reportCount,@JsonKey(name: 'report_threshold_at') DateTime? reportThresholdAt
 });
 
 
@@ -66,7 +66,7 @@ class _$PlaceCopyWithImpl<$Res>
 
 /// Create a copy of Place
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? lat = null,Object? lng = null,Object? createdAt = null,Object? createdBy = freezed,Object? isHidden = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? lat = null,Object? lng = null,Object? createdAt = null,Object? createdBy = freezed,Object? isHidden = null,Object? reportCount = null,Object? reportThresholdAt = freezed,}) {
   return _then(Place(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,9 @@ as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nul
 as double,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,createdBy: freezed == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
 as String?,isHidden: null == isHidden ? _self.isHidden : isHidden // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,reportCount: null == reportCount ? _self.reportCount : reportCount // ignore: cast_nullable_to_non_nullable
+as int,reportThresholdAt: freezed == reportThresholdAt ? _self.reportThresholdAt : reportThresholdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -161,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  double lat,  double lng, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'created_by')  String? createdBy, @JsonKey(name: 'is_hidden')  bool isHidden)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  double lat,  double lng, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'created_by')  String? createdBy, @JsonKey(name: 'is_hidden')  bool isHidden, @JsonKey(name: 'report_count')  int reportCount, @JsonKey(name: 'report_threshold_at')  DateTime? reportThresholdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Place() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.createdAt,_that.createdBy,_that.isHidden);case _:
+return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.createdAt,_that.createdBy,_that.isHidden,_that.reportCount,_that.reportThresholdAt);case _:
   return orElse();
 
 }
@@ -182,10 +184,10 @@ return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  double lat,  double lng, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'created_by')  String? createdBy, @JsonKey(name: 'is_hidden')  bool isHidden)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  double lat,  double lng, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'created_by')  String? createdBy, @JsonKey(name: 'is_hidden')  bool isHidden, @JsonKey(name: 'report_count')  int reportCount, @JsonKey(name: 'report_threshold_at')  DateTime? reportThresholdAt)  $default,) {final _that = this;
 switch (_that) {
 case _Place():
-return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.createdAt,_that.createdBy,_that.isHidden);case _:
+return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.createdAt,_that.createdBy,_that.isHidden,_that.reportCount,_that.reportThresholdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +204,10 @@ return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  double lat,  double lng, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'created_by')  String? createdBy, @JsonKey(name: 'is_hidden')  bool isHidden)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  double lat,  double lng, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'created_by')  String? createdBy, @JsonKey(name: 'is_hidden')  bool isHidden, @JsonKey(name: 'report_count')  int reportCount, @JsonKey(name: 'report_threshold_at')  DateTime? reportThresholdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Place() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.createdAt,_that.createdBy,_that.isHidden);case _:
+return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.createdAt,_that.createdBy,_that.isHidden,_that.reportCount,_that.reportThresholdAt);case _:
   return null;
 
 }
@@ -216,8 +218,8 @@ return $default(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that
 /// @nodoc
 @JsonSerializable()
 
-class _Place implements Place {
-  const _Place({required this.id, required this.title, required this.description, required this.lat, required this.lng, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'created_by') this.createdBy, @JsonKey(name: 'is_hidden') this.isHidden = false});
+class _Place extends Place {
+  const _Place({required this.id, required this.title, required this.description, required this.lat, required this.lng, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'created_by') this.createdBy, @JsonKey(name: 'is_hidden') this.isHidden = false, @JsonKey(name: 'report_count') this.reportCount = 0, @JsonKey(name: 'report_threshold_at') this.reportThresholdAt}): super._();
   factory _Place.fromJson(Map<String, dynamic> json) => _$PlaceFromJson(json);
 
 @override final  String id;
@@ -228,6 +230,8 @@ class _Place implements Place {
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 @override@JsonKey(name: 'created_by') final  String? createdBy;
 @override@JsonKey(name: 'is_hidden') final  bool isHidden;
+@override@JsonKey(name: 'report_count') final  int reportCount;
+@override@JsonKey(name: 'report_threshold_at') final  DateTime? reportThresholdAt;
 
 /// Create a copy of Place
 /// with the given fields replaced by the non-null parameter values.
@@ -242,16 +246,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Place&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Place&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&(identical(other.reportCount, reportCount) || other.reportCount == reportCount)&&(identical(other.reportThresholdAt, reportThresholdAt) || other.reportThresholdAt == reportThresholdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,lat,lng,createdAt,createdBy,isHidden);
+int get hashCode => Object.hash(runtimeType,id,title,description,lat,lng,createdAt,createdBy,isHidden,reportCount,reportThresholdAt);
 
 @override
 String toString() {
-  return 'Place(id: $id, title: $title, description: $description, lat: $lat, lng: $lng, createdAt: $createdAt, createdBy: $createdBy, isHidden: $isHidden)';
+  return 'Place(id: $id, title: $title, description: $description, lat: $lat, lng: $lng, createdAt: $createdAt, createdBy: $createdBy, isHidden: $isHidden, reportCount: $reportCount, reportThresholdAt: $reportThresholdAt)';
 }
 
 
@@ -262,7 +266,7 @@ abstract mixin class _$PlaceCopyWith<$Res> implements $PlaceCopyWith<$Res> {
   factory _$PlaceCopyWith(_Place value, $Res Function(_Place) _then) = __$PlaceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String description, double lat, double lng,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'created_by') String? createdBy,@JsonKey(name: 'is_hidden') bool isHidden
+ String id, String title, String description, double lat, double lng,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'created_by') String? createdBy,@JsonKey(name: 'is_hidden') bool isHidden,@JsonKey(name: 'report_count') int reportCount,@JsonKey(name: 'report_threshold_at') DateTime? reportThresholdAt
 });
 
 
@@ -279,7 +283,7 @@ class __$PlaceCopyWithImpl<$Res>
 
 /// Create a copy of Place
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? lat = null,Object? lng = null,Object? createdAt = null,Object? createdBy = freezed,Object? isHidden = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? lat = null,Object? lng = null,Object? createdAt = null,Object? createdBy = freezed,Object? isHidden = null,Object? reportCount = null,Object? reportThresholdAt = freezed,}) {
   return _then(_Place(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -289,7 +293,9 @@ as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nul
 as double,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,createdBy: freezed == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
 as String?,isHidden: null == isHidden ? _self.isHidden : isHidden // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,reportCount: null == reportCount ? _self.reportCount : reportCount // ignore: cast_nullable_to_non_nullable
+as int,reportThresholdAt: freezed == reportThresholdAt ? _self.reportThresholdAt : reportThresholdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

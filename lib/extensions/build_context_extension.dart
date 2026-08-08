@@ -27,6 +27,7 @@ extension BuildContextX on BuildContext {
       AppError.overRequestRateLimit => strings.errorOverRequestRateLimit,
       AppError.sessionExpired => strings.errorSessionExpired,
       AppError.networkFailed => strings.errorNetworkFailed,
+      AppError.alreadyReported => strings.reportAlreadyReported,
       AppError.unknown => strings.errorUnknown,
     };
   }

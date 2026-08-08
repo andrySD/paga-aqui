@@ -200,6 +200,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get placeUpdateError => 'No se pudo actualizar el lugar.';
 
   @override
+  String get reportPlace => 'Reportar';
+
+  @override
+  String get reportPlaceTooltip => 'Reportar un problema con este lugar';
+
+  @override
+  String get reportSuccess => 'Gracias. Recibimos tu reporte.';
+
+  @override
+  String get reportSignInRequired => 'Inicia sesión para reportar un lugar.';
+
+  @override
+  String get reportOwnPlace => 'No puedes reportar tu propio lugar.';
+
+  @override
+  String get reportAlreadyReported => 'Ya reportaste este lugar.';
+
+  @override
+  String get reportError => 'No se pudo enviar el reporte.';
+
+  @override
+  String get myPlacesReportWarning =>
+      'Varios usuarios reportaron problemas con este lugar.';
+
+  @override
+  String get myPlacesReportInfoTitle => 'Reportes de este lugar';
+
+  @override
+  String get myPlacesReportInfoBody =>
+      'Varios usuarios reportaron problemas con este lugar. Elimínalo o verifica y actualiza la información. Si no respondes en 30 días, el lugar se eliminará automáticamente.';
+
+  @override
+  String get myPlacesReportInfoAction => 'Entendido';
+
+  @override
+  String get profileAttentionBadgeSemantics =>
+      'Atención necesaria en tus lugares';
+
+  @override
   String get errorUnknown =>
       'Ocurrió un error inesperado. Por favor, intenta de nuevo.';
 

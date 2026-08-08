@@ -195,6 +195,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeUpdateError => 'Could not update the place.';
 
   @override
+  String get reportPlace => 'Report';
+
+  @override
+  String get reportPlaceTooltip => 'Report a problem with this place';
+
+  @override
+  String get reportSuccess => 'Thanks. We received your report.';
+
+  @override
+  String get reportSignInRequired => 'Sign in to report a place.';
+
+  @override
+  String get reportOwnPlace => 'You cannot report your own place.';
+
+  @override
+  String get reportAlreadyReported => 'You already reported this place.';
+
+  @override
+  String get reportError => 'Could not send the report.';
+
+  @override
+  String get myPlacesReportWarning =>
+      'Several users reported problems with this place.';
+
+  @override
+  String get myPlacesReportInfoTitle => 'Reports on this place';
+
+  @override
+  String get myPlacesReportInfoBody =>
+      'Several users reported problems with this place. Please remove it or verify and update the information. If you do not respond within 30 days, the place will be removed automatically.';
+
+  @override
+  String get myPlacesReportInfoAction => 'Got it';
+
+  @override
+  String get profileAttentionBadgeSemantics =>
+      'Attention needed on your places';
+
+  @override
   String get errorUnknown => 'An unexpected error occurred. Please try again.';
 
   @override

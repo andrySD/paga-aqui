@@ -13,6 +13,7 @@ import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
+import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
@@ -66,6 +67,9 @@ class _MainAppState extends State<MainApp> {
             placesRepository: di<PlacesRepository>(),
           ),
         ),
+        BlocProvider(
+          create: (_) => CreatorAlertsCubit(di<PlacesRepository>()),
+        ),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
@@ -73,6 +77,9 @@ class _MainAppState extends State<MainApp> {
         listener: (context, state) {
           context.read<FavoritesBloc>().add(
                 FavoritesEvent.authChanged(userId: state.user?.id),
+              );
+          context.read<CreatorAlertsCubit>().authChanged(
+                userId: state.user?.id,
               );
         },
         child: MaterialApp.router(

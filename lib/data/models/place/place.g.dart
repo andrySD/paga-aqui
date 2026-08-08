@@ -15,6 +15,10 @@ _Place _$PlaceFromJson(Map<String, dynamic> json) => _Place(
   createdAt: DateTime.parse(json['created_at'] as String),
   createdBy: json['created_by'] as String?,
   isHidden: json['is_hidden'] as bool? ?? false,
+  reportCount: (json['report_count'] as num?)?.toInt() ?? 0,
+  reportThresholdAt: json['report_threshold_at'] == null
+      ? null
+      : DateTime.parse(json['report_threshold_at'] as String),
 );
 
 Map<String, dynamic> _$PlaceToJson(_Place instance) => <String, dynamic>{
@@ -26,4 +30,6 @@ Map<String, dynamic> _$PlaceToJson(_Place instance) => <String, dynamic>{
   'created_at': instance.createdAt.toIso8601String(),
   'created_by': instance.createdBy,
   'is_hidden': instance.isHidden,
+  'report_count': instance.reportCount,
+  'report_threshold_at': instance.reportThresholdAt?.toIso8601String(),
 };

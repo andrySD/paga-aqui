@@ -9,6 +9,7 @@ class PlacesSupabaseProvider implements PlacesProvider {
   final SupabaseClient _client;
 
   static const _table = 'places';
+  static const _reportsTable = 'place_reports';
 
   @override
   Future<List<Map<String, dynamic>>> fetchAll() async {
@@ -97,6 +98,29 @@ class PlacesSupabaseProvider implements PlacesProvider {
         .eq('id', id)
         .eq('created_by', userId)
         .select()
+        .single();
+    return Map<String, dynamic>.from(row);
+  }
+
+  @override
+  Future<Map<String, dynamic>> report(String placeId) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw AuthException(
+        'Must be signed in with a fresh session to report a place.',
+        code: AppError.sessionExpired.code,
+      );
+    }
+
+    await _client.from(_reportsTable).insert({
+      'place_id': placeId,
+      'reporter_id': userId,
+    });
+
+    final row = await _client
+        .from(_table)
+        .select()
+        .eq('id', placeId)
         .single();
     return Map<String, dynamic>.from(row);
   }

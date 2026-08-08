@@ -18,4 +18,7 @@ abstract class PlacesProvider {
 
   /// Soft-hide: sets `is_hidden = true` (no hard DELETE).
   Future<Map<String, dynamic>> hide(String id);
+
+  /// Inserts a report for [placeId] and returns the updated place row.
+  Future<Map<String, dynamic>> report(String placeId);
 }

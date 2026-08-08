@@ -148,9 +148,32 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
             place: place,
             onTap: () => PlaceFormSheet.showEdit(context, place: place),
             onHide: () => _confirmHide(context, place),
+            onReportInfo: place.needsCreatorAttention
+                ? () => _showReportInfo(context)
+                : null,
           );
         },
       ),
+    );
+  }
+
+  Future<void> _showReportInfo(BuildContext context) async {
+    final l10n = context.l10n;
+    await showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.myPlacesReportInfoTitle),
+          content: Text(l10n.myPlacesReportInfoBody),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.myPlacesReportInfoAction),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -254,16 +277,65 @@ class _PlaceTile extends StatelessWidget {
     required this.place,
     required this.onTap,
     required this.onHide,
+    this.onReportInfo,
   });
 
   final Place place;
   final VoidCallback onTap;
   final VoidCallback onHide;
+  final VoidCallback? onReportInfo;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final materialColors = theme.colorScheme;
+    final colors = context.colorScheme;
+    final l10n = context.l10n;
+    final needsAttention = place.needsCreatorAttention;
+    final description = place.description.trim();
+
+    final Widget? subtitle;
+    if (needsAttention) {
+      subtitle = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              l10n.myPlacesReportWarning,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.attentionBadge,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.myPlacesReportInfoTitle,
+            onPressed: onReportInfo,
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: Icon(
+              Icons.info_outline,
+              size: 20,
+              color: colors.attentionBadge,
+            ),
+          ),
+        ],
+      );
+    } else if (description.isNotEmpty) {
+      subtitle = Text(
+        description,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: materialColors.onSurfaceVariant,
+        ),
+      );
+    } else {
+      subtitle = null;
+    }
 
     return ListTile(
       onTap: onTap,
@@ -279,18 +351,9 @@ class _PlaceTile extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
-      subtitle: place.description.trim().isEmpty
-          ? null
-          : Text(
-              place.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: materialColors.onSurfaceVariant,
-              ),
-            ),
+      subtitle: subtitle,
       trailing: IconButton(
-        tooltip: context.l10n.placeHideConfirmAction,
+        tooltip: l10n.placeHideConfirmAction,
         onPressed: onHide,
         style: IconButton.styleFrom(
           shape: RoundedRectangleBorder(
