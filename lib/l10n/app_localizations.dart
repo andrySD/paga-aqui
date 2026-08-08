@@ -326,6 +326,84 @@ abstract class AppLocalizations {
   /// **'Inicia sesión para gestionar tu cuenta.'**
   String get profileSignInPrompt;
 
+  /// No description provided for @profileMyPlaces.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis lugares'**
+  String get profileMyPlaces;
+
+  /// No description provided for @myPlacesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis lugares'**
+  String get myPlacesTitle;
+
+  /// No description provided for @myPlacesSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre o descripción'**
+  String get myPlacesSearchHint;
+
+  /// No description provided for @myPlacesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes lugares. Agrégalos desde el mapa.'**
+  String get myPlacesEmpty;
+
+  /// No description provided for @myPlacesLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar tus lugares.'**
+  String get myPlacesLoadError;
+
+  /// No description provided for @editPlaceSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar lugar'**
+  String get editPlaceSheetTitle;
+
+  /// No description provided for @placeHideConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar este lugar?'**
+  String get placeHideConfirmTitle;
+
+  /// No description provided for @placeHideConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejará de ser visible para los demás usuarios. Podrás seguir usando la app con normalidad.'**
+  String get placeHideConfirmMessage;
+
+  /// No description provided for @placeHideConfirmAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get placeHideConfirmAction;
+
+  /// No description provided for @placeHideSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Lugar eliminado.'**
+  String get placeHideSuccess;
+
+  /// No description provided for @placeHideError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo eliminar el lugar.'**
+  String get placeHideError;
+
+  /// No description provided for @placeUpdateSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Lugar actualizado.'**
+  String get placeUpdateSuccess;
+
+  /// No description provided for @placeUpdateError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo actualizar el lugar.'**
+  String get placeUpdateError;
+
   /// No description provided for @errorUnknown.
   ///
   /// In es, this message translates to:
