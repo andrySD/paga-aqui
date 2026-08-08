@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
-import 'package:paga_aqui/features/app/shell/floating_nav_bar.dart';
 import 'package:paga_aqui/features/map/presentation/place_form_sheet.dart';
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
 
 /// Lists the signed-in user's visible places with search, edit, and hide.
+///
+/// Shown on the root navigator (above the tab shell) for now.
 class MyPlacesPage extends StatefulWidget {
   const MyPlacesPage({super.key});
 
@@ -35,8 +36,7 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
     final theme = Theme.of(context);
     final materialColors = theme.colorScheme;
     final colors = context.colorScheme;
-    final bottomInset =
-        MediaQuery.paddingOf(context).bottom + FloatingNavBar.bottomInset + 24;
+    final bottomInset = MediaQuery.paddingOf(context).bottom + 24;
 
     return Scaffold(
       appBar: AppBar(
