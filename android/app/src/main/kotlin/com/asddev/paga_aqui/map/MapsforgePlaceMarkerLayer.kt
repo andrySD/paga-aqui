@@ -15,6 +15,7 @@ import org.mapsforge.core.model.Point
 import org.mapsforge.map.android.graphics.AndroidBitmap
 import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.layer.overlay.Marker
+import org.mapsforge.map.model.common.Observer
 
 /**
  * Native place markers: compact title label above a pin, bottom-center tip.
@@ -22,6 +23,9 @@ import org.mapsforge.map.layer.overlay.Marker
  * Markers are added directly to [MapView]'s [org.mapsforge.map.layer.Layers]
  * (not GroupLayer). GroupLayer passes null [layerXY] on tap, which crashes
  * [Marker.contains].
+ *
+ * Pin/label size follows discrete zoom bands so markers stay readable at street
+ * zoom without dominating the basemap when zoomed out (#36).
  */
 class MapsforgePlaceMarkerLayer(
     private val mapView: MapView,
@@ -40,26 +44,46 @@ class MapsforgePlaceMarkerLayer(
         val shadowColor: Int = Color.parseColor("#28000000"),
     )
 
+    /**
+     * Density-independent marker geometry for a zoom band.
+     *
+     * [BAND_FAR] hides labels; [BAND_MID] uses a compact label; [BAND_NEAR]
+     * matches the historical full-size pin + label.
+     */
+    data class MarkerZoomStyle(
+        val pinSizeDp: Float,
+        val showLabel: Boolean,
+        val textSizeDp: Float,
+        val labelMaxWidthDp: Float,
+        val paddingHDp: Float,
+        val paddingVDp: Float,
+        val cornerDp: Float,
+        val gapDp: Float,
+    )
+
     private val markersById = linkedMapOf<String, Marker>()
-    private val markerTitles = mutableMapOf<String, String>()
+    private val placesById = linkedMapOf<String, PlaceMarker>()
     private var markerStyle = MarkerStyle()
+    private var currentBand: Int = bandForZoom(mapView.model.mapViewPosition.zoom)
+    private var disposed = false
+
+    private val zoomObserver = Observer {
+        if (disposed) return@Observer
+        val nextBand = bandForZoom(mapView.model.mapViewPosition.zoom)
+        if (nextBand == currentBand) return@Observer
+        currentBand = nextBand
+        refreshBitmaps(redraw = true)
+    }
 
     var onMarkerTapped: ((String) -> Unit)? = null
 
+    init {
+        mapView.model.mapViewPosition.addObserver(zoomObserver)
+    }
+
     fun setStyle(style: MarkerStyle) {
         this.markerStyle = style
-        val snapshot = markersById.map { (id, marker) ->
-            PlaceMarker(
-                id = id,
-                title = markerTitles[id].orEmpty(),
-                lat = marker.latLong.latitude,
-                lng = marker.latLong.longitude,
-            )
-        }
-        // Clear so setPlaces rebuilds bitmaps with the new style (same coords/titles
-        // would otherwise hit the unchanged-place early-continue).
-        clear()
-        setPlaces(snapshot)
+        refreshBitmaps(redraw = true)
     }
 
     fun setPlaces(places: List<PlaceMarker>) {
@@ -81,7 +105,7 @@ class MapsforgePlaceMarkerLayer(
             layers.remove(marker)
             marker.onDestroy()
         }
-        markerTitles.remove(placeId)
+        placesById.remove(placeId)
         if (redraw) {
             mapView.layerManager.redrawLayers()
         }
@@ -90,11 +114,27 @@ class MapsforgePlaceMarkerLayer(
     fun upsertPlace(place: PlaceMarker, redraw: Boolean = true) {
         val layers = mapView.layerManager.layers
         val existing = markersById[place.id]
+        val previous = placesById[place.id]
         if (existing != null &&
-            markerTitles[place.id] == place.title &&
-            existing.latLong.latitude == place.lat &&
-            existing.latLong.longitude == place.lng
+            previous != null &&
+            previous.title == place.title &&
+            previous.lat == place.lat &&
+            previous.lng == place.lng
         ) {
+            return
+        }
+
+        if (existing != null &&
+            previous != null &&
+            previous.lat == place.lat &&
+            previous.lng == place.lng
+        ) {
+            // Same location, title changed — swap bitmap in place.
+            placesById[place.id] = place
+            applyBitmap(existing, place.title)
+            if (redraw) {
+                mapView.layerManager.redrawLayers()
+            }
             return
         }
 
@@ -103,7 +143,8 @@ class MapsforgePlaceMarkerLayer(
             it.onDestroy()
         }
 
-        val bitmap = createMarkerBitmap(place.title)
+        val bitmap = createMarkerBitmap(place.title, styleForBand(currentBand))
+        val placeId = place.id
         val marker = object : Marker(
             LatLong(place.lat, place.lng),
             bitmap,
@@ -115,7 +156,7 @@ class MapsforgePlaceMarkerLayer(
                 // never call contains with a null center.
                 if (layerXY == null || tapXY == null) return false
                 if (contains(layerXY, tapXY, mapView)) {
-                    onMarkerTapped?.invoke(place.id)
+                    onMarkerTapped?.invoke(placeId)
                     return true
                 }
                 return false
@@ -124,7 +165,7 @@ class MapsforgePlaceMarkerLayer(
         // Layers.add assigns DisplayModel and enables correct tap layerXY.
         layers.add(marker)
         markersById[place.id] = marker
-        markerTitles[place.id] = place.title
+        placesById[place.id] = place
         if (redraw) {
             mapView.layerManager.redrawLayers()
         }
@@ -137,91 +178,154 @@ class MapsforgePlaceMarkerLayer(
             marker.onDestroy()
         }
         markersById.clear()
-        markerTitles.clear()
+        placesById.clear()
     }
 
-    private fun createMarkerBitmap(title: String): MfBitmap {
+    /** Unregisters the zoom observer; safe to call more than once. */
+    fun dispose() {
+        if (disposed) return
+        disposed = true
+        mapView.model.mapViewPosition.removeObserver(zoomObserver)
+        clear()
+    }
+
+    private fun refreshBitmaps(redraw: Boolean) {
+        val style = styleForBand(currentBand)
+        for ((id, marker) in markersById) {
+            val place = placesById[id] ?: continue
+            applyBitmap(marker, place.title, style)
+        }
+        if (redraw) {
+            mapView.layerManager.redrawLayers()
+        }
+    }
+
+    private fun applyBitmap(
+        marker: Marker,
+        title: String,
+        style: MarkerZoomStyle = styleForBand(currentBand),
+    ) {
+        val bitmap = createMarkerBitmap(title, style)
+        // Marker.setBitmap decrements the previous bitmap's refCount.
+        marker.setBitmap(bitmap)
+        marker.setVerticalOffset(-bitmap.height / 2)
+    }
+
+    private fun createMarkerBitmap(title: String, zoomStyle: MarkerZoomStyle): MfBitmap {
         val density = mapView.model.displayModel.scaleFactor
-        val pinSize = (36f * density).toInt().coerceAtLeast(24)
-        val labelMaxWidth = (160f * density).toInt()
-        val paddingH = (10f * density).toInt()
-        val paddingV = (4f * density).toInt()
-        val corner = 8f * density
-        val gap = (2f * density).toInt()
-        val pinStrokeWidth = 2f * density
-        val shadowOffset = 1.5f * density
+        val pinSize = (zoomStyle.pinSizeDp * density).toInt().coerceAtLeast(12)
+        val pinStrokeWidth = (2f * density * (zoomStyle.pinSizeDp / NEAR_PIN_DP)).coerceAtLeast(1f)
         val edgePad = (pinStrokeWidth + 1f * density).toInt()
 
-        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = markerStyle.labelForeground
-            textSize = 12f * density
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
+        val androidBitmap: Bitmap
+        if (zoomStyle.showLabel) {
+            val labelMaxWidth = (zoomStyle.labelMaxWidthDp * density).toInt()
+            val paddingH = (zoomStyle.paddingHDp * density).toInt()
+            val paddingV = (zoomStyle.paddingVDp * density).toInt()
+            val corner = zoomStyle.cornerDp * density
+            val gap = (zoomStyle.gapDp * density).toInt()
+            val shadowOffset = 1.5f * density
 
-        val ellipsized = TextUtils.ellipsize(
-            title,
-            textPaint,
-            labelMaxWidth.toFloat(),
-            TextUtils.TruncateAt.END,
-        ).toString()
+            val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = markerStyle.labelForeground
+                textSize = zoomStyle.textSizeDp * density
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
 
-        val textWidth = textPaint.measureText(ellipsized)
-        val textHeight = textPaint.fontMetrics.let { it.descent - it.ascent }
-        val labelWidth = (textWidth + paddingH * 2).toInt().coerceAtLeast(pinSize)
-        val labelHeight = (textHeight + paddingV * 2).toInt()
-        val contentWidth = maxOf(labelWidth, pinSize)
-        val width = contentWidth + edgePad * 2
-        // Tip stays flush with bitmap bottom so Marker verticalOffset (-height/2) keeps
-        // the hotspot on the geographic point.
-        val height = labelHeight + gap + pinSize
+            val ellipsized = TextUtils.ellipsize(
+                title,
+                textPaint,
+                labelMaxWidth.toFloat(),
+                TextUtils.TruncateAt.END,
+            ).toString()
 
-        val androidBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(androidBitmap)
+            val textWidth = textPaint.measureText(ellipsized)
+            val textHeight = textPaint.fontMetrics.let { it.descent - it.ascent }
+            val labelWidth = (textWidth + paddingH * 2).toInt().coerceAtLeast(pinSize)
+            val labelHeight = (textHeight + paddingV * 2).toInt()
+            val contentWidth = maxOf(labelWidth, pinSize)
+            val width = contentWidth + edgePad * 2
+            // Tip stays flush with bitmap bottom so Marker verticalOffset (-height/2) keeps
+            // the hotspot on the geographic point.
+            val height = labelHeight + gap + pinSize
 
-        val labelLeft = (width - labelWidth) / 2f
-        val labelRect = RectF(
-            labelLeft,
-            0f,
-            labelLeft + labelWidth,
-            labelHeight.toFloat(),
-        )
-        val shadowRect = RectF(labelRect).apply { offset(0f, shadowOffset) }
-        val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = markerStyle.shadowColor
-            style = Paint.Style.FILL
-        }
-        canvas.drawRoundRect(shadowRect, corner, corner, shadowPaint)
+            androidBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(androidBitmap)
 
-        val opaqueLabelBg = Color.argb(
-            255,
-            Color.red(markerStyle.labelBackground),
-            Color.green(markerStyle.labelBackground),
-            Color.blue(markerStyle.labelBackground),
-        )
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = opaqueLabelBg
-            style = Paint.Style.FILL
-        }
-        canvas.drawRoundRect(labelRect, corner, corner, bgPaint)
-
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(
-                40,
-                Color.red(markerStyle.labelForeground),
-                Color.green(markerStyle.labelForeground),
-                Color.blue(markerStyle.labelForeground),
+            val labelLeft = (width - labelWidth) / 2f
+            val labelRect = RectF(
+                labelLeft,
+                0f,
+                labelLeft + labelWidth,
+                labelHeight.toFloat(),
             )
-            style = Paint.Style.STROKE
-            strokeWidth = 1f * density
+            val shadowRect = RectF(labelRect).apply { offset(0f, shadowOffset) }
+            val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = markerStyle.shadowColor
+                style = Paint.Style.FILL
+            }
+            canvas.drawRoundRect(shadowRect, corner, corner, shadowPaint)
+
+            val opaqueLabelBg = Color.argb(
+                255,
+                Color.red(markerStyle.labelBackground),
+                Color.green(markerStyle.labelBackground),
+                Color.blue(markerStyle.labelBackground),
+            )
+            val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = opaqueLabelBg
+                style = Paint.Style.FILL
+            }
+            canvas.drawRoundRect(labelRect, corner, corner, bgPaint)
+
+            val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(
+                    40,
+                    Color.red(markerStyle.labelForeground),
+                    Color.green(markerStyle.labelForeground),
+                    Color.blue(markerStyle.labelForeground),
+                )
+                style = Paint.Style.STROKE
+                strokeWidth = 1f * density
+            }
+            canvas.drawRoundRect(labelRect, corner, corner, borderPaint)
+
+            val textX = labelLeft + paddingH
+            val textY = paddingV - textPaint.fontMetrics.ascent
+            canvas.drawText(ellipsized, textX, textY, textPaint)
+
+            drawPin(
+                canvas = canvas,
+                width = width,
+                pinTop = (labelHeight + gap).toFloat(),
+                pinSize = pinSize,
+                pinStrokeWidth = pinStrokeWidth,
+            )
+        } else {
+            val width = pinSize + edgePad * 2
+            androidBitmap = Bitmap.createBitmap(width, pinSize, Bitmap.Config.ARGB_8888)
+            drawPin(
+                canvas = Canvas(androidBitmap),
+                width = width,
+                pinTop = 0f,
+                pinSize = pinSize,
+                pinStrokeWidth = pinStrokeWidth,
+            )
         }
-        canvas.drawRoundRect(labelRect, corner, corner, borderPaint)
 
-        val textX = labelLeft + paddingH
-        val textY = paddingV - textPaint.fontMetrics.ascent
-        canvas.drawText(ellipsized, textX, textY, textPaint)
+        forceNearOpaque(androidBitmap)
 
+        return AndroidBitmap(androidBitmap)
+    }
+
+    private fun drawPin(
+        canvas: Canvas,
+        width: Int,
+        pinTop: Float,
+        pinSize: Int,
+        pinStrokeWidth: Float,
+    ) {
         val pinCx = width / 2f
-        val pinTop = (labelHeight + gap).toFloat()
         val tipY = pinTop + pinSize
         val r = pinSize * 0.36f
         val cy = pinTop + r
@@ -254,7 +358,6 @@ class MapsforgePlaceMarkerLayer(
             style = Paint.Style.FILL
         }
         val outlinePath = Path(pinPath)
-        // Expand visually by stroking then filling the same silhouette.
         val outlineStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             style = Paint.Style.STROKE
@@ -278,10 +381,6 @@ class MapsforgePlaceMarkerLayer(
             style = Paint.Style.FILL
         }
         canvas.drawCircle(pinCx, cy, r * 0.32f, holePaint)
-
-        forceNearOpaque(androidBitmap)
-
-        return AndroidBitmap(androidBitmap)
     }
 
     /**
@@ -301,5 +400,57 @@ class MapsforgePlaceMarkerLayer(
             }
         }
         bitmap.setPixels(pixels, 0, w, 0, 0, w, h)
+    }
+
+    companion object {
+        const val BAND_FAR = 0
+        const val BAND_MID = 1
+        const val BAND_NEAR = 2
+
+        const val MID_ZOOM = 12.0
+        const val NEAR_ZOOM = 14.5
+
+        const val FAR_PIN_DP = 20f
+        const val MID_PIN_DP = 28f
+        const val NEAR_PIN_DP = 36f
+
+        fun bandForZoom(zoom: Double): Int = when {
+            zoom < MID_ZOOM -> BAND_FAR
+            zoom < NEAR_ZOOM -> BAND_MID
+            else -> BAND_NEAR
+        }
+
+        fun styleForBand(band: Int): MarkerZoomStyle = when (band) {
+            BAND_FAR -> MarkerZoomStyle(
+                pinSizeDp = FAR_PIN_DP,
+                showLabel = false,
+                textSizeDp = 0f,
+                labelMaxWidthDp = 0f,
+                paddingHDp = 0f,
+                paddingVDp = 0f,
+                cornerDp = 0f,
+                gapDp = 0f,
+            )
+            BAND_MID -> MarkerZoomStyle(
+                pinSizeDp = MID_PIN_DP,
+                showLabel = true,
+                textSizeDp = 10f,
+                labelMaxWidthDp = 110f,
+                paddingHDp = 8f,
+                paddingVDp = 3f,
+                cornerDp = 6f,
+                gapDp = 2f,
+            )
+            else -> MarkerZoomStyle(
+                pinSizeDp = NEAR_PIN_DP,
+                showLabel = true,
+                textSizeDp = 12f,
+                labelMaxWidthDp = 160f,
+                paddingHDp = 10f,
+                paddingVDp = 4f,
+                cornerDp = 8f,
+                gapDp = 2f,
+            )
+        }
     }
 }
