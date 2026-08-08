@@ -57,6 +57,12 @@ class MapsforgeMapController {
 
   Future<void> reload() => _channel.invokeMethod<void>('reload');
 
+  Future<void> setRenderTheme({required bool dark}) {
+    return _channel.invokeMethod<void>('setRenderTheme', <String, Object?>{
+      'dark': dark,
+    });
+  }
+
   Future<void> setMarkerStyle({
     required int markerColor,
     required int labelBackground,
