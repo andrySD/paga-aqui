@@ -98,7 +98,10 @@ class MapsforgeUserLocationLayer(
                 strokeWidth = 2f
                 setStyle(Style.STROKE)
             }
-            val circle = Circle(position, accuracy.toFloat(), fill, stroke)
+            // Cap the halo so a poor-accuracy fix (common on emulators) does not
+            // draw a huge circle that swamps the map and hides the dot.
+            val radius = accuracy.coerceAtMost(MAX_ACCURACY_METERS).toFloat()
+            val circle = Circle(position, radius, fill, stroke)
             layers.add(circle)
             accuracyCircle = circle
         }
@@ -150,5 +153,8 @@ class MapsforgeUserLocationLayer(
     companion object {
         const val DOT_DP = 18f
         const val RING_DP = 2.5f
+
+        /** Max drawn accuracy-halo radius (meters) so it never swamps the map. */
+        const val MAX_ACCURACY_METERS = 60.0
     }
 }

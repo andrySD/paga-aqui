@@ -146,7 +146,14 @@ class MapsforgeMapPlatformView(
                 val clampedLat = lat.coerceIn(south, north)
                 val clampedLng = lng.coerceIn(west, east)
                 val position = mapView.model.mapViewPosition
-                position.setCenter(LatLong(clampedLat, clampedLng))
+                val target = LatLong(clampedLat, clampedLng)
+                // Animated recenter (live-location follow) glides the camera;
+                // otherwise snap instantly (place focus, deep links, etc.).
+                if ((args?.get("animate") as? Boolean) == true) {
+                    position.animateTo(target)
+                } else {
+                    position.setCenter(target)
+                }
                 val zoom = (args?.get("zoom") as? Number)?.toDouble()
                 if (zoom != null) {
                     val next = zoom.coerceIn(minZoom.toDouble(), maxZoom.toDouble())
