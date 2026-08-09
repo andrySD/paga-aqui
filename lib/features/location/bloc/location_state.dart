@@ -24,6 +24,8 @@ abstract class LocationState with _$LocationState {
     @Default(UnionState<UserLocation>.initial())
     UnionState<UserLocation> locate,
     @Default(LocationPrompt.none) LocationPrompt prompt,
+    /// Whether the live position stream is active (following the user).
+    @Default(false) bool tracking,
   }) = _LocationState;
 
   const LocationState._();

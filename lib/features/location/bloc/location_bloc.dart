@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:paga_aqui/core/errors/app_error_mapper.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/location/user_location.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
@@ -9,22 +12,33 @@ part 'location_event.dart';
 part 'location_state.dart';
 
 /// Drives the "my location" flow: service + permission checks, the mandatory
-/// rationale (shown before the OS prompt), and the current position fetch.
+/// rationale (shown before the OS prompt), and live position tracking that
+/// follows the user as they move.
 class LocationBloc extends Bloc<LocationEvent, LocationState> {
   LocationBloc(this._repository) : super(const LocationState()) {
     on<_LocationEventLocateRequested>(_onLocateRequested);
     on<_LocationEventRationaleAccepted>(_onRationaleAccepted);
     on<_LocationEventRationaleDismissed>(_onRationaleDismissed);
+    on<_LocationEventTrackingStopped>(_onTrackingStopped);
     on<_LocationEventPromptHandled>(_onPromptHandled);
+    on<_LocationEventPositionChanged>(_onPositionChanged);
+    on<_LocationEventTrackingFailed>(_onTrackingFailed);
   }
 
   final LocationRepository _repository;
+  StreamSubscription<UserLocation>? _subscription;
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    return super.close();
+  }
 
   Future<void> _onLocateRequested(
     _LocationEventLocateRequested event,
     Emitter<LocationState> emit,
   ) async {
-    if (state.locate.isLoading) return;
+    if (state.tracking || state.locate.isLoading) return;
 
     final servicesEnabled = await _repository.isLocationServiceEnabled();
     if (!servicesEnabled) {
@@ -35,7 +49,7 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     final permission = await _repository.checkPermission();
     switch (permission) {
       case LocationPermissionStatus.granted:
-        await _fetch(emit);
+        _startTracking(emit);
       case LocationPermissionStatus.permanentlyDenied:
         emit(state.copyWith(prompt: LocationPrompt.permanentlyDenied));
       case LocationPermissionStatus.restricted:
@@ -58,7 +72,7 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     final permission = await _repository.requestPermission();
     switch (permission) {
       case LocationPermissionStatus.granted:
-        await _fetch(emit);
+        _startTracking(emit);
       case LocationPermissionStatus.permanentlyDenied:
         emit(state.copyWith(prompt: LocationPrompt.permanentlyDenied));
       case LocationPermissionStatus.restricted:
@@ -74,6 +88,20 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     emit(state.copyWith(prompt: LocationPrompt.none));
   }
 
+  Future<void> _onTrackingStopped(
+    _LocationEventTrackingStopped event,
+    Emitter<LocationState> emit,
+  ) async {
+    await _subscription?.cancel();
+    _subscription = null;
+    emit(
+      state.copyWith(
+        tracking: false,
+        locate: const UnionState.initial(),
+      ),
+    );
+  }
+
   void _onPromptHandled(
     _LocationEventPromptHandled event,
     Emitter<LocationState> emit,
@@ -81,14 +109,46 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     emit(state.copyWith(prompt: LocationPrompt.none));
   }
 
-  Future<void> _fetch(Emitter<LocationState> emit) async {
+  void _onPositionChanged(
+    _LocationEventPositionChanged event,
+    Emitter<LocationState> emit,
+  ) {
+    // Ignore late updates that arrive after tracking was stopped.
+    if (!state.tracking) return;
+    emit(state.copyWith(locate: UnionState.data(event.location)));
+  }
+
+  Future<void> _onTrackingFailed(
+    _LocationEventTrackingFailed event,
+    Emitter<LocationState> emit,
+  ) async {
+    await _subscription?.cancel();
+    _subscription = null;
     emit(
       state.copyWith(
+        tracking: false,
+        locate: UnionState.error(
+          code: event.code,
+          message: 'tracking failed',
+        ),
+      ),
+    );
+  }
+
+  void _startTracking(Emitter<LocationState> emit) {
+    emit(
+      state.copyWith(
+        tracking: true,
         locate: const UnionState.loading(),
         prompt: LocationPrompt.none,
       ),
     );
-    final result = await _repository.getCurrentPosition();
-    emit(state.copyWith(locate: result));
+    _subscription?.cancel();
+    _subscription = _repository.positionStream().listen(
+      (location) => add(LocationEvent.positionChanged(location: location)),
+      onError: (Object error) => add(
+        LocationEvent.trackingFailed(code: appErrorFromObject(error).code),
+      ),
+    );
   }
 }
