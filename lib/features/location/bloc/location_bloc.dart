@@ -115,8 +115,35 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
   ) {
     // Ignore late updates that arrive after tracking was stopped.
     if (!state.tracking) return;
+    final previous = state.locate.dataOrNull;
+    // Drop noisy GPS readings (common after Android emulator Routes stop:
+    // accuracy balloons and lat/lng wander ~1 block while Extended Controls
+    // still shows the waypoint). Without this the blue dot jumps around.
+    if (!_shouldAcceptFix(event.location, previous)) return;
     emit(state.copyWith(locate: UnionState.data(event.location)));
   }
+
+  /// Whether [next] should replace the currently shown fix.
+  ///
+  /// Street-level readings are always trusted. Poorer readings only replace
+  /// the current fix when they are clearly more accurate — so a stopped
+  /// Routes playback cannot yank the dot around inside a huge accuracy halo.
+  static bool shouldAcceptFix(UserLocation next, UserLocation? previous) {
+    if (previous == null) return true;
+    final nextAcc = next.accuracy;
+    if (nextAcc == null) return true;
+    if (nextAcc <= _streetLevelAccuracyMeters) return true;
+    final prevAcc = previous.accuracy;
+    if (prevAcc == null) return true;
+    return nextAcc < prevAcc;
+  }
+
+  bool _shouldAcceptFix(UserLocation next, UserLocation? previous) =>
+      shouldAcceptFix(next, previous);
+
+  /// Fixes at or below this horizontal accuracy (meters) are treated as
+  /// reliable enough to move the blue dot freely.
+  static const double _streetLevelAccuracyMeters = 40;
 
   Future<void> _onTrackingFailed(
     _LocationEventTrackingFailed event,
