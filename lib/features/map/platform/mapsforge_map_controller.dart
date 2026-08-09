@@ -51,17 +51,46 @@ class MapsforgeMapController {
   }
 
   /// Centers the camera on WGS84 [lat]/[lng], optionally setting [zoom].
+  ///
+  /// When [animate] is true the recenter is smoothly animated (used for live
+  /// location follow) instead of jumping instantly.
   Future<void> moveTo({
     required double lat,
     required double lng,
     double? zoom,
+    bool animate = false,
   }) {
     return _channel.invokeMethod<void>('moveTo', <String, Object?>{
       'lat': lat,
       'lng': lng,
       'zoom': ?zoom,
+      'animate': animate,
     });
   }
+
+  /// Shows/moves the user-location "blue dot" at WGS84 [lat]/[lng].
+  ///
+  /// [color]/[ring] are ARGB ints from [AppColorScheme]; [accuracy] (meters)
+  /// draws a translucent accuracy halo when provided.
+  Future<void> setUserLocation({
+    required double lat,
+    required double lng,
+    required int color,
+    required int ring,
+    double? accuracy,
+  }) {
+    return _channel.invokeMethod<void>('setUserLocation', <String, Object?>{
+      'lat': lat,
+      'lng': lng,
+      'color': color,
+      'ring': ring,
+      'accuracy': ?accuracy,
+    });
+  }
+
+  /// Removes the user-location dot (e.g. when the fix is no longer valid).
+  Future<void> clearUserLocation() =>
+      _channel.invokeMethod<void>('clearUserLocation');
 
   Future<void> reload() => _channel.invokeMethod<void>('reload');
 

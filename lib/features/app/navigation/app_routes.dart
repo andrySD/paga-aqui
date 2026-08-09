@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
@@ -8,6 +9,7 @@ import 'package:paga_aqui/features/app/shell/app_shell.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
+import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
@@ -165,8 +167,13 @@ class _MapTabState extends State<MapTab> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _bloc,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _bloc),
+        BlocProvider(
+          create: (_) => LocationBloc(di<LocationRepository>()),
+        ),
+      ],
       child: const MapPage(),
     );
   }

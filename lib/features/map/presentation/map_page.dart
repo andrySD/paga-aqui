@@ -2,11 +2,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/data/models/location/user_location.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/refresh_floating_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
+import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
+import 'package:paga_aqui/features/location/presentation/location_rationale_dialog.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/data/cuba_map_framing.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
@@ -33,6 +38,9 @@ class _MapPageState extends State<MapPage> {
   Brightness? _lastBrightness;
   Place? _deferredFocusPlace;
   bool _deferredFocusCenter = false;
+  // Zoom to street level only on the first fix; later updates just recenter so
+  // the camera follows without resetting the user's zoom each tick.
+  bool _followZoomApplied = false;
 
   @override
   void dispose() {
@@ -186,6 +194,110 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
+  Future<void> _showUserLocation(UserLocation location) async {
+    final controller = _mapController;
+    if (controller == null || !mounted) return;
+    // Static light/dark tokens (see _sendMarkerStyle) so a stale ThemeExtension
+    // cannot paint the dot with the wrong chrome after a live theme switch.
+    final brightness = Theme.of(context).brightness;
+    final colors = brightness == Brightness.dark
+        ? AppColorScheme.dark
+        : AppColorScheme.light;
+    try {
+      await controller.setUserLocation(
+        lat: location.lat,
+        lng: location.lng,
+        color: colors.userLocation.toARGB32(),
+        ring: colors.userLocationRing.toARGB32(),
+        accuracy: location.accuracy,
+      );
+      if (!mounted) return;
+      // First fix: snap instantly to street level (animating the long trip
+      // from the Cuba-wide overview to the user looks like a ~20s fly-over).
+      // Later updates glide so the follow stays smooth.
+      await controller.moveTo(
+        lat: location.lat,
+        lng: location.lng,
+        zoom: _followZoomApplied ? null : CubaMapFraming.placeFocusZoom,
+        animate: _followZoomApplied,
+      );
+      _followZoomApplied = true;
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge setUserLocation failed: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> _clearUserLocation() async {
+    _followZoomApplied = false;
+    try {
+      await _mapController?.clearUserLocation();
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge clearUserLocation failed: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> _handleLocationPrompt(LocationPrompt prompt) async {
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final bloc = context.read<LocationBloc>();
+    switch (prompt) {
+      case LocationPrompt.none:
+        return;
+      case LocationPrompt.rationale:
+        final accepted = await LocationRationaleDialog.show(context);
+        if (!mounted) return;
+        bloc.add(
+          (accepted ?? false)
+              ? const LocationEvent.rationaleAccepted()
+              : const LocationEvent.rationaleDismissed(),
+        );
+      case LocationPrompt.permanentlyDenied:
+        bloc.add(const LocationEvent.promptHandled());
+        await _showOpenSettingsDialog(
+          message: l10n.locationPermissionPermanentlyDenied,
+          onOpen: di<LocationRepository>().openAppSettings,
+        );
+      case LocationPrompt.servicesDisabled:
+        bloc.add(const LocationEvent.promptHandled());
+        await _showOpenSettingsDialog(
+          message: l10n.locationServicesDisabled,
+          onOpen: di<LocationRepository>().openLocationSettings,
+        );
+      case LocationPrompt.denied:
+        bloc.add(const LocationEvent.promptHandled());
+        context.showSnackbar(l10n.locationPermissionDenied, isError: true);
+    }
+  }
+
+  Future<void> _showOpenSettingsDialog({
+    required String message,
+    required Future<bool> Function() onOpen,
+  }) async {
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final open = await showDialog<bool>(
+      context: context,
+      barrierColor: context.colorScheme.modalBarrier,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.location_off),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.openSettings),
+          ),
+        ],
+      ),
+    );
+    if (open ?? false) {
+      await onOpen();
+    }
+  }
+
   Future<void> _retryBasemap() async {
     context.read<MapBloc>().add(const MapEvent.retryPressed());
     _lastSyncedPlaces = const [];
@@ -310,6 +422,32 @@ class _MapPageState extends State<MapPage> {
               _openSelectedPlace(place, center: state.centerOnSelection);
             }
           },
+        ),
+        BlocListener<LocationBloc, LocationState>(
+          listenWhen: (previous, current) =>
+              previous.prompt != current.prompt &&
+              current.prompt != LocationPrompt.none,
+          listener: (context, state) => _handleLocationPrompt(state.prompt),
+        ),
+        BlocListener<LocationBloc, LocationState>(
+          listenWhen: (previous, current) =>
+              previous.locate != current.locate &&
+              (current.locate.isData || current.locate.isError),
+          listener: (context, state) {
+            final location = state.locate.dataOrNull;
+            if (location != null) {
+              _showUserLocation(location);
+              return;
+            }
+            if (state.locate.isError) {
+              context.showSnackbar(l10n.locationUnavailable, isError: true);
+            }
+          },
+        ),
+        BlocListener<LocationBloc, LocationState>(
+          listenWhen: (previous, current) =>
+              previous.tracking && !current.tracking,
+          listener: (context, state) => _clearUserLocation(),
         ),
       ],
       child: BlocBuilder<MapBloc, MapState>(
@@ -450,6 +588,45 @@ class _MapPageState extends State<MapPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        BlocBuilder<LocationBloc, LocationState>(
+                          buildWhen: (previous, current) =>
+                              previous.tracking != current.tracking ||
+                              previous.locate.isLoading !=
+                                  current.locate.isLoading,
+                          builder: (context, locationState) {
+                            final tracking = locationState.tracking;
+                            final acquiring = locationState.locate.isLoading;
+                            return Tooltip(
+                              message: l10n.myLocationTooltip,
+                              preferBelow: false,
+                              child: FloatingActionButton.small(
+                                heroTag: 'my_location',
+                                backgroundColor:
+                                    tracking ? colors.userLocation : null,
+                                foregroundColor:
+                                    tracking ? colors.userLocationRing : null,
+                                onPressed: () => context.read<LocationBloc>().add(
+                                      tracking
+                                          ? const LocationEvent.trackingStopped()
+                                          : const LocationEvent.locateRequested(),
+                                    ),
+                                child: acquiring
+                                    ? SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: tracking
+                                              ? colors.userLocationRing
+                                              : colors.markerColor,
+                                        ),
+                                      )
+                                    : const Icon(Icons.my_location),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 8),
                         RefreshFloatingButton(
                           heroTag: 'refresh_places',
                           tooltip: l10n.refreshPlacesTooltip,

@@ -182,6 +182,60 @@ abstract class AppLocalizations {
   /// **'Lugar guardado.'**
   String get mapPlaceSaveSuccess;
 
+  /// No description provided for @myLocationTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi ubicación'**
+  String get myLocationTooltip;
+
+  /// No description provided for @locationRationaleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar tu ubicación'**
+  String get locationRationaleTitle;
+
+  /// No description provided for @locationRationaleBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Usamos tu ubicación para centrar el mapa donde estás y ayudarte a registrar un lugar cercano.'**
+  String get locationRationaleBody;
+
+  /// No description provided for @locationRationaleContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get locationRationaleContinue;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin el permiso de ubicación no podemos mostrar tu posición.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationPermissionPermanentlyDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'El permiso de ubicación está desactivado. Actívalo en Ajustes para ver tu posición.'**
+  String get locationPermissionPermanentlyDenied;
+
+  /// No description provided for @locationServicesDisabled.
+  ///
+  /// In es, this message translates to:
+  /// **'La ubicación del dispositivo está desactivada. Actívala para ver tu posición.'**
+  String get locationServicesDisabled;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo obtener tu ubicación. Intenta de nuevo.'**
+  String get locationUnavailable;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir ajustes'**
+  String get openSettings;
+
   /// No description provided for @createPlaceSheetTitle.
   ///
   /// In es, this message translates to:

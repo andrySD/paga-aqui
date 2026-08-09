@@ -32,7 +32,8 @@ import org.mapsforge.map.reader.MapFile
  *
  * Channel: `com.asddev.paga_aqui/mapsforge_map_<viewId>`
  *
- * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `reload`, `setMarkerStyle`, `setRenderTheme`
+ * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `reload`, `setMarkerStyle`,
+ *   `setRenderTheme`, `setUserLocation`, `clearUserLocation`
  * Android → Flutter: `mapReady`, `mapError`, `mapTap`, `markerTap`
  */
 class MapsforgeMapPlatformView(
@@ -54,11 +55,14 @@ class MapsforgeMapPlatformView(
     private var tileCache: TileCache? = null
     private var tileRendererLayer: TileRendererLayer? = null
     private var markerLayer: MapsforgePlaceMarkerLayer? = null
+    private var userLocationLayer: MapsforgeUserLocationLayer? = null
     private var loadJob: Job? = null
     private var disposed = false
     private var darkTheme: Boolean
     /** Last style from Flutter; re-applied when the marker layer is rebuilt. */
     private var pendingMarkerStyle: MapsforgePlaceMarkerLayer.MarkerStyle? = null
+    /** Last user location from Flutter; re-applied after a basemap reload. */
+    private var lastUserLocation: MapsforgeUserLocationLayer.UserLocation? = null
 
     private val south: Double
     private val west: Double
@@ -142,11 +146,21 @@ class MapsforgeMapPlatformView(
                 val clampedLat = lat.coerceIn(south, north)
                 val clampedLng = lng.coerceIn(west, east)
                 val position = mapView.model.mapViewPosition
-                position.setCenter(LatLong(clampedLat, clampedLng))
+                val target = LatLong(clampedLat, clampedLng)
+                val animate = (args?.get("animate") as? Boolean) == true
+                // Animated recenter (live-location follow) glides the camera;
+                // otherwise snap instantly (place focus, first fix, deep links).
+                if (animate) {
+                    position.animateTo(target)
+                } else {
+                    position.setCenter(target)
+                }
                 val zoom = (args?.get("zoom") as? Number)?.toDouble()
                 if (zoom != null) {
                     val next = zoom.coerceIn(minZoom.toDouble(), maxZoom.toDouble())
-                    position.setZoom(next, true)
+                    // Match the center: animating a big zoom jump (overview →
+                    // street) would look like a slow fly-over on the first fix.
+                    position.setZoom(next, animate)
                 }
                 result.success(null)
             }
@@ -180,6 +194,32 @@ class MapsforgeMapPlatformView(
                 )
                 pendingMarkerStyle = style
                 markerLayer?.setStyle(style)
+                result.success(null)
+            }
+
+            "setUserLocation" -> {
+                val args = call.arguments as? Map<*, *>
+                val lat = (args?.get("lat") as? Number)?.toDouble()
+                val lng = (args?.get("lng") as? Number)?.toDouble()
+                if (lat == null || lng == null) {
+                    result.error("bad_args", "setUserLocation requires lat and lng", null)
+                    return
+                }
+                val location = MapsforgeUserLocationLayer.UserLocation(
+                    lat = lat,
+                    lng = lng,
+                    color = parseColor(args?.get("color"), Color.parseColor("#1A73E8")),
+                    ring = parseColor(args?.get("ring"), Color.parseColor("#FFFFFFFF")),
+                    accuracy = (args?.get("accuracy") as? Number)?.toDouble(),
+                )
+                lastUserLocation = location
+                userLocationLayer?.setLocation(location)
+                result.success(null)
+            }
+
+            "clearUserLocation" -> {
+                lastUserLocation = null
+                userLocationLayer?.clear()
                 result.success(null)
             }
 
@@ -235,6 +275,11 @@ class MapsforgeMapPlatformView(
                 // Seed style before Flutter round-trip so labels never flash wrong theme.
                 markers.setStyle(pendingMarkerStyle ?: defaultMarkerStyle(darkTheme))
                 markerLayer = markers
+
+                val userLocation = MapsforgeUserLocationLayer(mapView)
+                // Re-apply the dot after a reload tore down the previous layer.
+                lastUserLocation?.let { userLocation.setLocation(it) }
+                userLocationLayer = userLocation
 
                 emit("mapReady", null)
             } catch (error: Exception) {
@@ -338,6 +383,8 @@ class MapsforgeMapPlatformView(
     }
 
     private fun tearDownLayers() {
+        userLocationLayer?.dispose()
+        userLocationLayer = null
         markerLayer?.dispose()
         markerLayer = null
         detachTileLayer()
