@@ -1,4 +1,3 @@
-import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/location/user_location.dart';
 
 /// App-level view of the device location permission, decoupled from the plugin.
@@ -27,8 +26,11 @@ abstract class LocationRepository {
   /// Triggers the OS permission prompt and returns the resulting status.
   Future<LocationPermissionStatus> requestPermission();
 
-  /// Reads the current position (assumes permission granted + services on).
-  Future<UnionState<UserLocation>> getCurrentPosition();
+  /// Live position updates (assumes permission granted + services on).
+  ///
+  /// Emits a new [UserLocation] as the device moves; errors when the fix is
+  /// lost (e.g. services turned off mid-tracking).
+  Stream<UserLocation> positionStream();
 
   /// Opens the app settings page (for `permanentlyDenied`).
   Future<bool> openAppSettings();

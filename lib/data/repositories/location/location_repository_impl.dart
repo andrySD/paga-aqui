@@ -1,6 +1,4 @@
 import 'package:geolocator/geolocator.dart';
-import 'package:paga_aqui/core/errors/app_error_mapper.dart';
-import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/location/user_location.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 
@@ -21,24 +19,20 @@ class LocationRepositoryImpl implements LocationRepository {
       _map(await Geolocator.requestPermission());
 
   @override
-  Future<UnionState<UserLocation>> getCurrentPosition() async {
-    try {
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-        ),
-      );
-      return UnionState.data(
-        UserLocation(
-          lat: position.latitude,
-          lng: position.longitude,
-          accuracy: position.accuracy,
-        ),
-      );
-    } catch (e) {
-      final appError = appErrorFromObject(e);
-      return UnionState.error(code: appError.code, message: e.toString());
-    }
+  Stream<UserLocation> positionStream() {
+    return Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        // Emit on ~5m moves to follow travel without flooding updates.
+        distanceFilter: 2,
+      ),
+    ).map(
+      (position) => UserLocation(
+        lat: position.latitude,
+        lng: position.longitude,
+        accuracy: position.accuracy,
+      ),
+    );
   }
 
   @override
