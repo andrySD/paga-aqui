@@ -321,6 +321,81 @@ void main() {
     await bloc.close();
   });
 
+  test(
+    'rejects noisier fix after a good one (emulator Routes stop jitter)',
+    () async {
+      final repo = _FakeLocationRepository(
+        checkStatus: LocationPermissionStatus.granted,
+      );
+      final bloc = LocationBloc(repo);
+
+      bloc.add(const LocationEvent.locateRequested());
+      await bloc.stream.firstWhere((s) => s.tracking && s.locate.isLoading);
+
+      // Good street-level fix on "San Anselmo".
+      repo.emitPosition(_loc(lat: 23.10, lng: -82.40, accuracy: 10));
+      await bloc.stream.firstWhere(
+        (s) => s.locate.dataOrNull?.lat == 23.10,
+      );
+
+      // Noisy Routes-stop reading ~1 street east with a huge accuracy halo.
+      // Must NOT yank the blue dot.
+      repo.emitPosition(_loc(lat: 23.1005, lng: -82.399, accuracy: 90));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.locate.dataOrNull?.lat, 23.10);
+      expect(bloc.state.locate.dataOrNull?.lng, -82.40);
+      expect(bloc.state.locate.dataOrNull?.accuracy, 10);
+      await bloc.close();
+    },
+  );
+
+  test('accepts a more accurate fix even when previous was noisy', () async {
+    final repo = _FakeLocationRepository(
+      checkStatus: LocationPermissionStatus.granted,
+    );
+    final bloc = LocationBloc(repo);
+
+    bloc.add(const LocationEvent.locateRequested());
+    await bloc.stream.firstWhere((s) => s.tracking && s.locate.isLoading);
+
+    repo.emitPosition(_loc(lat: 23.10, accuracy: 95));
+    await bloc.stream.firstWhere((s) => s.locate.dataOrNull?.accuracy == 95);
+
+    repo.emitPosition(_loc(lat: 23.11, accuracy: 12));
+    await bloc.stream.firstWhere(
+      (s) =>
+          s.locate.dataOrNull?.lat == 23.11 &&
+          s.locate.dataOrNull?.accuracy == 12,
+    );
+    await bloc.close();
+  });
+
+  test('accepts successive street-level fixes while moving', () async {
+    final repo = _FakeLocationRepository(
+      checkStatus: LocationPermissionStatus.granted,
+    );
+    final bloc = LocationBloc(repo);
+
+    bloc.add(const LocationEvent.locateRequested());
+    await bloc.stream.firstWhere((s) => s.tracking && s.locate.isLoading);
+
+    repo.emitPosition(_loc(lat: 23.10, accuracy: 15));
+    await bloc.stream.firstWhere((s) => s.locate.dataOrNull?.lat == 23.10);
+
+    repo.emitPosition(_loc(lat: 23.1002, accuracy: 18));
+    await bloc.stream.firstWhere((s) => s.locate.dataOrNull?.lat == 23.1002);
+    expect(bloc.state.locate.dataOrNull?.accuracy, 18);
+    await bloc.close();
+  });
+
+  test('shouldAcceptFix keeps first fix and drops worse accuracy', () {
+    const good = UserLocation(lat: 1, lng: 2, accuracy: 12);
+    const noisy = UserLocation(lat: 1.001, lng: 2.001, accuracy: 80);
+    expect(LocationBloc.shouldAcceptFix(good, null), isTrue);
+    expect(LocationBloc.shouldAcceptFix(noisy, good), isFalse);
+    expect(LocationBloc.shouldAcceptFix(good, noisy), isTrue);
+  });
+
   test('promptHandled clears a pending prompt', () async {
     final repo = _FakeLocationRepository(
       checkStatus: LocationPermissionStatus.permanentlyDenied,
