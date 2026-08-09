@@ -212,14 +212,14 @@ class _MapPageState extends State<MapPage> {
         accuracy: location.accuracy,
       );
       if (!mounted) return;
-      // Follow the user: smoothly recenter the camera on every fix. Only the
-      // first fix zooms to street level; later updates keep the user's zoom
-      // and glide (animated) instead of snapping.
+      // First fix: snap instantly to street level (animating the long trip
+      // from the Cuba-wide overview to the user looks like a ~20s fly-over).
+      // Later updates glide so the follow stays smooth.
       await controller.moveTo(
         lat: location.lat,
         lng: location.lng,
         zoom: _followZoomApplied ? null : CubaMapFraming.placeFocusZoom,
-        animate: true,
+        animate: _followZoomApplied,
       );
       _followZoomApplied = true;
     } catch (error, stackTrace) {

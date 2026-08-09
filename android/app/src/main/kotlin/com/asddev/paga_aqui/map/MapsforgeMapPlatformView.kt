@@ -147,9 +147,10 @@ class MapsforgeMapPlatformView(
                 val clampedLng = lng.coerceIn(west, east)
                 val position = mapView.model.mapViewPosition
                 val target = LatLong(clampedLat, clampedLng)
+                val animate = (args?.get("animate") as? Boolean) == true
                 // Animated recenter (live-location follow) glides the camera;
-                // otherwise snap instantly (place focus, deep links, etc.).
-                if ((args?.get("animate") as? Boolean) == true) {
+                // otherwise snap instantly (place focus, first fix, deep links).
+                if (animate) {
                     position.animateTo(target)
                 } else {
                     position.setCenter(target)
@@ -157,7 +158,9 @@ class MapsforgeMapPlatformView(
                 val zoom = (args?.get("zoom") as? Number)?.toDouble()
                 if (zoom != null) {
                     val next = zoom.coerceIn(minZoom.toDouble(), maxZoom.toDouble())
-                    position.setZoom(next, true)
+                    // Match the center: animating a big zoom jump (overview →
+                    // street) would look like a slow fly-over on the first fix.
+                    position.setZoom(next, animate)
                 }
                 result.success(null)
             }
