@@ -12,6 +12,8 @@ import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository_impl.dart';
+import 'package:paga_aqui/data/repositories/location/location_repository.dart';
+import 'package:paga_aqui/data/repositories/location/location_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,6 +49,10 @@ Future<void> initInjection() async {
       di<PlacesProvider>(),
       di<PlacesLocalCache>(),
     ),
+  );
+
+  di.registerLazySingleton<LocationRepository>(
+    LocationRepositoryImpl.new,
   );
 
   di.registerLazySingleton<FavoritesProvider>(FavoritesSupabaseProvider.new);
