@@ -8,6 +8,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.onTileError,
     required this.markerColor,
     required this.markerOutline,
+    required this.userLocation,
+    required this.userLocationRing,
     required this.placeLabelBackground,
     required this.placeLabelForeground,
     required this.modalBarrier,
@@ -37,6 +39,12 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   final Color onTileError;
   final Color markerColor;
   final Color markerOutline;
+
+  /// Filled "blue dot" for the user's current position.
+  final Color userLocation;
+
+  /// Outline ring around the user-location dot (keeps it visible on any tile).
+  final Color userLocationRing;
   final Color placeLabelBackground;
   final Color placeLabelForeground;
   final Color modalBarrier;
@@ -66,6 +74,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     onTileError: Color(0xFF410E0B),
     markerColor: Color(0xFF1E88E5),
     markerOutline: Color(0xFFFFFFFF),
+    userLocation: Color(0xFF1A73E8),
+    userLocationRing: Color(0xFFFFFFFF),
     placeLabelBackground: Color(0xFFFFFFFF),
     placeLabelForeground: Color(0xFF1C1B1F),
     modalBarrier: Color(0x8A000000),
@@ -96,6 +106,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     onTileError: Color(0xFFF9DEDC),
     markerColor: Color(0xFF90CAF9),
     markerOutline: Color(0xFFFFFFFF),
+    userLocation: Color(0xFF8AB4F8),
+    userLocationRing: Color(0xFFFFFFFF),
     placeLabelBackground: Color(0xFF121316),
     placeLabelForeground: Color(0xFFE3E5E8),
     modalBarrier: Color(0x8A000000),
@@ -127,6 +139,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? onTileError,
     Color? markerColor,
     Color? markerOutline,
+    Color? userLocation,
+    Color? userLocationRing,
     Color? placeLabelBackground,
     Color? placeLabelForeground,
     Color? modalBarrier,
@@ -156,6 +170,8 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       onTileError: onTileError ?? this.onTileError,
       markerColor: markerColor ?? this.markerColor,
       markerOutline: markerOutline ?? this.markerOutline,
+      userLocation: userLocation ?? this.userLocation,
+      userLocationRing: userLocationRing ?? this.userLocationRing,
       placeLabelBackground: placeLabelBackground ?? this.placeLabelBackground,
       placeLabelForeground: placeLabelForeground ?? this.placeLabelForeground,
       modalBarrier: modalBarrier ?? this.modalBarrier,
@@ -192,6 +208,9 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       onTileError: Color.lerp(onTileError, other.onTileError, t)!,
       markerColor: Color.lerp(markerColor, other.markerColor, t)!,
       markerOutline: Color.lerp(markerOutline, other.markerOutline, t)!,
+      userLocation: Color.lerp(userLocation, other.userLocation, t)!,
+      userLocationRing:
+          Color.lerp(userLocationRing, other.userLocationRing, t)!,
       placeLabelBackground:
           Color.lerp(placeLabelBackground, other.placeLabelBackground, t)!,
       placeLabelForeground:
