@@ -62,7 +62,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get locationRationaleBody =>
-      'Usamos tu ubicación para centrar el mapa donde estás y ayudarte a registrar un lugar cercano. Solo se usa mientras usas la app.';
+      'Usamos tu ubicación para centrar el mapa donde estás y ayudarte a registrar un lugar cercano.';
 
   @override
   String get locationRationaleContinue => 'Continuar';

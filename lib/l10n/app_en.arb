@@ -16,7 +16,7 @@
   "mapPlaceSaveSuccess": "Place saved.",
   "myLocationTooltip": "My location",
   "locationRationaleTitle": "Use your location",
-  "locationRationaleBody": "We use your location to center the map on where you are and help you add a nearby place. It is only used while you use the app.",
+  "locationRationaleBody": "We use your location to center the map on where you are and help you add a nearby place.",
   "locationRationaleContinue": "Continue",
   "locationPermissionDenied": "Without location permission we can't show your position.",
   "locationPermissionPermanentlyDenied": "Location permission is off. Enable it in Settings to see your position.",

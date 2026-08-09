@@ -197,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationRationaleBody.
   ///
   /// In es, this message translates to:
-  /// **'Usamos tu ubicación para centrar el mapa donde estás y ayudarte a registrar un lugar cercano. Solo se usa mientras usas la app.'**
+  /// **'Usamos tu ubicación para centrar el mapa donde estás y ayudarte a registrar un lugar cercano.'**
   String get locationRationaleBody;
 
   /// No description provided for @locationRationaleContinue.

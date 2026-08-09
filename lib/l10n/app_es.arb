@@ -16,7 +16,7 @@
   "mapPlaceSaveSuccess": "Lugar guardado.",
   "myLocationTooltip": "Mi ubicación",
   "locationRationaleTitle": "Usar tu ubicación",
-  "locationRationaleBody": "Usamos tu ubicación para centrar el mapa donde estás y ayudarte a registrar un lugar cercano. Solo se usa mientras usas la app.",
+  "locationRationaleBody": "Usamos tu ubicación para centrar el mapa donde estás y ayudarte a registrar un lugar cercano.",
   "locationRationaleContinue": "Continuar",
   "locationPermissionDenied": "Sin el permiso de ubicación no podemos mostrar tu posición.",
   "locationPermissionPermanentlyDenied": "El permiso de ubicación está desactivado. Actívalo en Ajustes para ver tu posición.",
