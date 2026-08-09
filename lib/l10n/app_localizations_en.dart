@@ -52,6 +52,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapPlaceSaveSuccess => 'Place saved.';
 
   @override
+  String get myLocationTooltip => 'My location';
+
+  @override
+  String get locationRationaleTitle => 'Use your location';
+
+  @override
+  String get locationRationaleBody =>
+      'We use your location to center the map on where you are and help you add a nearby place. It is only used while you use the app.';
+
+  @override
+  String get locationRationaleContinue => 'Continue';
+
+  @override
+  String get locationPermissionDenied =>
+      'Without location permission we can\'t show your position.';
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'Location permission is off. Enable it in Settings to see your position.';
+
+  @override
+  String get locationServicesDisabled =>
+      'Device location is off. Turn it on to see your position.';
+
+  @override
+  String get locationUnavailable =>
+      'Could not get your location. Please try again.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
   String get createPlaceSheetTitle => 'New place';
 
   @override
