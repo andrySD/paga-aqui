@@ -38,6 +38,9 @@ class _MapPageState extends State<MapPage> {
   Brightness? _lastBrightness;
   Place? _deferredFocusPlace;
   bool _deferredFocusCenter = false;
+  // Zoom to street level only on the first fix; later updates just recenter so
+  // the camera follows without resetting the user's zoom each tick.
+  bool _followZoomApplied = false;
 
   @override
   void dispose() {
@@ -212,10 +215,21 @@ class _MapPageState extends State<MapPage> {
       await controller.moveTo(
         lat: location.lat,
         lng: location.lng,
-        zoom: CubaMapFraming.placeFocusZoom,
+        // Only zoom in on the first fix; keep the user's zoom afterwards.
+        zoom: _followZoomApplied ? null : CubaMapFraming.placeFocusZoom,
       );
+      _followZoomApplied = true;
     } catch (error, stackTrace) {
       debugPrint('Mapsforge setUserLocation failed: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> _clearUserLocation() async {
+    _followZoomApplied = false;
+    try {
+      await _mapController?.clearUserLocation();
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge clearUserLocation failed: $error\n$stackTrace');
     }
   }
 
@@ -427,6 +441,11 @@ class _MapPageState extends State<MapPage> {
             }
           },
         ),
+        BlocListener<LocationBloc, LocationState>(
+          listenWhen: (previous, current) =>
+              previous.tracking && !current.tracking,
+          listener: (context, state) => _clearUserLocation(),
+        ),
       ],
       child: BlocBuilder<MapBloc, MapState>(
         builder: (context, state) {
@@ -568,27 +587,35 @@ class _MapPageState extends State<MapPage> {
                       children: [
                         BlocBuilder<LocationBloc, LocationState>(
                           buildWhen: (previous, current) =>
+                              previous.tracking != current.tracking ||
                               previous.locate.isLoading !=
-                              current.locate.isLoading,
+                                  current.locate.isLoading,
                           builder: (context, locationState) {
-                            final locating = locationState.locate.isLoading;
+                            final tracking = locationState.tracking;
+                            final acquiring = locationState.locate.isLoading;
                             return Tooltip(
                               message: l10n.myLocationTooltip,
                               preferBelow: false,
                               child: FloatingActionButton.small(
                                 heroTag: 'my_location',
-                                onPressed: locating
-                                    ? null
-                                    : () => context.read<LocationBloc>().add(
-                                          const LocationEvent.locateRequested(),
-                                        ),
-                                child: locating
+                                backgroundColor:
+                                    tracking ? colors.userLocation : null,
+                                foregroundColor:
+                                    tracking ? colors.userLocationRing : null,
+                                onPressed: () => context.read<LocationBloc>().add(
+                                      tracking
+                                          ? const LocationEvent.trackingStopped()
+                                          : const LocationEvent.locateRequested(),
+                                    ),
+                                child: acquiring
                                     ? SizedBox(
                                         width: 18,
                                         height: 18,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: colors.markerColor,
+                                          color: tracking
+                                              ? colors.userLocationRing
+                                              : colors.markerColor,
                                         ),
                                       )
                                     : const Icon(Icons.my_location),
