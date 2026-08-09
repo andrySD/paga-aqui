@@ -51,15 +51,20 @@ class MapsforgeMapController {
   }
 
   /// Centers the camera on WGS84 [lat]/[lng], optionally setting [zoom].
+  ///
+  /// When [animate] is true the recenter is smoothly animated (used for live
+  /// location follow) instead of jumping instantly.
   Future<void> moveTo({
     required double lat,
     required double lng,
     double? zoom,
+    bool animate = false,
   }) {
     return _channel.invokeMethod<void>('moveTo', <String, Object?>{
       'lat': lat,
       'lng': lng,
       'zoom': ?zoom,
+      'animate': animate,
     });
   }
 
