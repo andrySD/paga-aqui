@@ -33,8 +33,10 @@ import org.mapsforge.map.reader.MapFile
  * Channel: `com.asddev.paga_aqui/mapsforge_map_<viewId>`
  *
  * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `reload`, `setMarkerStyle`,
- *   `setRenderTheme`, `setUserLocation`, `clearUserLocation`
+ *   `setRenderTheme`, `setUserLocation`, `setUserHeading`, `clearUserLocation`
  * Android → Flutter: `mapReady`, `mapError`, `mapTap`, `markerTap`
+ *
+ * Map rotation is intentionally disabled for now (revisit later).
  */
 class MapsforgeMapPlatformView(
     private val context: Context,
@@ -211,6 +213,7 @@ class MapsforgeMapPlatformView(
                     color = parseColor(args?.get("color"), Color.parseColor("#1A73E8")),
                     ring = parseColor(args?.get("ring"), Color.parseColor("#FFFFFFFF")),
                     accuracy = (args?.get("accuracy") as? Number)?.toDouble(),
+                    heading = (args?.get("heading") as? Number)?.toDouble(),
                 )
                 lastUserLocation = location
                 userLocationLayer?.setLocation(location)
@@ -220,6 +223,20 @@ class MapsforgeMapPlatformView(
             "clearUserLocation" -> {
                 lastUserLocation = null
                 userLocationLayer?.clear()
+                result.success(null)
+            }
+
+            "setUserHeading" -> {
+                val args = call.arguments as? Map<*, *>
+                val heading = (args?.get("heading") as? Number)?.toDouble()
+                val current = lastUserLocation
+                if (current == null) {
+                    result.success(null)
+                    return
+                }
+                val updated = current.copy(heading = heading)
+                lastUserLocation = updated
+                userLocationLayer?.setHeading(heading)
                 result.success(null)
             }
 
@@ -242,6 +259,7 @@ class MapsforgeMapPlatformView(
         mapView.isClickable = true
         mapView.mapScaleBar.isVisible = false
         mapView.setBuiltInZoomControls(false)
+        // Rotation deferred — north-up only until we revisit gesture UX.
         mapView.touchGestureHandler.isRotationEnabled = false
 
         val position = mapView.model.mapViewPosition

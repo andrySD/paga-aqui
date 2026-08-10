@@ -162,4 +162,39 @@ class MapsforgeBridgeContractTest {
         assertTrue(MapsforgeRenderTheme.parseDarkFlag("true"))
         assertFalse(MapsforgeRenderTheme.parseDarkFlag(null))
     }
+
+    @Test
+    fun userLocationPayloadKeepsOptionalHeading() {
+        val withHeading = MapsforgeUserLocationLayer.UserLocation(
+            lat = 23.1,
+            lng = -82.4,
+            color = 0xFF1A73E8.toInt(),
+            ring = -1,
+            accuracy = 12.0,
+            heading = 90.0,
+        )
+        assertEquals(90.0, withHeading.heading!!, 0.0)
+        val withoutHeading = MapsforgeUserLocationLayer.UserLocation(
+            lat = 23.1,
+            lng = -82.4,
+            color = 0xFF1A73E8.toInt(),
+            ring = -1,
+            accuracy = null,
+        )
+        assertEquals(null, withoutHeading.heading)
+    }
+
+    @Test
+    fun headingHelpersNormalizeAndMeasureDelta() {
+        assertEquals(10.0, MapsforgeUserLocationLayer.normalizeDegrees(370.0), 0.0)
+        assertEquals(350.0, MapsforgeUserLocationLayer.normalizeDegrees(-10.0), 0.0)
+        assertEquals(20.0, MapsforgeUserLocationLayer.headingDelta(10.0, 350.0), 0.0)
+        assertEquals(5.0, MapsforgeUserLocationLayer.headingDelta(0.0, 5.0), 0.0)
+    }
+
+    @Test
+    fun userLocationArrowConstantsAreLargerThanDot() {
+        assertTrue(MapsforgeUserLocationLayer.ARROW_DP > MapsforgeUserLocationLayer.DOT_DP)
+        assertTrue(MapsforgeUserLocationLayer.HEADING_BUCKET_DEGREES <= 2)
+    }
 }
