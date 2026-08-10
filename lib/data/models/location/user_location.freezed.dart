@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserLocation {
 
- double get lat; double get lng; double? get accuracy;
+ double get lat; double get lng; double? get accuracy;/// Device/course heading in degrees clockwise from north (0–360).
+/// Null when unavailable (no compass, stationary GPS without course, etc.).
+ double? get heading;
 /// Create a copy of UserLocation
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +28,16 @@ $UserLocationCopyWith<UserLocation> get copyWith => _$UserLocationCopyWithImpl<U
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserLocation&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserLocation&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.heading, heading) || other.heading == heading));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lat,lng,accuracy);
+int get hashCode => Object.hash(runtimeType,lat,lng,accuracy,heading);
 
 @override
 String toString() {
-  return 'UserLocation(lat: $lat, lng: $lng, accuracy: $accuracy)';
+  return 'UserLocation(lat: $lat, lng: $lng, accuracy: $accuracy, heading: $heading)';
 }
 
 
@@ -46,7 +48,7 @@ abstract mixin class $UserLocationCopyWith<$Res>  {
   factory $UserLocationCopyWith(UserLocation value, $Res Function(UserLocation) _then) = _$UserLocationCopyWithImpl;
 @useResult
 $Res call({
- double lat, double lng, double? accuracy
+ double lat, double lng, double? accuracy, double? heading
 });
 
 
@@ -63,11 +65,12 @@ class _$UserLocationCopyWithImpl<$Res>
 
 /// Create a copy of UserLocation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lat = null,Object? lng = null,Object? accuracy = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? lat = null,Object? lng = null,Object? accuracy = freezed,Object? heading = freezed,}) {
   return _then(UserLocation(
 lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
 as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
 as double,accuracy: freezed == accuracy ? _self.accuracy : accuracy // ignore: cast_nullable_to_non_nullable
+as double?,heading: freezed == heading ? _self.heading : heading // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
 }
@@ -153,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double lat,  double lng,  double? accuracy)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double lat,  double lng,  double? accuracy,  double? heading)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserLocation() when $default != null:
-return $default(_that.lat,_that.lng,_that.accuracy);case _:
+return $default(_that.lat,_that.lng,_that.accuracy,_that.heading);case _:
   return orElse();
 
 }
@@ -174,10 +177,10 @@ return $default(_that.lat,_that.lng,_that.accuracy);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double lat,  double lng,  double? accuracy)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double lat,  double lng,  double? accuracy,  double? heading)  $default,) {final _that = this;
 switch (_that) {
 case _UserLocation():
-return $default(_that.lat,_that.lng,_that.accuracy);case _:
+return $default(_that.lat,_that.lng,_that.accuracy,_that.heading);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +197,10 @@ return $default(_that.lat,_that.lng,_that.accuracy);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double lat,  double lng,  double? accuracy)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double lat,  double lng,  double? accuracy,  double? heading)?  $default,) {final _that = this;
 switch (_that) {
 case _UserLocation() when $default != null:
-return $default(_that.lat,_that.lng,_that.accuracy);case _:
+return $default(_that.lat,_that.lng,_that.accuracy,_that.heading);case _:
   return null;
 
 }
@@ -209,12 +212,15 @@ return $default(_that.lat,_that.lng,_that.accuracy);case _:
 
 
 class _UserLocation extends UserLocation {
-  const _UserLocation({required this.lat, required this.lng, this.accuracy}): super._();
+  const _UserLocation({required this.lat, required this.lng, this.accuracy, this.heading}): super._();
   
 
 @override final  double lat;
 @override final  double lng;
 @override final  double? accuracy;
+/// Device/course heading in degrees clockwise from north (0–360).
+/// Null when unavailable (no compass, stationary GPS without course, etc.).
+@override final  double? heading;
 
 /// Create a copy of UserLocation
 /// with the given fields replaced by the non-null parameter values.
@@ -226,16 +232,16 @@ _$UserLocationCopyWith<_UserLocation> get copyWith => __$UserLocationCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserLocation&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserLocation&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.heading, heading) || other.heading == heading));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lat,lng,accuracy);
+int get hashCode => Object.hash(runtimeType,lat,lng,accuracy,heading);
 
 @override
 String toString() {
-  return 'UserLocation(lat: $lat, lng: $lng, accuracy: $accuracy)';
+  return 'UserLocation(lat: $lat, lng: $lng, accuracy: $accuracy, heading: $heading)';
 }
 
 
@@ -246,7 +252,7 @@ abstract mixin class _$UserLocationCopyWith<$Res> implements $UserLocationCopyWi
   factory _$UserLocationCopyWith(_UserLocation value, $Res Function(_UserLocation) _then) = __$UserLocationCopyWithImpl;
 @override @useResult
 $Res call({
- double lat, double lng, double? accuracy
+ double lat, double lng, double? accuracy, double? heading
 });
 
 
@@ -263,11 +269,12 @@ class __$UserLocationCopyWithImpl<$Res>
 
 /// Create a copy of UserLocation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lat = null,Object? lng = null,Object? accuracy = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? lat = null,Object? lng = null,Object? accuracy = freezed,Object? heading = freezed,}) {
   return _then(_UserLocation(
 lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
 as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
 as double,accuracy: freezed == accuracy ? _self.accuracy : accuracy // ignore: cast_nullable_to_non_nullable
+as double?,heading: freezed == heading ? _self.heading : heading // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
 }
