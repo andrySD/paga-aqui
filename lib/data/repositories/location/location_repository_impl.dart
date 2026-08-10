@@ -26,6 +26,8 @@ class LocationRepositoryImpl implements LocationRepository {
         lat: position.latitude,
         lng: position.longitude,
         accuracy: position.accuracy,
+        // GPS course seed only — live arrow heading comes from native sensors.
+        heading: UserLocation.sanitizeHeading(position.heading),
       ),
     );
   }
@@ -36,14 +38,12 @@ class LocationRepositoryImpl implements LocationRepository {
   /// which is often absent on the Cuban devices we target.
   LocationSettings _settings() {
     const accuracy = LocationAccuracy.high;
-    // Emit on ~5m moves to follow travel without flooding updates.
     const distanceFilter = 5;
     if (defaultTargetPlatform == TargetPlatform.android) {
       return AndroidSettings(
         accuracy: accuracy,
         distanceFilter: distanceFilter,
         forceLocationManager: true,
-        // Cap update rate — emulator Routes can spam noisy fixes otherwise.
         intervalDuration: Duration(seconds: 1),
       );
     }

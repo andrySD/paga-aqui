@@ -134,4 +134,37 @@ void main() {
     expect(errorCode, 'mapTileLoadError');
     expect(placeId, 'abc');
   });
+
+  test('setUserLocation includes heading when provided and omits when null',
+      () async {
+    await controller.setUserLocation(
+      lat: 23.1,
+      lng: -82.4,
+      color: 0xFF1A73E8,
+      ring: 0xFFFFFFFF,
+      accuracy: 12,
+      heading: 90,
+    );
+    await controller.setUserLocation(
+      lat: 23.1,
+      lng: -82.4,
+      color: 0xFF1A73E8,
+      ring: 0xFFFFFFFF,
+    );
+
+    expect(log, hasLength(2));
+    expect(log[0].method, 'setUserLocation');
+    expect((log[0].arguments as Map)['heading'], 90);
+    expect((log[0].arguments as Map)['accuracy'], 12);
+    expect((log[1].arguments as Map).containsKey('heading'), isFalse);
+  });
+
+  test('setUserHeading forwards optional heading', () async {
+    await controller.setUserHeading(45);
+    await controller.setUserHeading(null);
+    expect(log, hasLength(2));
+    expect(log[0].method, 'setUserHeading');
+    expect((log[0].arguments as Map)['heading'], 45);
+    expect((log[1].arguments as Map).containsKey('heading'), isFalse);
+  });
 }

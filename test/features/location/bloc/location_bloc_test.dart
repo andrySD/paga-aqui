@@ -412,4 +412,29 @@ void main() {
     expect(bloc.state.prompt, LocationPrompt.none);
     await bloc.close();
   });
+
+  test('forwards GPS course heading on position updates', () async {
+    final repo = _FakeLocationRepository();
+    final bloc = LocationBloc(repo);
+
+    bloc.add(const LocationEvent.locateRequested());
+    await bloc.stream.firstWhere((s) => s.tracking && s.locate.isLoading);
+
+    repo.emitPosition(
+      const UserLocation(lat: 23.1, lng: -82.4, accuracy: 5, heading: 90),
+    );
+    await bloc.stream.firstWhere((s) => s.locate.isData);
+    expect(bloc.state.locate.dataOrNull?.heading, 90);
+    await bloc.close();
+  });
+
+  test('sanitizeHeading drops invalid GPS course values', () {
+    expect(UserLocation.sanitizeHeading(null), isNull);
+    expect(UserLocation.sanitizeHeading(-1), isNull);
+    expect(UserLocation.sanitizeHeading(double.nan), isNull);
+    expect(UserLocation.sanitizeHeading(361), isNull);
+    expect(UserLocation.sanitizeHeading(0), 0);
+    expect(UserLocation.sanitizeHeading(180), 180);
+    expect(UserLocation.sanitizeHeading(360), 360);
+  });
 }

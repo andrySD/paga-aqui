@@ -68,16 +68,19 @@ class MapsforgeMapController {
     });
   }
 
-  /// Shows/moves the user-location "blue dot" at WGS84 [lat]/[lng].
+  /// Shows/moves the user-location marker at WGS84 [lat]/[lng].
   ///
   /// [color]/[ring] are ARGB ints from [AppColorScheme]; [accuracy] (meters)
-  /// draws a translucent accuracy halo when provided.
+  /// draws a translucent accuracy halo when provided. Optional [heading]
+  /// (degrees clockwise from north) renders a directional arrow instead of a
+  /// plain disc.
   Future<void> setUserLocation({
     required double lat,
     required double lng,
     required int color,
     required int ring,
     double? accuracy,
+    double? heading,
   }) {
     return _channel.invokeMethod<void>('setUserLocation', <String, Object?>{
       'lat': lat,
@@ -85,10 +88,18 @@ class MapsforgeMapController {
       'color': color,
       'ring': ring,
       'accuracy': ?accuracy,
+      'heading': ?heading,
     });
   }
 
-  /// Removes the user-location dot (e.g. when the fix is no longer valid).
+  /// Fast path: update only the arrow bearing (skips accuracy-halo rebuild).
+  Future<void> setUserHeading(double? heading) {
+    return _channel.invokeMethod<void>('setUserHeading', <String, Object?>{
+      'heading': ?heading,
+    });
+  }
+
+  /// Removes the user-location marker (e.g. when the fix is no longer valid).
   Future<void> clearUserLocation() =>
       _channel.invokeMethod<void>('clearUserLocation');
 

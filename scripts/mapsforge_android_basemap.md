@@ -85,6 +85,10 @@ If the gate fails, roll back via Git (do **not** ship both basemaps).
 Default: **Texture Layer** (`AndroidView`). Compare Hybrid Composition
 (`PlatformViewLink` + `initSurfaceAndroidView`) only if gestures/jank regress.
 
+User-location arrow heading is driven by Android `SensorManager` inside
+`MapsforgeUserLocationLayer` (not Flutter / MethodChannel), so the arrow stays
+responsive while tracking.
+
 ## Git LFS
 
 ```bash
