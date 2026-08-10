@@ -35,8 +35,6 @@ import org.mapsforge.map.reader.MapFile
  * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `reload`, `setMarkerStyle`,
  *   `setRenderTheme`, `setUserLocation`, `setUserHeading`, `clearUserLocation`
  * Android → Flutter: `mapReady`, `mapError`, `mapTap`, `markerTap`
- *
- * Map rotation is intentionally disabled for now (revisit later).
  */
 class MapsforgeMapPlatformView(
     private val context: Context,
@@ -259,7 +257,6 @@ class MapsforgeMapPlatformView(
         mapView.isClickable = true
         mapView.mapScaleBar.isVisible = false
         mapView.setBuiltInZoomControls(false)
-        // Rotation deferred — north-up only until we revisit gesture UX.
         mapView.touchGestureHandler.isRotationEnabled = false
 
         val position = mapView.model.mapViewPosition
