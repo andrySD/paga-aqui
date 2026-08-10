@@ -41,6 +41,14 @@ class _MapPageState extends State<MapPage> {
   // Zoom to street level only on the first fix; later updates just recenter so
   // the camera follows without resetting the user's zoom each tick.
   bool _followZoomApplied = false;
+  // Last camera-follow coordinates — used so heading-only updates do not call
+  // moveTo (native SensorManager owns continuous arrow rotation).
+  double? _lastFollowLat;
+  double? _lastFollowLng;
+  // Monotonic token: each _showUserLocation bumps it; after an await, if the
+  // token no longer matches this call was superseded and must not touch camera
+  // state (avoids MethodChannel backlog / out-of-order paints).
+  int _locationPaintGeneration = 0;
 
   @override
   void dispose() {
@@ -197,31 +205,43 @@ class _MapPageState extends State<MapPage> {
   Future<void> _showUserLocation(UserLocation location) async {
     final controller = _mapController;
     if (controller == null || !mounted) return;
-    // Static light/dark tokens (see _sendMarkerStyle) so a stale ThemeExtension
-    // cannot paint the dot with the wrong chrome after a live theme switch.
+    // Static light/dark tokens so a stale ThemeExtension cannot paint the
+    // marker with the wrong chrome after a live theme switch.
     final brightness = Theme.of(context).brightness;
     final colors = brightness == Brightness.dark
         ? AppColorScheme.dark
         : AppColorScheme.light;
+    // True when the blue-dot/arrow moved (or first fix). False when only
+    // accuracy/heading changed — then we refresh the marker but keep camera.
+    final latLngChanged = _lastFollowLat != location.lat ||
+        _lastFollowLng != location.lng ||
+        !_followZoomApplied;
+    final generation = ++_locationPaintGeneration;
     try {
+      // heading is GPS course when available (seed). Continuous arrow updates
+      // come from Android SensorManager inside MapsforgeUserLocationLayer.
       await controller.setUserLocation(
         lat: location.lat,
         lng: location.lng,
         color: colors.userLocation.toARGB32(),
         ring: colors.userLocationRing.toARGB32(),
         accuracy: location.accuracy,
+        heading: location.heading,
       );
-      if (!mounted) return;
-      // First fix: snap instantly to street level (animating the long trip
-      // from the Cuba-wide overview to the user looks like a ~20s fly-over).
-      // Later updates glide so the follow stays smooth.
+      // Another location event won while we awaited the channel — bail out.
+      if (!mounted || generation != _locationPaintGeneration) return;
+      if (!latLngChanged) return;
+      // First fix: snap to street level. Later position fixes glide to follow.
       await controller.moveTo(
         lat: location.lat,
         lng: location.lng,
         zoom: _followZoomApplied ? null : CubaMapFraming.placeFocusZoom,
         animate: _followZoomApplied,
       );
+      if (generation != _locationPaintGeneration) return;
       _followZoomApplied = true;
+      _lastFollowLat = location.lat;
+      _lastFollowLng = location.lng;
     } catch (error, stackTrace) {
       debugPrint('Mapsforge setUserLocation failed: $error\n$stackTrace');
     }
@@ -229,6 +249,10 @@ class _MapPageState extends State<MapPage> {
 
   Future<void> _clearUserLocation() async {
     _followZoomApplied = false;
+    _lastFollowLat = null;
+    _lastFollowLng = null;
+    // Invalidate any in-flight _showUserLocation so it cannot re-apply after stop.
+    _locationPaintGeneration++;
     try {
       await _mapController?.clearUserLocation();
     } catch (error, stackTrace) {
@@ -473,9 +497,14 @@ class _MapPageState extends State<MapPage> {
                     ),
                   ),
                 if (state.basemapLoading && !state.basemapError)
-                  ColoredBox(
-                    color: colors.mapLoadingBackground,
-                    child: const Center(child: CircularProgressIndicator()),
+                  // Visual-only overlay: do not absorb hits so pan/pinch on the
+                  // Mapsforge PlatformView underneath still work if the loader
+                  // briefly overlaps the map.
+                  IgnorePointer(
+                    child: ColoredBox(
+                      color: colors.mapLoadingBackground,
+                      child: const Center(child: CircularProgressIndicator()),
+                    ),
                   ),
                 if (state.basemapError)
                   Positioned(
