@@ -14,6 +14,9 @@ part 'location_state.dart';
 /// Drives the "my location" flow: service + permission checks, the mandatory
 /// rationale (shown before the OS prompt), and live position tracking that
 /// follows the user as they move.
+///
+/// Arrow heading is owned by the native Mapsforge layer (device sensors).
+/// Optional GPS [UserLocation.heading] is only a seed until sensors report.
 class LocationBloc extends Bloc<LocationEvent, LocationState> {
   LocationBloc(this._repository) : super(const LocationState()) {
     on<_LocationEventLocateRequested>(_onLocateRequested);
@@ -55,7 +58,6 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
       case LocationPermissionStatus.restricted:
         emit(state.copyWith(prompt: LocationPrompt.denied));
       case LocationPermissionStatus.denied:
-        // Explain why before triggering the OS prompt.
         emit(state.copyWith(prompt: LocationPrompt.rationale));
     }
   }
@@ -64,7 +66,6 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     _LocationEventRationaleAccepted event,
     Emitter<LocationState> emit,
   ) async {
-    // Clear the rationale signal before prompting the OS.
     if (state.prompt != LocationPrompt.none) {
       emit(state.copyWith(prompt: LocationPrompt.none));
     }
@@ -113,21 +114,13 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     _LocationEventPositionChanged event,
     Emitter<LocationState> emit,
   ) {
-    // Ignore late updates that arrive after tracking was stopped.
     if (!state.tracking) return;
     final previous = state.locate.dataOrNull;
-    // Drop noisy GPS readings (common after Android emulator Routes stop:
-    // accuracy balloons and lat/lng wander ~1 block while Extended Controls
-    // still shows the waypoint). Without this the blue dot jumps around.
     if (!_shouldAcceptFix(event.location, previous)) return;
     emit(state.copyWith(locate: UnionState.data(event.location)));
   }
 
   /// Whether [next] should replace the currently shown fix.
-  ///
-  /// Street-level readings are always trusted. Poorer readings only replace
-  /// the current fix when they are clearly more accurate — so a stopped
-  /// Routes playback cannot yank the dot around inside a huge accuracy halo.
   static bool shouldAcceptFix(UserLocation next, UserLocation? previous) {
     if (previous == null) return true;
     final nextAcc = next.accuracy;
@@ -141,8 +134,6 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
   bool _shouldAcceptFix(UserLocation next, UserLocation? previous) =>
       shouldAcceptFix(next, previous);
 
-  /// Fixes at or below this horizontal accuracy (meters) are treated as
-  /// reliable enough to move the blue dot freely.
   static const double _streetLevelAccuracyMeters = 40;
 
   Future<void> _onTrackingFailed(
