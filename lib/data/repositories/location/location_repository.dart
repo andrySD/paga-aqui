@@ -28,8 +28,9 @@ abstract class LocationRepository {
 
   /// Live position updates (assumes permission granted + services on).
   ///
-  /// Emits a new [UserLocation] as the device moves; errors when the fix is
-  /// lost (e.g. services turned off mid-tracking).
+  /// Optional [UserLocation.heading] is GPS course when available (seed for the
+  /// native arrow until device sensors report). Device compass heading is
+  /// owned by the Android Mapsforge layer.
   Stream<UserLocation> positionStream();
 
   /// Opens the app settings page (for `permanentlyDenied`).
