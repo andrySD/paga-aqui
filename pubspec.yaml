@@ -7,6 +7,7 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
+  archive: ^4.0.0
   cryptography: ^2.9.0
   flutter:
     sdk: flutter
@@ -23,6 +24,7 @@ dependencies:
   google_sign_in: ^7.2.0
   intl: ^0.20.2
   json_annotation: ^4.12.0
+  lottie: ^3.5.1
   path_provider: ^2.1.6
   shared_preferences: ^2.5.5
   supabase_flutter: ^2.17.1
@@ -46,6 +48,7 @@ flutter:
   assets:
     - .env
     - assets/images/
+    - assets/onboarding/
   fonts:
     - family: Fraunces
       fonts:
@@ -58,6 +61,7 @@ flutter_gen:
   output: lib/generated/
   integrations:
     flutter_svg: true
+    lottie: true
   assets:
     exclude:
       - .env
