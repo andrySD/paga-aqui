@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/providers/map/map_viewport.dart';
 
 /// Dart side of the per-view Mapsforge MethodChannel.
 class MapsforgeMapController {
@@ -48,6 +49,22 @@ class MapsforgeMapController {
     return _channel.invokeMethod<void>('zoomBy', <String, Object?>{
       'delta': delta,
     });
+  }
+
+  /// Reads the native camera, returning null for any malformed or failed
+  /// platform response.
+  Future<MapViewport?> getCamera() async {
+    try {
+      final raw = await _channel.invokeMethod<Object?>('getCamera');
+      if (raw is! Map) return null;
+      return MapViewport.tryParse(
+        lat: raw['lat'],
+        lng: raw['lng'],
+        zoom: raw['zoom'],
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Centers the camera on WGS84 [lat]/[lng], optionally setting [zoom].
