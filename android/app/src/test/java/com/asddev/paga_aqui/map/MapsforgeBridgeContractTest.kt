@@ -28,6 +28,11 @@ class MapsforgeBridgeContractTest {
     }
 
     @Test
+    fun cameraReadMethodMatchesFlutterContract() {
+        assertEquals("getCamera", MapsforgeMapPlatformView.GET_CAMERA_METHOD)
+    }
+
+    @Test
     fun placeMarkerPayloadKeepsLatLngOrder() {
         val place = MapsforgePlaceMarkerLayer.PlaceMarker(
             id = "p1",

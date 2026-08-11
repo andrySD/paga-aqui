@@ -32,9 +32,13 @@ import org.mapsforge.map.reader.MapFile
  *
  * Channel: `com.asddev.paga_aqui/mapsforge_map_<viewId>`
  *
- * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `reload`, `setMarkerStyle`,
- *   `setRenderTheme`, `setUserLocation`, `setUserHeading`, `clearUserLocation`
+ * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `getCamera`, `reload`,
+ *   `setMarkerStyle`, `setRenderTheme`, `setUserLocation`, `setUserHeading`,
+ *   `clearUserLocation`
  * Android → Flutter: `mapReady`, `mapError`, `mapTap`, `markerTap`
+ *
+ * `getCamera` returns `{lat, lng, zoom}` using the current Mapsforge camera
+ * position after its configured Cuba bounds and zoom limits are applied.
  */
 class MapsforgeMapPlatformView(
     private val context: Context,
@@ -163,6 +167,18 @@ class MapsforgeMapPlatformView(
                     position.setZoom(next, animate)
                 }
                 result.success(null)
+            }
+
+            GET_CAMERA_METHOD -> {
+                val position = mapView.model.mapViewPosition
+                val center = position.getCenter()
+                result.success(
+                    mapOf(
+                        "lat" to center.latitude,
+                        "lng" to center.longitude,
+                        "zoom" to position.getZoom().toDouble(),
+                    ),
+                )
             }
 
             "reload" -> {
@@ -431,5 +447,9 @@ class MapsforgeMapPlatformView(
         val lng = (raw["lng"] as? Number)?.toDouble() ?: return null
         val needsAttention = raw["needsAttention"] as? Boolean ?: false
         return MapsforgePlaceMarkerLayer.PlaceMarker(id, title, lat, lng, needsAttention)
+    }
+
+    companion object {
+        const val GET_CAMERA_METHOD = "getCamera"
     }
 }

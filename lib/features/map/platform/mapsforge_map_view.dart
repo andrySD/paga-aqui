@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:paga_aqui/data/providers/map/map_viewport.dart';
 import 'package:paga_aqui/features/map/data/cuba_map_framing.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
 
@@ -11,10 +12,14 @@ class MapsforgeMapView extends StatefulWidget {
   const MapsforgeMapView({
     required this.onControllerCreated,
     super.key,
+    this.initialViewport,
     this.useHybridComposition = false,
   });
 
   final void Function(MapsforgeMapController controller) onControllerCreated;
+
+  /// Valid saved camera state. Null keeps the default Cuba framing.
+  final MapViewport? initialViewport;
 
   /// When true, uses Hybrid Composition instead of Texture Layer.
   final bool useHybridComposition;
@@ -28,18 +33,21 @@ class MapsforgeMapView extends StatefulWidget {
 class _MapsforgeMapViewState extends State<MapsforgeMapView> {
   MapsforgeMapController? _controller;
 
-  Map<String, dynamic> _creationParams(BuildContext context) => <String, dynamic>{
-        'south': CubaMapFraming.south,
-        'west': CubaMapFraming.west,
-        'north': CubaMapFraming.north,
-        'east': CubaMapFraming.east,
-        'centerLat': CubaMapFraming.centerLat,
-        'centerLng': CubaMapFraming.centerLng,
-        'initialZoom': CubaMapFraming.initialZoom,
-        'minZoom': CubaMapFraming.minZoom,
-        'maxZoom': CubaMapFraming.maxZoom,
-        'dark': Theme.of(context).brightness == Brightness.dark,
-      };
+  Map<String, dynamic> _creationParams(BuildContext context) {
+    final viewport = widget.initialViewport;
+    return <String, dynamic>{
+      'south': CubaMapFraming.south,
+      'west': CubaMapFraming.west,
+      'north': CubaMapFraming.north,
+      'east': CubaMapFraming.east,
+      'centerLat': viewport?.lat ?? CubaMapFraming.centerLat,
+      'centerLng': viewport?.lng ?? CubaMapFraming.centerLng,
+      'initialZoom': viewport?.zoom ?? CubaMapFraming.initialZoom,
+      'minZoom': CubaMapFraming.minZoom,
+      'maxZoom': CubaMapFraming.maxZoom,
+      'dark': Theme.of(context).brightness == Brightness.dark,
+    };
+  }
 
   void _onPlatformViewCreated(int viewId) {
     final controller = MapsforgeMapController(viewId: viewId);

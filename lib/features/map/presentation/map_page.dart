@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/data/models/location/user_location.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/providers/map/map_viewport.dart';
+import 'package:paga_aqui/data/providers/map/map_viewport_local_cache.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
@@ -31,8 +35,10 @@ class MapPage extends StatefulWidget {
   State<MapPage> createState() => _MapPageState();
 }
 
-class _MapPageState extends State<MapPage> {
+class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
   MapsforgeMapController? _mapController;
+  late final MapViewportLocalCache _viewportCache;
+  MapViewport? _initialViewport;
   List<Place> _lastSyncedPlaces = const [];
   bool _markerStyleSent = false;
   Brightness? _lastBrightness;
@@ -51,7 +57,41 @@ class _MapPageState extends State<MapPage> {
   int _locationPaintGeneration = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _viewportCache = di<MapViewportLocalCache>();
+    _initialViewport = _viewportCache.read();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(_persistMapViewport());
+    }
+  }
+
+  Future<void> _persistMapViewport() async {
+    final controller = _mapController;
+    if (controller == null) return;
+
+    try {
+      final viewport = await controller.getCamera();
+      if (viewport == null) return;
+      await _viewportCache.write(viewport);
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge camera persistence failed: $error\n$stackTrace');
+    }
+  }
+
+  @override
   void dispose() {
+    // Route disposal can happen while the app stays foregrounded, so persist
+    // before releasing the native controller as well as on app lifecycle pause.
+    unawaited(_persistMapViewport());
+    WidgetsBinding.instance.removeObserver(this);
     _mapController?.dispose();
     super.dispose();
   }
@@ -481,7 +521,10 @@ class _MapPageState extends State<MapPage> {
             body: Stack(
               children: [
                 if (isAndroid)
-                  MapsforgeMapView(onControllerCreated: _onControllerCreated)
+                  MapsforgeMapView(
+                    initialViewport: _initialViewport,
+                    onControllerCreated: _onControllerCreated,
+                  )
                 else
                   ColoredBox(
                     color: colors.mapLoadingBackground,
