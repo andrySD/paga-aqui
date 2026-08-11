@@ -87,10 +87,10 @@ void main() {
         routes: [
           GoRoute(
             path: OnboardingRoute.path,
-            builder: (_, __) => const Text('onboarding'),
+            builder: (_, _) => const Text('onboarding'),
           ),
-          GoRoute(path: MapRoute.path, builder: (_, __) => const Text('map')),
-          GoRoute(path: AuthRoute.path, builder: (_, __) => const Text('auth')),
+          GoRoute(path: MapRoute.path, builder: (_, _) => const Text('map')),
+          GoRoute(path: AuthRoute.path, builder: (_, _) => const Text('auth')),
         ],
       );
       return MaterialApp.router(routerConfig: router);
