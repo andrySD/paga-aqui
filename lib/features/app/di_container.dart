@@ -6,6 +6,7 @@ import 'package:paga_aqui/data/providers/favorites/favorites_local_cache.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_provider.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/map/map_viewport_local_cache.dart';
+import 'package:paga_aqui/data/providers/onboarding/onboarding_local_cache.dart';
 import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:paga_aqui/data/providers/places/places_supabase_provider.dart';
@@ -15,6 +16,8 @@ import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart'
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository_impl.dart';
+import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
+import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,9 +28,7 @@ Future<void> initInjection() async {
   final prefs = await SharedPreferences.getInstance();
   di.registerSingleton<SharedPreferences>(prefs);
   di.registerLazySingleton<FlutterSecureStorage>(
-    () => const FlutterSecureStorage(
-      aOptions: AndroidOptions(),
-    ),
+    () => const FlutterSecureStorage(aOptions: AndroidOptions()),
   );
   di.registerLazySingleton<PlacesLocalCache>(
     () => PlacesLocalCache(
@@ -41,6 +42,9 @@ Future<void> initInjection() async {
   di.registerLazySingleton<MapViewportLocalCache>(
     () => MapViewportLocalCache(prefs: di<SharedPreferences>()),
   );
+  di.registerLazySingleton<OnboardingLocalCache>(
+    () => OnboardingLocalCache(prefs: di<SharedPreferences>()),
+  );
 
   di.registerLazySingleton<AuthProvider>(AuthSupabaseProvider.new);
   di.registerLazySingleton<AuthRepository>(
@@ -49,14 +53,13 @@ Future<void> initInjection() async {
 
   di.registerLazySingleton<PlacesProvider>(PlacesSupabaseProvider.new);
   di.registerLazySingleton<PlacesRepository>(
-    () => PlacesRepositoryImpl(
-      di<PlacesProvider>(),
-      di<PlacesLocalCache>(),
-    ),
+    () => PlacesRepositoryImpl(di<PlacesProvider>(), di<PlacesLocalCache>()),
   );
 
-  di.registerLazySingleton<LocationRepository>(
-    LocationRepositoryImpl.new,
+  di.registerLazySingleton<LocationRepository>(LocationRepositoryImpl.new);
+
+  di.registerLazySingleton<OnboardingRepository>(
+    () => OnboardingRepositoryImpl(di<OnboardingLocalCache>()),
   );
 
   di.registerLazySingleton<FavoritesProvider>(FavoritesSupabaseProvider.new);
