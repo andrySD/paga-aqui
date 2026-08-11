@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/data/providers/map/map_viewport.dart';
 import 'package:paga_aqui/features/map/data/cuba_map_framing.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
 
@@ -38,6 +39,41 @@ void main() {
       expect(
         inside(CubaLandmark.cienfuegosLat, CubaLandmark.cienfuegosLng),
         isTrue,
+      );
+    });
+
+    test('viewport validation accepts inclusive boundaries', () {
+      expect(
+        MapViewport.tryCreate(
+          lat: CubaMapFraming.south,
+          lng: CubaMapFraming.west,
+          zoom: CubaMapFraming.minZoom,
+        ),
+        isNotNull,
+      );
+      expect(
+        MapViewport.tryCreate(
+          lat: CubaMapFraming.north,
+          lng: CubaMapFraming.east,
+          zoom: CubaMapFraming.maxZoom,
+        ),
+        isNotNull,
+      );
+    });
+
+    test('viewport validation rejects non-finite and out-of-range values', () {
+      expect(
+        MapViewport.tryCreate(lat: double.nan, lng: -79.5, zoom: 6.2),
+        isNull,
+      );
+      expect(
+        MapViewport.tryCreate(lat: 21.5, lng: double.infinity, zoom: 6.2),
+        isNull,
+      );
+      expect(MapViewport.tryCreate(lat: 19.699, lng: -79.5, zoom: 6.2), isNull);
+      expect(
+        MapViewport.tryCreate(lat: 21.5, lng: -79.5, zoom: 21.001),
+        isNull,
       );
     });
   });

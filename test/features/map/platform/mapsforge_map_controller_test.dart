@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/providers/map/map_viewport.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
 
 void main() {
@@ -10,6 +11,8 @@ void main() {
 
   late List<MethodCall> log;
   late MapsforgeMapController controller;
+  Object? cameraResponse;
+  Object? cameraError;
 
   setUp(() {
     log = <MethodCall>[];
@@ -18,6 +21,11 @@ void main() {
       const MethodChannel(channelName),
       (call) async {
         log.add(call);
+        if (call.method == 'getCamera') {
+          final error = cameraError;
+          if (error != null) throw error;
+          return cameraResponse;
+        }
         return null;
       },
     );
@@ -69,6 +77,37 @@ void main() {
     expect((log[1].arguments as Map)['lng'], -82.4);
     expect((log[1].arguments as Map)['zoom'], 15);
     expect((log[3].arguments as Map)['dark'], isTrue);
+  });
+
+  test('getCamera decodes a valid bounded native response', () async {
+    cameraResponse = <String, Object?>{
+      'lat': 23.1136,
+      'lng': -82.3666,
+      'zoom': 17.5,
+    };
+
+    expect(
+      await controller.getCamera(),
+      MapViewport.tryCreate(lat: 23.1136, lng: -82.3666, zoom: 17.5),
+    );
+    expect(log.single.method, 'getCamera');
+  });
+
+  test('getCamera returns null for malformed responses and failures', () async {
+    for (final response in <Object?>[
+      null,
+      <Object?>[],
+      <String, Object?>{'lat': '23.1', 'lng': -82.4, 'zoom': 6.2},
+      <String, Object?>{'lat': 23.1, 'lng': -82.4, 'zoom': double.nan},
+      <String, Object?>{'lat': 23.1, 'lng': -82.4, 'zoom': 22.0},
+    ]) {
+      cameraResponse = response;
+      expect(await controller.getCamera(), isNull, reason: '$response');
+    }
+
+    cameraResponse = null;
+    cameraError = PlatformException(code: 'bridge_failure');
+    expect(await controller.getCamera(), isNull);
   });
 
   test('incoming mapTap preserves lat/lng order', () async {
