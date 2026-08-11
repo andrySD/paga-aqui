@@ -12,10 +12,10 @@ import 'package:paga_aqui/features/onboarding/presentation/onboarding_page.dart'
 import 'package:paga_aqui/l10n/app_localizations.dart';
 
 class _FakeOnboardingRepository implements OnboardingRepository {
-  _FakeOnboardingRepository({this.isCompleted = false, this.markError});
+  _FakeOnboardingRepository({this.markError});
 
   @override
-  bool isCompleted;
+  bool isCompleted = false;
   Object? markError;
   int markCalls = 0;
 
@@ -39,7 +39,7 @@ Widget _wrap({
     routes: [
       GoRoute(
         path: OnboardingRoute.path,
-        pageBuilder: (_, __) => NoTransitionPage<void>(
+        pageBuilder: (_, _) => NoTransitionPage<void>(
           child: BlocProvider.value(
             value: onboardingBloc,
             child: const OnboardingPage(),
@@ -48,7 +48,7 @@ Widget _wrap({
       ),
       GoRoute(
         path: MapRoute.path,
-        pageBuilder: (_, __) =>
+        pageBuilder: (_, _) =>
             const NoTransitionPage<void>(child: Text('map-shell')),
       ),
     ],

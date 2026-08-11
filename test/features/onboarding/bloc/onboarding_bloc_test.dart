@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/features/onboarding/bloc/onboarding_bloc.dart';
+import 'package:paga_aqui/features/onboarding/onboarding_animation_preloader.dart';
 
 class _FakeOnboardingRepository implements OnboardingRepository {
   _FakeOnboardingRepository({
@@ -28,6 +29,25 @@ class _FakeOnboardingRepository implements OnboardingRepository {
       throw markError!;
     }
     isCompleted = true;
+  }
+}
+
+class _FakeAnimationPreloader implements OnboardingAnimationPreloader {
+  _FakeAnimationPreloader({this.preloadDelay, this.preloadError});
+
+  Completer<void>? preloadDelay;
+  Object? preloadError;
+  int preloadCalls = 0;
+
+  @override
+  Future<void> preload() async {
+    preloadCalls++;
+    if (preloadDelay != null) {
+      await preloadDelay!.future;
+    }
+    if (preloadError != null) {
+      throw preloadError!;
+    }
   }
 }
 
@@ -164,6 +184,69 @@ void main() {
     expect(bloc.state.completed, isFalse);
 
     delay.complete();
+    await bloc.stream.firstWhere((s) => s.completed);
+    expect(repo.markCalls, 1);
+    await bloc.close();
+  });
+
+  test('started preloads animations when onboarding is incomplete', () async {
+    final preloader = _FakeAnimationPreloader();
+    final bloc = OnboardingBloc(
+      _FakeOnboardingRepository(),
+      animationPreloader: preloader,
+    );
+
+    bloc.add(const OnboardingEvent.started());
+    await Future<void>.delayed(Duration.zero);
+
+    expect(preloader.preloadCalls, 1);
+    expect(bloc.state.completed, isFalse);
+    await bloc.close();
+  });
+
+  test('already completed does not preload animations', () async {
+    final preloader = _FakeAnimationPreloader();
+    final bloc = OnboardingBloc(
+      _FakeOnboardingRepository(isCompleted: true),
+      animationPreloader: preloader,
+    );
+
+    bloc.add(const OnboardingEvent.started());
+    await bloc.stream.firstWhere((s) => s.completed);
+
+    expect(preloader.preloadCalls, 0);
+    await bloc.close();
+  });
+
+  test('in-flight preload does not block skip', () async {
+    final delay = Completer<void>();
+    final preloader = _FakeAnimationPreloader(preloadDelay: delay);
+    final repo = _FakeOnboardingRepository();
+    final bloc = OnboardingBloc(repo, animationPreloader: preloader);
+
+    bloc.add(const OnboardingEvent.started());
+    await Future<void>.delayed(Duration.zero);
+    expect(preloader.preloadCalls, 1);
+
+    bloc.add(const OnboardingEvent.skipPressed());
+    await bloc.stream.firstWhere((s) => s.completed);
+    expect(repo.markCalls, 1);
+
+    delay.complete();
+    await bloc.close();
+  });
+
+  test('preload failure does not block skip', () async {
+    final preloader = _FakeAnimationPreloader(
+      preloadError: Exception('decode'),
+    );
+    final repo = _FakeOnboardingRepository();
+    final bloc = OnboardingBloc(repo, animationPreloader: preloader);
+
+    bloc.add(const OnboardingEvent.started());
+    await Future<void>.delayed(Duration.zero);
+
+    bloc.add(const OnboardingEvent.skipPressed());
     await bloc.stream.firstWhere((s) => s.completed);
     expect(repo.markCalls, 1);
     await bloc.close();
