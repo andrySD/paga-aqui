@@ -22,13 +22,17 @@ Future<LottieComposition?> decodeDotLottie(List<int> bytes) async {
 
   final composition = LottieComposition.parseJsonBytes(jsonFile.content);
 
-  for (final image in composition.images.values) {
-    final found = _archiveImage(archive, image);
-    if (found == null) continue;
-    image.loadedImage = await _decodeImage(found.content);
-  }
+  await Future.wait([
+    for (final image in composition.images.values) _loadRaster(archive, image),
+  ]);
 
   return composition;
+}
+
+Future<void> _loadRaster(Archive archive, LottieImageAsset image) async {
+  final found = _archiveImage(archive, image);
+  if (found == null) return;
+  image.loadedImage = await _decodeImage(found.content);
 }
 
 ArchiveFile? _firstAnimationJson(Archive archive) {

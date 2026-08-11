@@ -14,6 +14,7 @@ import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
 import 'package:paga_aqui/features/onboarding/bloc/onboarding_bloc.dart';
+import 'package:paga_aqui/features/onboarding/onboarding_animation_preloader.dart';
 import 'package:paga_aqui/features/onboarding/presentation/onboarding_page.dart';
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
 import 'package:paga_aqui/features/profile/my_places/presentation/my_places_page.dart';
@@ -76,9 +77,10 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
     return AppFadeScalePage<void>(
       key: state.pageKey,
       child: BlocProvider(
-        create: (_) =>
-            OnboardingBloc(di<OnboardingRepository>())
-              ..add(const OnboardingEvent.started()),
+        create: (_) => OnboardingBloc(
+          di<OnboardingRepository>(),
+          animationPreloader: di<OnboardingAnimationPreloader>(),
+        )..add(const OnboardingEvent.started()),
         child: const OnboardingPage(),
       ),
     );

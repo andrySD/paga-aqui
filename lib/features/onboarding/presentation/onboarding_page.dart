@@ -159,6 +159,14 @@ class _OnboardingPagerState extends State<_OnboardingPager> {
                   decoder: decodeDotLottie,
                   repeat: true,
                   fit: BoxFit.contain,
+                  frameBuilder: (context, child, composition) {
+                    if (composition != null) return child;
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: context.colorScheme.markerColor,
+                      ),
+                    );
+                  },
                   errorBuilder: (context, error, stackTrace) =>
                       const SizedBox.expand(),
                 ),

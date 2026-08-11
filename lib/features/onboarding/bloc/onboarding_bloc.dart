@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
+import 'package:paga_aqui/features/onboarding/onboarding_animation_preloader.dart';
 
 part 'onboarding_bloc.freezed.dart';
 part 'onboarding_event.dart';
@@ -8,7 +11,11 @@ part 'onboarding_state.dart';
 
 /// First-run carousel: page index and completion persistence.
 class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
-  OnboardingBloc(this._repository) : super(const OnboardingState()) {
+  OnboardingBloc(
+    this._repository, {
+    OnboardingAnimationPreloader? animationPreloader,
+  }) : _animationPreloader = animationPreloader,
+       super(const OnboardingState()) {
     on<_OnboardingEventStarted>(_onStarted);
     on<_OnboardingEventPageChanged>(_onPageChanged);
     on<_OnboardingEventNextPressed>(_onNextPressed);
@@ -20,6 +27,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   static const int pageCount = 4;
 
   final OnboardingRepository _repository;
+  final OnboardingAnimationPreloader? _animationPreloader;
   bool _completing = false;
 
   void _onStarted(
@@ -28,6 +36,16 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   ) {
     if (_repository.isCompleted) {
       emit(state.copyWith(completed: true));
+      return;
+    }
+    unawaited(_preloadAnimations());
+  }
+
+  Future<void> _preloadAnimations() async {
+    try {
+      await _animationPreloader?.preload();
+    } catch (_) {
+      // Pages still load on demand if preload fails.
     }
   }
 

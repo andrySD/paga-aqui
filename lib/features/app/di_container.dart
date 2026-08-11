@@ -18,6 +18,8 @@ import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository_impl.dart';
+import 'package:paga_aqui/features/onboarding/onboarding_animation_preloader.dart';
+import 'package:paga_aqui/features/onboarding/presentation/asset_onboarding_lottie_preloader.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,6 +62,9 @@ Future<void> initInjection() async {
 
   di.registerLazySingleton<OnboardingRepository>(
     () => OnboardingRepositoryImpl(di<OnboardingLocalCache>()),
+  );
+  di.registerLazySingleton<OnboardingAnimationPreloader>(
+    () => const AssetOnboardingLottiePreloader(),
   );
 
   di.registerLazySingleton<FavoritesProvider>(FavoritesSupabaseProvider.new);
