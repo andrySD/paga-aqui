@@ -691,6 +691,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar.'**
   String get errorSessionExpired;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Saltar'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingPage1Title.
+  ///
+  /// In es, this message translates to:
+  /// **'Encuentra dónde pagar'**
+  String get onboardingPage1Title;
+
+  /// No description provided for @onboardingPage1Subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Los lugares que aceptan transferencia están en el mapa.'**
+  String get onboardingPage1Subtitle;
+
+  /// No description provided for @onboardingPage2Title.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mapa colaborativo'**
+  String get onboardingPage2Title;
+
+  /// No description provided for @onboardingPage2Subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cualquiera puede ver los lugares y registrar otros nuevos.'**
+  String get onboardingPage2Subtitle;
+
+  /// No description provided for @onboardingPage3Title.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el mapa para registrar'**
+  String get onboardingPage3Title;
+
+  /// No description provided for @onboardingPage3Subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade un lugar nuevo con un toque.'**
+  String get onboardingPage3Subtitle;
+
+  /// No description provided for @onboardingPage4Title.
+  ///
+  /// In es, this message translates to:
+  /// **'Explora y guarda favoritos'**
+  String get onboardingPage4Title;
+
+  /// No description provided for @onboardingPage4Subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Navega cientos de lugares y marca los que te importan.'**
+  String get onboardingPage4Subtitle;
 }
 
 class _AppLocalizationsDelegate

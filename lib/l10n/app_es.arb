@@ -105,5 +105,16 @@
   "errorGoogleSignInUiUnavailable": "No se pudo mostrar la pantalla de inicio de sesión con Google.",
   "errorUserMismatch": "Esta cuenta de Google no coincide con el usuario esperado.",
   "errorOverRequestRateLimit": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-  "errorSessionExpired": "Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar."
+  "errorSessionExpired": "Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar.",
+  "onboardingSkip": "Saltar",
+  "onboardingNext": "Siguiente",
+  "onboardingGetStarted": "Empezar",
+  "onboardingPage1Title": "Encuentra dónde pagar",
+  "onboardingPage1Subtitle": "Los lugares que aceptan transferencia están en el mapa.",
+  "onboardingPage2Title": "Un mapa colaborativo",
+  "onboardingPage2Subtitle": "Cualquiera puede ver los lugares y registrar otros nuevos.",
+  "onboardingPage3Title": "Toca el mapa para registrar",
+  "onboardingPage3Subtitle": "Añade un lugar nuevo con un toque.",
+  "onboardingPage4Title": "Explora y guarda favoritos",
+  "onboardingPage4Subtitle": "Navega cientos de lugares y marca los que te importan."
 }
