@@ -330,4 +330,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSessionExpired =>
       'Your session expired or needs internet. Sign in again to continue.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingGetStarted => 'Get started';
+
+  @override
+  String get onboardingPage1Title => 'Find where to pay';
+
+  @override
+  String get onboardingPage1Subtitle =>
+      'Places that accept transfers live on the map so you can find where to pay.';
+
+  @override
+  String get onboardingPage2Title => 'A collaborative map';
+
+  @override
+  String get onboardingPage2Subtitle =>
+      'Anyone can see places and register new ones.';
+
+  @override
+  String get onboardingPage3Title => 'Tap the map to register';
+
+  @override
+  String get onboardingPage3Subtitle => 'Add a new place by tapping the map.';
+
+  @override
+  String get onboardingPage4Title => 'Browse and save favorites';
+
+  @override
+  String get onboardingPage4Subtitle =>
+      'Explore hundreds of places and save your favorites.';
 }

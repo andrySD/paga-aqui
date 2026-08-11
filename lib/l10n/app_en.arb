@@ -105,5 +105,16 @@
   "errorGoogleSignInUiUnavailable": "Could not show the Google Sign-In screen.",
   "errorUserMismatch": "This Google account does not match the expected user.",
   "errorOverRequestRateLimit": "Too many attempts. Please wait and try again.",
-  "errorSessionExpired": "Your session expired or needs internet. Sign in again to continue."
+  "errorSessionExpired": "Your session expired or needs internet. Sign in again to continue.",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get started",
+  "onboardingPage1Title": "Find where to pay",
+  "onboardingPage1Subtitle": "Places that accept transfers live on the map so you can find where to pay.",
+  "onboardingPage2Title": "A collaborative map",
+  "onboardingPage2Subtitle": "Anyone can see places and register new ones.",
+  "onboardingPage3Title": "Tap the map to register",
+  "onboardingPage3Subtitle": "Add a new place by tapping the map.",
+  "onboardingPage4Title": "Browse and save favorites",
+  "onboardingPage4Subtitle": "Explore hundreds of places and save your favorites."
 }

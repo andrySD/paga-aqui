@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
+import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
@@ -12,6 +13,9 @@ import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
 import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
+import 'package:paga_aqui/features/onboarding/bloc/onboarding_bloc.dart';
+import 'package:paga_aqui/features/onboarding/onboarding_animation_preloader.dart';
+import 'package:paga_aqui/features/onboarding/presentation/onboarding_page.dart';
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
 import 'package:paga_aqui/features/profile/my_places/presentation/my_places_page.dart';
 import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
@@ -20,20 +24,67 @@ part 'app_routes.g.dart';
 
 /// Root navigator — used by fullscreen routes outside the tab shell
 /// (e.g. [MyPlacesRoute] via `$parentNavigatorKey`).
-final GlobalKey<NavigatorState> rootNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'root');
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'root',
+);
+
+/// First-run gate: incomplete users stay on `/onboarding`; completed users
+/// cannot return there.
+String? resolveOnboardingRedirect({
+  required bool isCompleted,
+  required String matchedLocation,
+}) {
+  final onOnboarding = matchedLocation == OnboardingRoute.path;
+  if (!isCompleted && !onOnboarding) return OnboardingRoute.path;
+  if (isCompleted && onOnboarding) return MapRoute.path;
+  return null;
+}
 
 /// Builds the typed application router.
 GoRouter buildAppRouter({
   String? initialLocation,
   bool debugLogDiagnostics = false,
+  bool Function()? isOnboardingCompleted,
 }) {
+  bool completed() =>
+      isOnboardingCompleted?.call() ?? di<OnboardingRepository>().isCompleted;
+
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     routes: $appRoutes,
-    initialLocation: initialLocation ?? MapRoute.path,
+    initialLocation:
+        initialLocation ?? (completed() ? MapRoute.path : OnboardingRoute.path),
     debugLogDiagnostics: debugLogDiagnostics,
+    redirect: (context, state) => resolveOnboardingRedirect(
+      isCompleted: completed(),
+      matchedLocation: state.matchedLocation,
+    ),
   );
+}
+
+@TypedGoRoute<OnboardingRoute>(
+  path: OnboardingRoute.path,
+  name: OnboardingRoute.name,
+)
+class OnboardingRoute extends GoRouteData with $OnboardingRoute {
+  const OnboardingRoute();
+
+  static const String path = '/onboarding';
+  static const String name = 'onboarding';
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: BlocProvider(
+        create: (_) => OnboardingBloc(
+          di<OnboardingRepository>(),
+          animationPreloader: di<OnboardingAnimationPreloader>(),
+        )..add(const OnboardingEvent.started()),
+        child: const OnboardingPage(),
+      ),
+    );
+  }
 }
 
 @TypedGoRoute<AuthRoute>(path: AuthRoute.path, name: AuthRoute.name)
@@ -45,10 +96,7 @@ class AuthRoute extends GoRouteData with $AuthRoute {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return AppFadeScalePage<void>(
-      key: state.pageKey,
-      child: const AuthPage(),
-    );
+    return AppFadeScalePage<void>(key: state.pageKey, child: const AuthPage());
   }
 }
 
@@ -170,9 +218,7 @@ class _MapTabState extends State<MapTab> {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _bloc),
-        BlocProvider(
-          create: (_) => LocationBloc(di<LocationRepository>()),
-        ),
+        BlocProvider(create: (_) => LocationBloc(di<LocationRepository>())),
       ],
       child: const MapPage(),
     );
@@ -224,16 +270,12 @@ class MyPlacesRoute extends GoRouteData with $MyPlacesRoute {
       child = const ProfilePage();
     } else {
       child = BlocProvider(
-        create: (_) => MyPlacesBloc(
-          repository: di<PlacesRepository>(),
-          userId: userId,
-        )..add(const MyPlacesEvent.started()),
+        create: (_) =>
+            MyPlacesBloc(repository: di<PlacesRepository>(), userId: userId)
+              ..add(const MyPlacesEvent.started()),
         child: const MyPlacesPage(),
       );
     }
-    return AppFadeScalePage<void>(
-      key: state.pageKey,
-      child: child,
-    );
+    return AppFadeScalePage<void>(key: state.pageKey, child: child);
   }
 }

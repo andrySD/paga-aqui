@@ -12,6 +12,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart' as _svg;
+import 'package:lottie/lottie.dart' as _lottie;
 import 'package:vector_graphics/vector_graphics.dart' as _vg;
 
 class $AssetsImagesGen {
@@ -25,8 +26,40 @@ class $AssetsImagesGen {
   List<SvgGenImage> get values => [googleIcon];
 }
 
+class $AssetsOnboardingGen {
+  const $AssetsOnboardingGen();
+
+  /// File path: assets/onboarding/onboarding_01_map_places.lottie
+  LottieGenImage get onboarding01MapPlaces =>
+      const LottieGenImage('assets/onboarding/onboarding_01_map_places.lottie');
+
+  /// File path: assets/onboarding/onboarding_02_collaborative_marker.lottie
+  LottieGenImage get onboarding02CollaborativeMarker => const LottieGenImage(
+    'assets/onboarding/onboarding_02_collaborative_marker.lottie',
+  );
+
+  /// File path: assets/onboarding/onboarding_03_tap_to_register.lottie
+  LottieGenImage get onboarding03TapToRegister => const LottieGenImage(
+    'assets/onboarding/onboarding_03_tap_to_register.lottie',
+  );
+
+  /// File path: assets/onboarding/onboarding_04_places_list_favorites.lottie
+  LottieGenImage get onboarding04PlacesListFavorites => const LottieGenImage(
+    'assets/onboarding/onboarding_04_places_list_favorites.lottie',
+  );
+
+  /// List of all assets
+  List<LottieGenImage> get values => [
+    onboarding01MapPlaces,
+    onboarding02CollaborativeMarker,
+    onboarding03TapToRegister,
+    onboarding04PlacesListFavorites,
+  ];
+}
+
 abstract final class Assets {
   static const $AssetsImagesGen images = $AssetsImagesGen();
+  static const $AssetsOnboardingGen onboarding = $AssetsOnboardingGen();
 }
 
 class SvgGenImage {
@@ -95,6 +128,73 @@ class SvgGenImage {
           (color == null ? null : ColorFilter.mode(color, colorBlendMode)),
       clipBehavior: clipBehavior,
       cacheColorFilter: cacheColorFilter,
+    );
+  }
+
+  String get path => _assetName;
+
+  String get keyName => _assetName;
+}
+
+class LottieGenImage {
+  const LottieGenImage(this._assetName, {this.flavors = const {}});
+
+  final String _assetName;
+  final Set<String> flavors;
+
+  _lottie.LottieBuilder lottie({
+    Animation<double>? controller,
+    bool? animate,
+    _lottie.FrameRate? frameRate,
+    bool? repeat,
+    bool? reverse,
+    _lottie.LottieDelegates? delegates,
+    _lottie.LottieOptions? options,
+    void Function(_lottie.LottieComposition)? onLoaded,
+    _lottie.LottieImageProviderFactory? imageProviderFactory,
+    Key? key,
+    AssetBundle? bundle,
+    Widget Function(BuildContext, Widget, _lottie.LottieComposition?)?
+    frameBuilder,
+    ImageErrorWidgetBuilder? errorBuilder,
+    double? width,
+    double? height,
+    BoxFit? fit,
+    AlignmentGeometry? alignment,
+    String? package,
+    bool? addRepaintBoundary,
+    FilterQuality? filterQuality,
+    void Function(String)? onWarning,
+    _lottie.LottieDecoder? decoder,
+    _lottie.RenderCache? renderCache,
+    bool? backgroundLoading,
+  }) {
+    return _lottie.Lottie.asset(
+      _assetName,
+      controller: controller,
+      animate: animate,
+      frameRate: frameRate,
+      repeat: repeat,
+      reverse: reverse,
+      delegates: delegates,
+      options: options,
+      onLoaded: onLoaded,
+      imageProviderFactory: imageProviderFactory,
+      key: key,
+      bundle: bundle,
+      frameBuilder: frameBuilder,
+      errorBuilder: errorBuilder,
+      width: width,
+      height: height,
+      fit: fit,
+      alignment: alignment,
+      package: package,
+      addRepaintBoundary: addRepaintBoundary,
+      filterQuality: filterQuality,
+      onWarning: onWarning,
+      decoder: decoder,
+      renderCache: renderCache,
+      backgroundLoading: backgroundLoading,
     );
   }
 
