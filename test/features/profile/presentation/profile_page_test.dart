@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
+import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
@@ -14,7 +15,10 @@ import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
+import 'package:paga_aqui/features/profile/contact/contact_us_links.dart';
 import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
+import 'package:paga_aqui/features/profile/presentation/profile_svg_icon.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
@@ -128,15 +132,28 @@ const _optionKeys = [
 ];
 
 const _inertOptionKeys = [
-  Key('profileContact'),
   Key('profileChangeLanguage'),
   Key('profileSetTheme'),
   Key('profileDeleteAccount'),
 ];
 
+class _FakeUrlLauncher implements AppUrlLauncher {
+  final launched = <Uri>[];
+
+  @override
+  Future<bool> canLaunch(Uri uri) async => true;
+
+  @override
+  Future<bool> launch(Uri uri) async {
+    launched.add(uri);
+    return true;
+  }
+}
+
 Widget _wrap({
   required AuthRepository authRepo,
   PlacesRepository? placesRepo,
+  AppUrlLauncher? urlLauncher,
   Locale locale = const Locale('en'),
 }) {
   return MultiBlocProvider(
@@ -164,7 +181,7 @@ Widget _wrap({
         ),
         extensions: const [AppColorScheme.light],
       ),
-      home: const ProfilePage(),
+      home: ProfilePage(urlLauncher: urlLauncher ?? _FakeUrlLauncher()),
     ),
   );
 }
@@ -176,6 +193,12 @@ Future<AppLocalizations> _l10n([Locale locale = const Locale('en')]) {
 ListTile _tile(WidgetTester tester, Key key) {
   return tester.widget<ListTile>(
     find.descendant(of: find.byKey(key), matching: find.byType(ListTile)),
+  );
+}
+
+Finder _findProfileSvg(SvgGenImage asset) {
+  return find.byWidgetPredicate(
+    (widget) => widget is ProfileSvgIcon && widget.asset.path == asset.path,
   );
 }
 
@@ -244,25 +267,64 @@ void main() {
     },
   );
 
-  testWidgets('each profile option has a trailing chevron', (tester) async {
+  testWidgets('each profile option has a trailing navigation icon', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(authRepo: _FakeAuthRepository(user: _user())),
     );
     await tester.pump();
 
-    for (final key in _optionKeys) {
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('profileMyPlaces')),
+        matching: _findProfileSvg(Assets.icons.profileChevronRight),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('profileContact')),
+        matching: _findProfileSvg(Assets.icons.profileChevronRight),
+      ),
+      findsOneWidget,
+    );
+    for (final key in _inertOptionKeys) {
       expect(
         find.descendant(
           of: find.byKey(key),
-          matching: find.byIcon(Icons.chevron_right),
+          matching: _findProfileSvg(Assets.icons.profileChevronRight),
         ),
         findsOneWidget,
       );
     }
   });
 
+  testWidgets('profile leading icons use distinct rounded outline assets', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(authRepo: _FakeAuthRepository(user: _user())),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('profilePersonIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileMyPlacesIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileContactIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileChangeLanguageIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileSetThemeIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileDeleteAccountIcon')), findsOneWidget);
+
+    expect(find.byIcon(Icons.person), findsNothing);
+    expect(find.byIcon(Icons.place_outlined), findsNothing);
+    expect(find.byIcon(Icons.language), findsNothing);
+    expect(find.byIcon(Icons.palette_outlined), findsNothing);
+    expect(find.byIcon(Icons.delete_outline), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+  });
+
   testWidgets(
-    'contact, language, theme, and delete stay unwired and must not sign out',
+    'language, theme, and delete stay unwired and must not sign out',
     (tester) async {
       final authRepo = _FakeAuthRepository(user: _user());
       await tester.pumpWidget(_wrap(authRepo: authRepo));
@@ -278,6 +340,29 @@ void main() {
       expect(find.byType(ProfilePage), findsOneWidget);
       expect(find.byKey(const Key('profileContact')), findsOneWidget);
       expect(find.text('user@example.com'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'contact expands on profile and launches mailto without signing out',
+    (tester) async {
+      final authRepo = _FakeAuthRepository(user: _user());
+      final launcher = _FakeUrlLauncher();
+      final l10n = await _l10n();
+      await tester.pumpWidget(_wrap(authRepo: authRepo, urlLauncher: launcher));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('profileContact')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.profileContactEmail), findsOneWidget);
+      expect(find.text(ContactUsLinks.email), findsNothing);
+
+      await tester.tap(find.byKey(const Key('profileContactEmail')));
+      await tester.pumpAndSettle();
+
+      expect(launcher.launched, [ContactUsLinks.emailUri]);
+      expect(authRepo.signOutCalls, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
     },
   );
 
@@ -377,7 +462,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('profileMyPlaces')),
-          matching: find.byIcon(Icons.chevron_right),
+          matching: _findProfileSvg(Assets.icons.profileChevronRight),
         ),
         findsOneWidget,
       );
