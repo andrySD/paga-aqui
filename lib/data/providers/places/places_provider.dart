@@ -1,5 +1,10 @@
+import 'package:paga_aqui/data/models/place/places_sync_result.dart';
+
 abstract class PlacesProvider {
   Future<List<Map<String, dynamic>>> fetchAll();
+
+  /// Incremental sync: [since] null bootstraps all visible places.
+  Future<PlacesSyncResult> syncSince(DateTime? since);
 
   Future<Map<String, dynamic>> insert({
     required String title,
