@@ -359,9 +359,9 @@ void main() {
     expect(result.data.map((p) => p.id), ['p1']);
     expect(result.data.single.title, 'New');
     expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 2));
-    expect(emitted.where((c) => c is PlacesChangeRemoved), hasLength(1));
-    expect(emitted.where((c) => c is PlacesChangeUpserted), hasLength(1));
-    expect(emitted.where((c) => c is PlacesChangeReplaced), isEmpty);
+    expect(emitted.whereType<PlacesChangeRemoved>(), hasLength(1));
+    expect(emitted.whereType<PlacesChangeUpserted>(), hasLength(1));
+    expect(emitted.whereType<PlacesChangeReplaced>(), isEmpty);
   });
 
   test('sync failure leaves cache and cursor untouched', () async {
