@@ -61,7 +61,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
 
     // Bootstrap: first launch / empty cache — fetch once from remote.
     // Visible list is applied via [PlacesChange.replaced] from the repository.
-    final result = await _repository.fetchAll();
+    final result = await _repository.sync();
     if (result.isError) {
       emit(state.copyWith(placesLoad: result));
       return;
@@ -82,7 +82,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     if (state.placesRefresh.isLoading) return;
 
     emit(state.copyWith(placesRefresh: const UnionState.loading()));
-    final result = await _repository.fetchAll();
+    final result = await _repository.sync();
 
     if (result.isError) {
       // Keep existing places and on-disk cache untouched by failed fetchAll.
