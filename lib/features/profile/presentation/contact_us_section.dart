@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/di_container.dart';
+import 'package:paga_aqui/features/profile/bloc/contact_us_cubit.dart';
+import 'package:paga_aqui/features/profile/presentation/profile_svg_icon.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
+
+/// Expandable Profile row: Contact us → Email / Telegram.
+class ContactUsSection extends StatelessWidget {
+  const ContactUsSection({super.key, AppUrlLauncher? urlLauncher})
+    : _urlLauncher = urlLauncher;
+
+  final AppUrlLauncher? _urlLauncher;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ContactUsCubit(_urlLauncher ?? di<AppUrlLauncher>()),
+      child: const _ContactUsBody(),
+    );
+  }
+}
+
+class _ContactUsBody extends StatelessWidget {
+  const _ContactUsBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final materialColors = Theme.of(context).colorScheme;
+
+    return BlocListener<ContactUsCubit, ContactUsState>(
+      listenWhen: (previous, current) =>
+          previous.launchFailure != current.launchFailure &&
+          current.launchFailure != null,
+      listener: (context, state) {
+        context.showSnackbar(l10n.profileContactLaunchError, isError: true);
+        context.read<ContactUsCubit>().launchFailureHandled();
+      },
+      child: BlocBuilder<ContactUsCubit, ContactUsState>(
+        buildWhen: (previous, current) =>
+            previous.isExpanded != current.isExpanded ||
+            previous.isLaunching != current.isLaunching,
+        builder: (context, state) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                key: const Key('profileContact'),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                leading: ProfileSvgIcon(
+                  key: const Key('profileContactIcon'),
+                  asset: Assets.icons.contactUs,
+                  color: materialColors.primary,
+                ),
+                title: Text(l10n.profileContact),
+                trailing: AnimatedRotation(
+                  // Collapsed: same right chevron as other Profile rows.
+                  // Expanded: rotate 90° clockwise to point down.
+                  turns: state.isExpanded ? 0.25 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  child: ProfileSvgIcon(
+                    key: const Key('profileContactExpandIcon'),
+                    asset: Assets.icons.profileChevronRight,
+                    color: materialColors.onSurfaceVariant,
+                  ),
+                ),
+                onTap: () => context.read<ContactUsCubit>().toggleExpanded(),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeInOut,
+                alignment: Alignment.topCenter,
+                child: state.isExpanded
+                    ? Column(
+                        key: const Key('profileContactOptions'),
+                        children: [
+                          _ContactActionTile(
+                            key: const Key('profileContactEmail'),
+                            iconKey: const Key('profileContactEmailIcon'),
+                            icon: Assets.icons.contactEmail,
+                            title: l10n.profileContactEmail,
+                            enabled: !state.isLaunching,
+                            onTap: () =>
+                                context.read<ContactUsCubit>().openEmail(),
+                          ),
+                          _ContactActionTile(
+                            key: const Key('profileContactTelegram'),
+                            iconKey: const Key('profileContactTelegramIcon'),
+                            icon: Assets.icons.contactTelegram,
+                            title: l10n.profileContactTelegram,
+                            enabled: !state.isLaunching,
+                            onTap: () =>
+                                context.read<ContactUsCubit>().openTelegram(),
+                          ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ContactActionTile extends StatelessWidget {
+  const _ContactActionTile({
+    required this.icon,
+    required this.iconKey,
+    required this.title,
+    required this.onTap,
+    required this.enabled,
+    super.key,
+  });
+
+  final SvgGenImage icon;
+  final Key iconKey;
+  final String title;
+  final VoidCallback onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final materialColors = Theme.of(context).colorScheme;
+
+    return ListTile(
+      enabled: enabled,
+      contentPadding: const EdgeInsets.only(left: 28, right: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      leading: ProfileSvgIcon(
+        key: iconKey,
+        asset: icon,
+        color: materialColors.primary,
+      ),
+      title: Text(title),
+      onTap: enabled ? onTap : null,
+    );
+  }
+}
