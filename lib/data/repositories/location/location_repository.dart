@@ -33,6 +33,9 @@ abstract class LocationRepository {
   /// owned by the Android Mapsforge layer.
   Stream<UserLocation> positionStream();
 
+  /// Gets one current fix (assumes permission granted + services on).
+  Future<UserLocation> currentPosition();
+
   /// Opens the app settings page (for `permanentlyDenied`).
   Future<bool> openAppSettings();
 

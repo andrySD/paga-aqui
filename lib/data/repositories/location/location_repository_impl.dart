@@ -32,6 +32,19 @@ class LocationRepositoryImpl implements LocationRepository {
     );
   }
 
+  @override
+  Future<UserLocation> currentPosition() async {
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: _settings(),
+    );
+    return UserLocation(
+      lat: position.latitude,
+      lng: position.longitude,
+      accuracy: position.accuracy,
+      heading: UserLocation.sanitizeHeading(position.heading),
+    );
+  }
+
   /// On Android, force the raw platform LocationManager (GPS) instead of the
   /// fused provider: fused applies velocity-based smoothing that overshoots by
   /// ~1 block when movement stops, and it depends on Google Play Services,
