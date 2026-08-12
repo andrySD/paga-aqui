@@ -32,9 +32,10 @@ import org.mapsforge.map.reader.MapFile
  *
  * Channel: `com.asddev.paga_aqui/mapsforge_map_<viewId>`
  *
- * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `getCamera`, `reload`,
- *   `setMarkerStyle`, `setRenderTheme`, `setUserLocation`, `setUserHeading`,
- *   `clearUserLocation`
+ * Flutter → Android: `setPlaces`, `setRouteGeometry`, `clearRouteGeometry`,
+ *   `setRouteDestination`, `clearRouteDestination`, `zoomBy`, `moveTo`,
+ *   `getCamera`, `reload`, `setMarkerStyle`, `setRenderTheme`,
+ *   `setUserLocation`, `setUserHeading`, `clearUserLocation`
  * Android → Flutter: `mapReady`, `mapError`, `mapTap`, `markerTap`
  *
  * `getCamera` returns `{lat, lng, zoom}` using the current Mapsforge camera
@@ -58,6 +59,7 @@ class MapsforgeMapPlatformView(
     private var mapFile: MapDataStore? = null
     private var tileCache: TileCache? = null
     private var tileRendererLayer: TileRendererLayer? = null
+    private var routeLayer: MapsforgeRouteLayer? = null
     private var markerLayer: MapsforgePlaceMarkerLayer? = null
     private var userLocationLayer: MapsforgeUserLocationLayer? = null
     private var loadJob: Job? = null
@@ -110,6 +112,40 @@ class MapsforgeMapPlatformView(
                         parsePlaceMarker(raw)
                     },
                 )
+                result.success(null)
+            }
+
+            "setRouteGeometry" -> {
+                val args = call.arguments as? Map<*, *>
+                val color = parseColor(args?.get("color"), Color.parseColor("#1E88E5"))
+                @Suppress("UNCHECKED_CAST")
+                val rawPoints = args?.get("points") as? List<Map<String, Any?>>
+                routeLayer?.setRoute(
+                    rawPoints
+                        ?.mapNotNull { raw -> parseLatLong(raw) }
+                        .orEmpty(),
+                    color,
+                )
+                result.success(null)
+            }
+
+            "clearRouteGeometry" -> {
+                routeLayer?.clear()
+                result.success(null)
+            }
+
+            "setRouteDestination" -> {
+                @Suppress("UNCHECKED_CAST")
+                val raw = call.arguments as? Map<String, Any?>
+                val destination = raw?.let { parsePlaceMarker(it) }
+                if (destination != null) {
+                    markerLayer?.setPlaces(listOf(destination))
+                }
+                result.success(null)
+            }
+
+            "clearRouteDestination" -> {
+                markerLayer?.clear()
                 result.success(null)
             }
 
@@ -299,6 +335,7 @@ class MapsforgeMapPlatformView(
 
                 attachTileLayer(store)
 
+                routeLayer = MapsforgeRouteLayer(mapView)
                 val markers = MapsforgePlaceMarkerLayer(mapView)
                 markers.onMarkerTapped = { placeId ->
                     emit("markerTap", mapOf("placeId" to placeId))
@@ -416,6 +453,8 @@ class MapsforgeMapPlatformView(
     private fun tearDownLayers() {
         userLocationLayer?.dispose()
         userLocationLayer = null
+        routeLayer?.dispose()
+        routeLayer = null
         markerLayer?.dispose()
         markerLayer = null
         detachTileLayer()
@@ -447,6 +486,12 @@ class MapsforgeMapPlatformView(
         val lng = (raw["lng"] as? Number)?.toDouble() ?: return null
         val needsAttention = raw["needsAttention"] as? Boolean ?: false
         return MapsforgePlaceMarkerLayer.PlaceMarker(id, title, lat, lng, needsAttention)
+    }
+
+    private fun parseLatLong(raw: Map<String, Any?>): LatLong? {
+        val lat = (raw["lat"] as? Number)?.toDouble() ?: return null
+        val lng = (raw["lng"] as? Number)?.toDouble() ?: return null
+        return LatLong(lat, lng)
     }
 
     companion object {
