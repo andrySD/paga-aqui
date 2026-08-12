@@ -82,7 +82,7 @@ class MyPlacesBloc extends Bloc<MyPlacesEvent, MyPlacesState> {
   ) async {
     if (state.refresh.isLoading) return;
     emit(state.copyWith(refresh: const UnionState.loading()));
-    final result = await _repository.fetchAll();
+    final result = await _repository.sync();
     if (result.isError) {
       emit(state.copyWith(refresh: result));
       return;
