@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/providers/map/map_viewport.dart';
 
@@ -8,10 +9,10 @@ class MapsforgeMapController {
     required int viewId,
     BinaryMessenger? binaryMessenger,
   }) : _channel = MethodChannel(
-          'com.asddev.paga_aqui/mapsforge_map_$viewId',
-          const StandardMethodCodec(),
-          binaryMessenger,
-        ) {
+         'com.asddev.paga_aqui/mapsforge_map_$viewId',
+         const StandardMethodCodec(),
+         binaryMessenger,
+       ) {
     _channel.setMethodCallHandler(_onMethodCall);
   }
 
@@ -23,11 +24,39 @@ class MapsforgeMapController {
   void Function(String placeId)? onMarkerTap;
 
   Future<void> setPlaces(List<Place> places) {
-    return _channel.invokeMethod<void>(
-      'setPlaces',
-      [for (final place in places) _placePayload(place)],
-    );
+    return _channel.invokeMethod<void>('setPlaces', [
+      for (final place in places) _placePayload(place),
+    ]);
   }
+
+  Future<void> setRouteGeometry(List<LatLng> points, {required int color}) {
+    return _channel.invokeMethod<void>('setRouteGeometry', <String, Object?>{
+      'color': color,
+      'points': [
+        for (final point in points)
+          <String, double>{'lat': point.latitude, 'lng': point.longitude},
+      ],
+    });
+  }
+
+  Future<void> clearRouteGeometry() =>
+      _channel.invokeMethod<void>('clearRouteGeometry');
+
+  Future<void> setRouteDestination({
+    required String title,
+    required double lat,
+    required double lng,
+  }) {
+    return _channel.invokeMethod<void>('setRouteDestination', <String, Object?>{
+      'id': '__route_destination__',
+      'title': title,
+      'lat': lat,
+      'lng': lng,
+    });
+  }
+
+  Future<void> clearRouteDestination() =>
+      _channel.invokeMethod<void>('clearRouteDestination');
 
   Future<void> removePlace(String placeId) {
     return _channel.invokeMethod<void>('removePlace', placeId);
@@ -38,12 +67,12 @@ class MapsforgeMapController {
   }
 
   Map<String, Object?> _placePayload(Place place) => <String, Object?>{
-        'id': place.id,
-        'title': place.title,
-        'lat': place.lat,
-        'lng': place.lng,
-        'needsAttention': place.needsCreatorAttention,
-      };
+    'id': place.id,
+    'title': place.title,
+    'lat': place.lat,
+    'lng': place.lng,
+    'needsAttention': place.needsCreatorAttention,
+  };
 
   Future<void> zoomBy(double delta) {
     return _channel.invokeMethod<void>('zoomBy', <String, Object?>{
