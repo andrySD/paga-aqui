@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:paga_aqui/data/providers/auth/auth_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_local_cache.dart';
@@ -59,6 +60,7 @@ Future<void> initInjection() async {
   );
 
   di.registerLazySingleton<LocationRepository>(LocationRepositoryImpl.new);
+  di.registerLazySingleton<AppUrlLauncher>(UrlLauncherImpl.new);
 
   di.registerLazySingleton<OnboardingRepository>(
     () => OnboardingRepositoryImpl(di<OnboardingLocalCache>()),
