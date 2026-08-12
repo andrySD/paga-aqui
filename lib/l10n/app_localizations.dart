@@ -446,6 +446,24 @@ abstract class AppLocalizations {
   /// **'Contáctenos'**
   String get profileContact;
 
+  /// No description provided for @profileContactEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get profileContactEmail;
+
+  /// No description provided for @profileContactTelegram.
+  ///
+  /// In es, this message translates to:
+  /// **'Telegram'**
+  String get profileContactTelegram;
+
+  /// No description provided for @profileContactLaunchError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la app. Comprueba que tengas correo o Telegram instalado.'**
+  String get profileContactLaunchError;
+
   /// No description provided for @profileChangeLanguage.
   ///
   /// In es, this message translates to:
