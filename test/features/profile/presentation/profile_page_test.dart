@@ -1,0 +1,387 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/core/union_state/union_state.dart';
+import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/models/place/places_change.dart';
+import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
+import 'package:paga_aqui/data/repositories/places/places_repository.dart';
+import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
+import 'package:paga_aqui/features/app/widgets/primary_button.dart';
+import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
+import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
+import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
+import 'package:paga_aqui/l10n/app_localizations.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+
+class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository({this.user, this.signOutDelay});
+
+  supabase.User? user;
+  Completer<UnionState<bool>>? signOutDelay;
+  int signOutCalls = 0;
+
+  @override
+  supabase.Session? get currentSession => null;
+
+  @override
+  supabase.User? get currentUser => user;
+
+  @override
+  Stream<supabase.AuthState> get onAuthStateChange => const Stream.empty();
+
+  @override
+  Future<UnionState<supabase.User>> signInWithGoogle() async =>
+      const UnionState.error(code: 'unused', message: '');
+
+  @override
+  Future<UnionState<bool>> signOut() async {
+    signOutCalls++;
+    if (signOutDelay != null) return signOutDelay!.future;
+    return const UnionState.data(true);
+  }
+}
+
+class _FakePlacesRepository implements PlacesRepository {
+  _FakePlacesRepository([List<Place>? cached]) : cached = cached ?? const [];
+
+  List<Place> cached;
+  final _changes = StreamController<PlacesChange>.broadcast();
+
+  @override
+  Stream<PlacesChange> get changes => _changes.stream;
+
+  @override
+  Future<List<Place>> loadCached() async => List<Place>.from(cached);
+
+  @override
+  bool get isRefreshHintSeen => true;
+
+  @override
+  Future<void> markRefreshHintSeen() async {}
+
+  @override
+  Future<UnionState<List<Place>>> sync() async => const UnionState.empty();
+
+  @override
+  Future<UnionState<List<Place>>> fetchAll() async => const UnionState.empty();
+
+  @override
+  Future<UnionState<Place>> insert({
+    required String title,
+    required String description,
+    required double lat,
+    required double lng,
+  }) async => const UnionState.error(code: 'unused', message: '');
+
+  @override
+  Future<UnionState<Place>> update({
+    required String id,
+    required String title,
+    required String description,
+    required double lat,
+    required double lng,
+  }) async => const UnionState.error(code: 'unused', message: '');
+
+  @override
+  Future<UnionState<Place>> hide(String id) async =>
+      const UnionState.error(code: 'unused', message: '');
+
+  @override
+  Future<UnionState<Place>> report(String placeId) async =>
+      const UnionState.error(code: 'unused', message: '');
+
+  void dispose() => _changes.close();
+}
+
+supabase.User _user({String id = 'u1', String? email = 'user@example.com'}) =>
+    supabase.User(
+      id: id,
+      appMetadata: const {},
+      userMetadata: const {},
+      aud: 'authenticated',
+      createdAt: DateTime.utc(2026, 1, 1).toIso8601String(),
+      email: email,
+    );
+
+Place _place({int reportCount = 11}) => Place(
+  id: 'p1',
+  title: 'Cafe',
+  description: '',
+  lat: 23,
+  lng: -82,
+  createdAt: DateTime.utc(2026, 1, 1),
+  createdBy: 'u1',
+  reportCount: reportCount,
+);
+
+const _optionKeys = [
+  Key('profileMyPlaces'),
+  Key('profileContact'),
+  Key('profileChangeLanguage'),
+  Key('profileSetTheme'),
+  Key('profileDeleteAccount'),
+];
+
+const _inertOptionKeys = [
+  Key('profileContact'),
+  Key('profileChangeLanguage'),
+  Key('profileSetTheme'),
+  Key('profileDeleteAccount'),
+];
+
+Widget _wrap({
+  required AuthRepository authRepo,
+  PlacesRepository? placesRepo,
+  Locale locale = const Locale('en'),
+}) {
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => AuthBloc(authRepo)..add(const AuthEvent.started()),
+      ),
+      BlocProvider(
+        create: (_) =>
+            CreatorAlertsCubit(placesRepo ?? _FakePlacesRepository()),
+      ),
+    ],
+    child: MaterialApp(
+      locale: locale,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColorScheme.light.markerColor,
+        ),
+        extensions: const [AppColorScheme.light],
+      ),
+      home: const ProfilePage(),
+    ),
+  );
+}
+
+Future<AppLocalizations> _l10n([Locale locale = const Locale('en')]) {
+  return AppLocalizations.delegate.load(locale);
+}
+
+ListTile _tile(WidgetTester tester, Key key) {
+  return tester.widget<ListTile>(
+    find.descendant(of: find.byKey(key), matching: find.byType(ListTile)),
+  );
+}
+
+void main() {
+  testWidgets('signed-out profile hides account options and sign-out', (
+    tester,
+  ) async {
+    final l10n = await _l10n();
+    await tester.pumpWidget(_wrap(authRepo: _FakeAuthRepository()));
+    await tester.pump();
+
+    expect(find.text(l10n.profileSignInPrompt), findsOneWidget);
+    expect(find.text(l10n.authSignInTitle), findsOneWidget);
+    expect(find.text(l10n.authSignOut), findsNothing);
+    expect(find.text(l10n.profileContact), findsNothing);
+    expect(find.text('pagaaqui.app@gmail.com'), findsNothing);
+    expect(find.text(l10n.profileChangeLanguage), findsNothing);
+    expect(find.text(l10n.profileSetTheme), findsNothing);
+    expect(find.text(l10n.profileDeleteAccount), findsNothing);
+    expect(find.text(l10n.profileMyPlaces), findsNothing);
+    for (final key in _optionKeys) {
+      expect(find.byKey(key), findsNothing);
+    }
+  });
+
+  testWidgets(
+    'signed-in profile shows contact us, language, theme, delete, then sign-out',
+    (tester) async {
+      final l10n = await _l10n();
+      await tester.pumpWidget(
+        _wrap(authRepo: _FakeAuthRepository(user: _user())),
+      );
+      await tester.pump();
+
+      expect(find.text('user@example.com'), findsOneWidget);
+      expect(find.text(l10n.profileMyPlaces), findsOneWidget);
+      expect(find.text(l10n.profileContact), findsOneWidget);
+      expect(find.text('pagaaqui.app@gmail.com'), findsNothing);
+      expect(find.text(l10n.profileChangeLanguage), findsOneWidget);
+      expect(find.text(l10n.profileSetTheme), findsOneWidget);
+      expect(find.text(l10n.profileDeleteAccount), findsOneWidget);
+      expect(find.text(l10n.authSignOut), findsOneWidget);
+
+      final myPlacesY = tester
+          .getTopLeft(find.byKey(const Key('profileMyPlaces')))
+          .dy;
+      final contactY = tester
+          .getTopLeft(find.byKey(const Key('profileContact')))
+          .dy;
+      final languageY = tester
+          .getTopLeft(find.byKey(const Key('profileChangeLanguage')))
+          .dy;
+      final themeY = tester
+          .getTopLeft(find.byKey(const Key('profileSetTheme')))
+          .dy;
+      final deleteY = tester
+          .getTopLeft(find.byKey(const Key('profileDeleteAccount')))
+          .dy;
+      final signOutY = tester.getTopLeft(find.byType(PrimaryButton)).dy;
+
+      expect(contactY, greaterThan(myPlacesY));
+      expect(languageY, greaterThan(contactY));
+      expect(themeY, greaterThan(languageY));
+      expect(deleteY, greaterThan(themeY));
+      expect(signOutY, greaterThan(deleteY));
+    },
+  );
+
+  testWidgets('each profile option has a trailing chevron', (tester) async {
+    await tester.pumpWidget(
+      _wrap(authRepo: _FakeAuthRepository(user: _user())),
+    );
+    await tester.pump();
+
+    for (final key in _optionKeys) {
+      expect(
+        find.descendant(
+          of: find.byKey(key),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets(
+    'contact, language, theme, and delete stay unwired and must not sign out',
+    (tester) async {
+      final authRepo = _FakeAuthRepository(user: _user());
+      await tester.pumpWidget(_wrap(authRepo: authRepo));
+      await tester.pump();
+
+      for (final key in _inertOptionKeys) {
+        expect(_tile(tester, key).onTap, isNull);
+        await tester.tap(find.byKey(key));
+        await tester.pump();
+      }
+
+      expect(authRepo.signOutCalls, 0);
+      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(find.byKey(const Key('profileContact')), findsOneWidget);
+      expect(find.text('user@example.com'), findsOneWidget);
+    },
+  );
+
+  testWidgets('spanish locale uses localized option labels', (tester) async {
+    const locale = Locale('es');
+    final l10n = await _l10n(locale);
+    await tester.pumpWidget(
+      _wrap(
+        authRepo: _FakeAuthRepository(user: _user()),
+        locale: locale,
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(l10n.profileContact), findsOneWidget);
+    expect(find.text(l10n.profileChangeLanguage), findsOneWidget);
+    expect(find.text(l10n.profileSetTheme), findsOneWidget);
+    expect(find.text(l10n.profileDeleteAccount), findsOneWidget);
+    expect(find.text('Contact us'), findsNothing);
+    expect(find.text('Change language'), findsNothing);
+    expect(find.text('Set theme'), findsNothing);
+    expect(find.text('Delete account'), findsNothing);
+    expect(find.text('pagaaqui.app@gmail.com'), findsNothing);
+  });
+
+  testWidgets('empty user email still shows options without contact address', (
+    tester,
+  ) async {
+    final l10n = await _l10n();
+    await tester.pumpWidget(
+      _wrap(authRepo: _FakeAuthRepository(user: _user(email: null))),
+    );
+    await tester.pump();
+
+    expect(find.text(l10n.profileContact), findsOneWidget);
+    expect(find.text('pagaaqui.app@gmail.com'), findsNothing);
+    expect(find.byKey(const Key('profileDeleteAccount')), findsOneWidget);
+    expect(find.text(l10n.authSignOut), findsOneWidget);
+  });
+
+  testWidgets(
+    'sign-out in flight keeps options visible and ignores inert taps',
+    (tester) async {
+      final delay = Completer<UnionState<bool>>();
+      final authRepo = _FakeAuthRepository(user: _user(), signOutDelay: delay);
+      final l10n = await _l10n();
+      await tester.pumpWidget(_wrap(authRepo: authRepo));
+      await tester.pump();
+
+      await tester.tap(find.text(l10n.authSignOut));
+      await tester.pump();
+
+      expect(authRepo.signOutCalls, 1);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byKey(const Key('profileContact')), findsOneWidget);
+      expect(find.byKey(const Key('profileDeleteAccount')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+      await tester.tap(find.byKey(const Key('profileContact')));
+      await tester.pump();
+      expect(authRepo.signOutCalls, 1);
+
+      delay.complete(const UnionState.data(true));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('profileContact')), findsNothing);
+      expect(find.text(l10n.profileSignInPrompt), findsOneWidget);
+      expect(find.text(l10n.authSignOut), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'attention badge on my places does not drop the trailing chevron',
+    (tester) async {
+      final placesRepo = _FakePlacesRepository([_place()]);
+      await tester.pumpWidget(
+        _wrap(
+          authRepo: _FakeAuthRepository(user: _user()),
+          placesRepo: placesRepo,
+        ),
+      );
+      await tester.pump();
+
+      final cubit = tester
+          .element(find.byType(ProfilePage))
+          .read<CreatorAlertsCubit>();
+      cubit.authChanged(userId: 'u1');
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('profileMyPlaces')),
+          matching: find.byType(AttentionBadge),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('profileMyPlaces')),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsOneWidget,
+      );
+      placesRepo.dispose();
+    },
+  );
+}
