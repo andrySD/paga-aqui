@@ -28,6 +28,7 @@ dependencies:
   path_provider: ^2.1.6
   shared_preferences: ^2.5.5
   supabase_flutter: ^2.17.1
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -47,6 +48,7 @@ flutter:
   generate: true
   assets:
     - .env
+    - assets/icons/
     - assets/images/
     - assets/onboarding/
   fonts:
