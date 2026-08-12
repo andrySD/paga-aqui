@@ -114,7 +114,7 @@ void main() {
     expect(find.byKey(const Key('profileContactOptions')), findsNothing);
   });
 
-  testWidgets('telegram option launches t.me URI', (tester) async {
+  testWidgets('telegram option prefers tg:// app URI', (tester) async {
     final launcher = _FakeUrlLauncher();
     await tester.pumpWidget(_wrap(launcher));
     await tester.pump();
@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.byKey(const Key('profileContactTelegram')));
     await tester.pumpAndSettle();
 
-    expect(launcher.launched, [ContactUsLinks.telegramUri]);
+    expect(launcher.launched, [ContactUsLinks.telegramAppUri]);
   });
 
   testWidgets('launch failure shows snackbar and keeps menu expanded', (

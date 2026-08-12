@@ -26,30 +26,32 @@ class ContactUsCubit extends Cubit<ContactUsState> {
     emit(state.copyWith(isExpanded: false, launchFailure: null));
   }
 
-  Future<void> openEmail() => _open(ContactUsChannel.email);
+  Future<void> openEmail() => _open(
+    ContactUsChannel.email,
+    [ContactUsLinks.emailUri],
+  );
 
-  Future<void> openTelegram() => _open(ContactUsChannel.telegram);
+  /// Prefer the native Telegram app (`tg://`), then fall back to `https://t.me/…`.
+  Future<void> openTelegram() => _open(
+    ContactUsChannel.telegram,
+    [ContactUsLinks.telegramAppUri, ContactUsLinks.telegramWebUri],
+  );
 
   void launchFailureHandled() {
     if (state.launchFailure == null) return;
     emit(state.copyWith(launchFailure: null));
   }
 
-  Future<void> _open(ContactUsChannel channel) async {
+  Future<void> _open(ContactUsChannel channel, List<Uri> uris) async {
     if (state.isLaunching) return;
 
     emit(state.copyWith(isLaunching: true, launchFailure: null));
 
-    final uri = switch (channel) {
-      ContactUsChannel.email => ContactUsLinks.emailUri,
-      ContactUsChannel.telegram => ContactUsLinks.telegramUri,
-    };
-
     var launched = false;
     try {
-      final canLaunch = await _launcher.canLaunch(uri);
-      if (canLaunch) {
-        launched = await _launcher.launch(uri);
+      for (final uri in uris) {
+        launched = await _tryLaunch(uri);
+        if (launched) break;
       }
     } catch (_) {
       launched = false;
@@ -74,5 +76,11 @@ class ContactUsCubit extends Cubit<ContactUsState> {
         launchFailure: channel,
       ),
     );
+  }
+
+  Future<bool> _tryLaunch(Uri uri) async {
+    final canLaunch = await _launcher.canLaunch(uri);
+    if (!canLaunch) return false;
+    return _launcher.launch(uri);
   }
 }

@@ -44,10 +44,14 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
-        <!-- url_launcher: mailto + https (Telegram / browser) on API 30+ -->
+        <!-- url_launcher: mailto, Telegram app (tg), https fallback -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="mailto"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="tg"/>
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW"/>

@@ -10,12 +10,16 @@ class _FakeUrlLauncher implements AppUrlLauncher {
     this.canLaunchResult = true,
     this.launchResult = true,
     this.throwOnLaunch = false,
+    this.canLaunchSchemes,
   });
 
   bool canLaunchResult;
   bool launchResult;
   bool throwOnLaunch;
   Completer<bool>? launchDelay;
+
+  /// When set, [canLaunch] is true only for these schemes (ignores [canLaunchResult]).
+  final Set<String>? canLaunchSchemes;
 
   final launched = <Uri>[];
   int canLaunchCalls = 0;
@@ -24,6 +28,8 @@ class _FakeUrlLauncher implements AppUrlLauncher {
   @override
   Future<bool> canLaunch(Uri uri) async {
     canLaunchCalls++;
+    final schemes = canLaunchSchemes;
+    if (schemes != null) return schemes.contains(uri.scheme);
     return canLaunchResult;
   }
 
@@ -78,14 +84,26 @@ void main() {
     await cubit.close();
   });
 
-  test('openTelegram launches https Telegram URL and collapses', () async {
+  test('openTelegram prefers tg:// app URI and collapses', () async {
     final launcher = _FakeUrlLauncher();
     final cubit = ContactUsCubit(launcher);
 
     await cubit.openTelegram();
 
-    expect(launcher.launched, [ContactUsLinks.telegramUri]);
+    expect(launcher.launched, [ContactUsLinks.telegramAppUri]);
     expect(cubit.state.isExpanded, isFalse);
+    await cubit.close();
+  });
+
+  test('openTelegram falls back to https when tg:// is unavailable', () async {
+    final launcher = _FakeUrlLauncher(canLaunchSchemes: {'https'});
+    final cubit = ContactUsCubit(launcher)..toggleExpanded();
+
+    await cubit.openTelegram();
+
+    expect(launcher.launched, [ContactUsLinks.telegramWebUri]);
+    expect(cubit.state.isExpanded, isFalse);
+    expect(cubit.state.launchFailure, isNull);
     await cubit.close();
   });
 
@@ -102,13 +120,16 @@ void main() {
     await cubit.close();
   });
 
-  test('launch false records telegram failure without collapsing', () async {
+  test('launch false on all Telegram URIs records failure', () async {
     final launcher = _FakeUrlLauncher(launchResult: false);
     final cubit = ContactUsCubit(launcher)..toggleExpanded();
 
     await cubit.openTelegram();
 
-    expect(launcher.launched, [ContactUsLinks.telegramUri]);
+    expect(launcher.launched, [
+      ContactUsLinks.telegramAppUri,
+      ContactUsLinks.telegramWebUri,
+    ]);
     expect(cubit.state.launchFailure, ContactUsChannel.telegram);
     expect(cubit.state.isExpanded, isTrue);
     await cubit.close();
