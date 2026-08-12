@@ -195,6 +195,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileMyPlaces => 'Mis lugares';
 
   @override
+  String get profileContact => 'Contáctenos';
+
+  @override
+  String get profileChangeLanguage => 'Cambiar idioma';
+
+  @override
+  String get profileSetTheme => 'Establecer tema';
+
+  @override
+  String get profileDeleteAccount => 'Eliminar cuenta';
+
+  @override
   String get myPlacesTitle => 'Mis lugares';
 
   @override

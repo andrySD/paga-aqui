@@ -83,47 +83,88 @@ class ProfilePage extends StatelessWidget {
                 BlocSelector<CreatorAlertsCubit, CreatorAlertsState, bool>(
                   selector: (state) => state.hasAttention,
                   builder: (context, hasAttention) {
-                    return ListTile(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      leading: Icon(
-                        Icons.place_outlined,
-                        color: materialColors.primary,
-                      ),
-                      title: Text(l10n.profileMyPlaces),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (hasAttention) ...[
-                            const AttentionBadge(),
-                            const SizedBox(width: 8),
-                          ],
-                          Icon(
-                            Icons.chevron_right,
-                            color: materialColors.onSurfaceVariant,
-                          ),
-                        ],
-                      ),
+                    return _ProfileOptionTile(
+                      key: const Key('profileMyPlaces'),
+                      icon: Icons.place_outlined,
+                      title: l10n.profileMyPlaces,
+                      trailingExtra: hasAttention
+                          ? const AttentionBadge()
+                          : null,
                       onTap: () => const MyPlacesRoute().push(context),
                     );
                   },
+                ),
+                _ProfileOptionTile(
+                  key: const Key('profileContact'),
+                  icon: Icons.mail_outline,
+                  title: l10n.profileContact,
+                ),
+                _ProfileOptionTile(
+                  key: const Key('profileChangeLanguage'),
+                  icon: Icons.language,
+                  title: l10n.profileChangeLanguage,
+                ),
+                _ProfileOptionTile(
+                  key: const Key('profileSetTheme'),
+                  icon: Icons.palette_outlined,
+                  title: l10n.profileSetTheme,
+                ),
+                _ProfileOptionTile(
+                  key: const Key('profileDeleteAccount'),
+                  icon: Icons.delete_outline,
+                  title: l10n.profileDeleteAccount,
                 ),
                 const SizedBox(height: 32),
                 PrimaryButton(
                   label: l10n.authSignOut,
                   isLoading: state.isActionLoading,
                   onPressed: () => context.read<AuthBloc>().add(
-                        const AuthEvent.signOutPressed(),
-                      ),
+                    const AuthEvent.signOutPressed(),
+                  ),
                 ),
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _ProfileOptionTile extends StatelessWidget {
+  const _ProfileOptionTile({
+    required this.icon,
+    required this.title,
+    super.key,
+    this.trailingExtra,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget? trailingExtra;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final materialColors = Theme.of(context).colorScheme;
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      leading: Icon(icon, color: materialColors.primary),
+      title: Text(title),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (trailingExtra != null) ...[
+            trailingExtra!,
+            const SizedBox(width: 8),
+          ],
+          Icon(Icons.chevron_right, color: materialColors.onSurfaceVariant),
+        ],
+      ),
+      onTap: onTap,
     );
   }
 }

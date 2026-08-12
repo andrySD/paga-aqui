@@ -190,6 +190,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMyPlaces => 'My places';
 
   @override
+  String get profileContact => 'Contact us';
+
+  @override
+  String get profileChangeLanguage => 'Change language';
+
+  @override
+  String get profileSetTheme => 'Set theme';
+
+  @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
   String get myPlacesTitle => 'My places';
 
   @override

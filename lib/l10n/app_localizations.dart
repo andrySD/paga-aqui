@@ -440,6 +440,30 @@ abstract class AppLocalizations {
   /// **'Mis lugares'**
   String get profileMyPlaces;
 
+  /// No description provided for @profileContact.
+  ///
+  /// In es, this message translates to:
+  /// **'Contáctenos'**
+  String get profileContact;
+
+  /// No description provided for @profileChangeLanguage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar idioma'**
+  String get profileChangeLanguage;
+
+  /// No description provided for @profileSetTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Establecer tema'**
+  String get profileSetTheme;
+
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get profileDeleteAccount;
+
   /// No description provided for @myPlacesTitle.
   ///
   /// In es, this message translates to:
