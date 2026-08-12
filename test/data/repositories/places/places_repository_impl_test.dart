@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
+import 'package:paga_aqui/data/models/place/places_sync_result.dart';
 import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository_impl.dart';
@@ -11,7 +13,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _FakeProvider implements PlacesProvider {
   final Map<String, Map<String, dynamic>> rows = {};
   Exception? reportError;
+  Exception? syncError;
   final Set<String> reportedBy = {};
+  DateTime? lastSyncSince;
+  PlacesSyncResult Function(DateTime? since)? syncHandler;
+
+  Place _placeFromRow(Map<String, dynamic> row) => Place.fromJson(row);
+
+  @override
+  Future<PlacesSyncResult> syncSince(DateTime? since) async {
+    lastSyncSince = since;
+    if (syncError != null) throw syncError!;
+    if (syncHandler != null) return syncHandler!(since);
+
+    if (since == null) {
+      final upserts = rows.values
+          .where((r) => r['is_hidden'] != true)
+          .map(_placeFromRow)
+          .toList(growable: false);
+      return PlacesSyncResult(
+        upserts: upserts,
+        deletedIds: const [],
+        serverTime: DateTime.utc(2026, 3, 1),
+      );
+    }
+
+    return PlacesSyncResult(
+      upserts: const [],
+      deletedIds: const [],
+      serverTime: DateTime.utc(2026, 3, 2),
+    );
+  }
 
   @override
   Future<List<Map<String, dynamic>>> fetchAll() async => rows.values
@@ -252,5 +284,104 @@ void main() {
     expect(result.data.reportCount, 0);
     expect(result.data.reportThresholdAt, isNull);
     expect(result.data.needsCreatorAttention, isFalse);
+  });
+
+  test('bootstrap sync replaces cache, sets cursor, emits replaced', () async {
+    provider.rows['p1'] = {
+      'id': 'p1',
+      'title': 'Remote',
+      'description': 'd',
+      'lat': 1.0,
+      'lng': 2.0,
+      'created_at': DateTime.utc(2026, 1, 1).toIso8601String(),
+      'created_by': 'u1',
+      'is_hidden': false,
+      'report_count': 0,
+    };
+
+    final changes = repo.changes.take(1).toList();
+    final result = await repo.sync();
+    final emitted = await changes;
+
+    expect(result.isData, isTrue);
+    expect(result.data.single.title, 'Remote');
+    expect(provider.lastSyncSince, isNull);
+    expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 1));
+    expect(
+      emitted.single,
+      isA<PlacesChangeReplaced>()
+          .having((c) => c.places.single.id, 'id', 'p1'),
+    );
+  });
+
+  test('incremental sync merges upserts and deletions without full replace',
+      () async {
+    await cache.write([
+      Place(
+        id: 'p1',
+        title: 'Old',
+        description: 'd',
+        lat: 1,
+        lng: 2,
+        createdAt: DateTime.utc(2026, 1, 1),
+      ),
+      Place(
+        id: 'p2',
+        title: 'Keep',
+        description: 'd',
+        lat: 1,
+        lng: 2,
+        createdAt: DateTime.utc(2026, 1, 2),
+      ),
+    ]);
+    await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+
+    provider.syncHandler = (_) => PlacesSyncResult(
+          upserts: [
+            Place(
+              id: 'p1',
+              title: 'New',
+              description: 'd',
+              lat: 1,
+              lng: 2,
+              createdAt: DateTime.utc(2026, 1, 1),
+            ),
+          ],
+          deletedIds: const ['p2'],
+          serverTime: DateTime.utc(2026, 3, 2),
+        );
+
+    final changes = repo.changes.take(2).toList();
+    final result = await repo.sync();
+    final emitted = await changes;
+
+    expect(result.isData, isTrue);
+    expect(result.data.map((p) => p.id), ['p1']);
+    expect(result.data.single.title, 'New');
+    expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 2));
+    expect(emitted.whereType<PlacesChangeRemoved>(), hasLength(1));
+    expect(emitted.whereType<PlacesChangeUpserted>(), hasLength(1));
+    expect(emitted.whereType<PlacesChangeReplaced>(), isEmpty);
+  });
+
+  test('sync failure leaves cache and cursor untouched', () async {
+    await cache.write([
+      Place(
+        id: 'p1',
+        title: 'Cached',
+        description: 'd',
+        lat: 1,
+        lng: 2,
+        createdAt: DateTime.utc(2026, 1, 1),
+      ),
+    ]);
+    await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+    provider.syncError = Exception('offline');
+
+    final result = await repo.sync();
+
+    expect(result.isError, isTrue);
+    expect((await cache.read()).single.title, 'Cached');
+    expect(cache.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
   });
 }

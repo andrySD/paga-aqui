@@ -29,6 +29,9 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<void> markRefreshHintSeen() async {}
 
   @override
+  Future<UnionState<List<Place>>> sync() => fetchAll();
+
+  @override
   Future<UnionState<List<Place>>> fetchAll() async {
     final visible = cached.where((p) => !p.isHidden).toList(growable: false);
     _changes.add(PlacesChange.replaced(places: visible));

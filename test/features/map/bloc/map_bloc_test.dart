@@ -12,12 +12,15 @@ class _FakePlacesRepository implements PlacesRepository {
     List<Place> cached = const [],
     this.fetchResult,
     this.fetchShouldFail = false,
+    this.syncShouldFail = false,
   }) : cached = List<Place>.from(cached);
 
   List<Place> cached;
   UnionState<List<Place>>? fetchResult;
   bool fetchShouldFail;
+  bool syncShouldFail;
   int fetchAllCalls = 0;
+  int syncCalls = 0;
   bool hintSeen = false;
   final _changes = StreamController<PlacesChange>.broadcast();
 
@@ -50,6 +53,15 @@ class _FakePlacesRepository implements PlacesRepository {
   @override
   Future<void> markRefreshHintSeen() async {
     hintSeen = true;
+  }
+
+  @override
+  Future<UnionState<List<Place>>> sync() async {
+    syncCalls++;
+    if (syncShouldFail) {
+      return const UnionState.error(code: 'networkFailed', message: 'offline');
+    }
+    return fetchAll();
   }
 
   @override
@@ -230,7 +242,7 @@ void main() {
       ),
     );
     await Future<void>.delayed(Duration.zero);
-    expect(repo.fetchAllCalls, 0);
+    expect(repo.syncCalls, 0);
     await bloc.close();
   });
 
@@ -245,7 +257,7 @@ void main() {
     await bloc.stream.firstWhere(
       (s) => s.placesLoad.isData && s.places.length == 1,
     );
-    expect(repo.fetchAllCalls, 1);
+    expect(repo.syncCalls, 1);
     expect(bloc.state.places.single.id, 'remote');
     await bloc.close();
   });
@@ -278,6 +290,7 @@ void main() {
     final repo = _FakePlacesRepository(
       cached: initial,
       fetchShouldFail: true,
+      syncShouldFail: true,
     );
     final bloc = MapBloc(repo);
     bloc.add(const MapEvent.started());

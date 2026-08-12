@@ -1,4 +1,5 @@
 import 'package:paga_aqui/core/errors/app_error.dart';
+import 'package:paga_aqui/data/models/place/places_sync_result.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,6 +11,18 @@ class PlacesSupabaseProvider implements PlacesProvider {
 
   static const _table = 'places';
   static const _reportsTable = 'place_reports';
+
+  @override
+  Future<PlacesSyncResult> syncSince(DateTime? since) async {
+    final params = since == null
+        ? <String, dynamic>{}
+        : <String, dynamic>{'since': since.toUtc().toIso8601String()};
+    final raw = await _client.rpc('sync_places', params: params);
+    if (raw is! Map) {
+      throw const FormatException('sync_places returned unexpected shape');
+    }
+    return PlacesSyncResult.fromJson(Map<String, dynamic>.from(raw));
+  }
 
   @override
   Future<List<Map<String, dynamic>>> fetchAll() async {

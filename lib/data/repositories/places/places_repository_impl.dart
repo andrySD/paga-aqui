@@ -28,19 +28,44 @@ class PlacesRepositoryImpl implements PlacesRepository {
   Future<void> markRefreshHintSeen() => _localCache.markRefreshHintSeen();
 
   @override
-  Future<UnionState<List<Place>>> fetchAll() async {
+  Future<UnionState<List<Place>>> fetchAll() => sync();
+
+  @override
+  Future<UnionState<List<Place>>> sync() async {
     try {
-      final rows = await _provider.fetchAll();
-      final places = rows
-          .map(Place.fromJson)
+      final cursor = _localCache.readLastSyncedAt();
+      final result = await _provider.syncSince(cursor);
+      final visibleUpserts = result.upserts
           .where((p) => !p.isHidden)
           .toList(growable: false);
-      await _localCache.write(places);
-      _changesController.add(PlacesChange.replaced(places: places));
-      if (places.isEmpty) {
+
+      final List<Place> merged;
+      if (cursor == null) {
+        merged = visibleUpserts;
+        await _localCache.write(merged);
+      } else {
+        merged = await _localCache.applySyncDelta(
+          upserts: visibleUpserts,
+          deletedIds: result.deletedIds,
+        );
+      }
+      await _localCache.writeLastSyncedAt(result.serverTime);
+
+      if (cursor == null) {
+        _changesController.add(PlacesChange.replaced(places: merged));
+      } else {
+        for (final id in result.deletedIds) {
+          _changesController.add(PlacesChange.removed(placeId: id));
+        }
+        for (final place in visibleUpserts) {
+          _changesController.add(PlacesChange.upserted(place: place));
+        }
+      }
+
+      if (merged.isEmpty) {
         return const UnionState.empty();
       }
-      return UnionState.data(places);
+      return UnionState.data(merged);
     } catch (e) {
       final appError = appErrorFromObject(e);
       return UnionState.error(code: appError.code, message: e.toString());

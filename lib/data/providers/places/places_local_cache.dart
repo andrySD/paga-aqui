@@ -30,6 +30,7 @@ class PlacesLocalCache {
   static const _aesKeyStorageKey = 'places_aes_key';
   static const _cacheFileName = 'places_cache.enc';
   static const _hintSeenPrefsKey = 'places_refresh_hint_seen';
+  static const _lastSyncedAtPrefsKey = 'places_last_synced_at';
 
   final FlutterSecureStorage _secureStorage;
   final SharedPreferences _prefs;
@@ -129,6 +130,46 @@ class PlacesLocalCache {
       place,
     ];
     await write(next);
+  }
+
+  /// Last successful server sync cursor, or null before first sync.
+  DateTime? readLastSyncedAt() {
+    final raw = _prefs.getString(_lastSyncedAtPrefsKey);
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.parse(raw).toUtc();
+  }
+
+  Future<void> writeLastSyncedAt(DateTime? value) async {
+    if (value == null) {
+      await _prefs.remove(_lastSyncedAtPrefsKey);
+      return;
+    }
+    await _prefs.setString(
+      _lastSyncedAtPrefsKey,
+      value.toUtc().toIso8601String(),
+    );
+  }
+
+  /// Merges [upserts] by id and removes [deletedIds], persisting the result.
+  Future<List<Place>> applySyncDelta({
+    required List<Place> upserts,
+    required List<String> deletedIds,
+  }) async {
+    final deleted = deletedIds.toSet();
+    var next = <Place>[
+      for (final p in await read())
+        if (!deleted.contains(p.id)) p,
+    ];
+    for (final place in upserts) {
+      next = [
+        for (final p in next)
+          if (p.id != place.id) p,
+        place,
+      ];
+    }
+    final visible = next.where((p) => !p.isHidden).toList(growable: false);
+    await write(visible);
+    return visible;
   }
 
   bool get isRefreshHintSeen => _prefs.getBool(_hintSeenPrefsKey) ?? false;

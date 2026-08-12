@@ -14,6 +14,7 @@ abstract class Place with _$Place {
     required double lat,
     required double lng,
     @JsonKey(name: 'created_at') required DateTime createdAt,
+    @JsonKey(name: 'updated_at') DateTime? updatedAt,
     @JsonKey(name: 'created_by') String? createdBy,
     @JsonKey(name: 'is_hidden') @Default(false) bool isHidden,
     @JsonKey(name: 'report_count') @Default(0) int reportCount,

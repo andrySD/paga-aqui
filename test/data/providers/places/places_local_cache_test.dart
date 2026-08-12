@@ -96,4 +96,27 @@ void main() {
     await cache.markRefreshHintSeen();
     expect(cache.isRefreshHintSeen, isTrue);
   });
+
+  test('lastSyncedAt round-trip', () async {
+    expect(cache.readLastSyncedAt(), isNull);
+    final ts = DateTime.utc(2026, 3, 1, 12);
+    await cache.writeLastSyncedAt(ts);
+    expect(cache.readLastSyncedAt(), ts);
+    await cache.writeLastSyncedAt(null);
+    expect(cache.readLastSyncedAt(), isNull);
+  });
+
+  test('applySyncDelta upserts, deletes, and drops hidden rows', () async {
+    await cache.write([place(1), place(2)]);
+    await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+
+    final merged = await cache.applySyncDelta(
+      upserts: [place(1).copyWith(title: 'Updated'), place(3)],
+      deletedIds: const ['id-2'],
+    );
+
+    expect(merged.map((p) => p.id), ['id-1', 'id-3']);
+    expect(merged.first.title, 'Updated');
+    expect((await cache.read()).map((p) => p.id), ['id-1', 'id-3']);
+  });
 }
