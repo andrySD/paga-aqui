@@ -9,6 +9,7 @@ part of 'app_routes.dart';
 List<RouteBase> get $appRoutes => [
   $onboardingRoute,
   $authRoute,
+  $directionsRoute,
   $appShellRouteData,
 ];
 
@@ -52,6 +53,49 @@ mixin $AuthRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/auth');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $directionsRoute => GoRouteData.$route(
+  path: '/directions',
+  name: 'directions',
+  hasOverriddenOnExit: false,
+  parentNavigatorKey: DirectionsRoute.$parentNavigatorKey,
+  factory: $DirectionsRoute._fromState,
+);
+
+mixin $DirectionsRoute on GoRouteData {
+  static DirectionsRoute _fromState(GoRouterState state) => DirectionsRoute(
+    placeId: state.uri.queryParameters['place-id']!,
+    placeTitle: state.uri.queryParameters['place-title']!,
+    destinationLat: double.parse(state.uri.queryParameters['destination-lat']!),
+    destinationLng: double.parse(state.uri.queryParameters['destination-lng']!),
+  );
+
+  DirectionsRoute get _self => this as DirectionsRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/directions',
+    queryParams: {
+      'place-id': _self.placeId,
+      'place-title': _self.placeTitle,
+      'destination-lat': _self.destinationLat.toString(),
+      'destination-lng': _self.destinationLng.toString(),
+    },
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

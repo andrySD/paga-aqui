@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
@@ -19,6 +20,7 @@ import 'package:paga_aqui/features/onboarding/presentation/onboarding_page.dart'
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
 import 'package:paga_aqui/features/profile/my_places/presentation/my_places_page.dart';
 import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
+import 'package:paga_aqui/features/routing/presentation/directions_page.dart';
 
 part 'app_routes.g.dart';
 
@@ -97,6 +99,39 @@ class AuthRoute extends GoRouteData with $AuthRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return AppFadeScalePage<void>(key: state.pageKey, child: const AuthPage());
+  }
+}
+
+@TypedGoRoute<DirectionsRoute>(
+  path: DirectionsRoute.path,
+  name: DirectionsRoute.name,
+)
+class DirectionsRoute extends GoRouteData with $DirectionsRoute {
+  const DirectionsRoute({
+    required this.placeId,
+    required this.placeTitle,
+    required this.destinationLat,
+    required this.destinationLng,
+  });
+
+  final String placeId;
+  final String placeTitle;
+  final double destinationLat;
+  final double destinationLng;
+
+  static const String path = '/directions';
+  static const String name = 'directions';
+  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: DirectionsPage(
+        placeTitle: placeTitle,
+        destination: LatLng(destinationLat, destinationLng),
+      ),
+    );
   }
 }
 
