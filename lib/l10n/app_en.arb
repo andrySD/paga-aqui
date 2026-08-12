@@ -91,6 +91,49 @@
   "reportOwnPlace": "You cannot report your own place.",
   "reportAlreadyReported": "You already reported this place.",
   "reportError": "Could not send the report.",
+  "getDirections": "Get directions",
+  "directionsTitle": "Directions",
+  "directionsLoading": "Calculating route...",
+  "directionsError": "Could not calculate a route. Please try again.",
+  "directionsNoRoute": "No route could be found to this place.",
+  "directionsLocationRequired": "Location is needed to calculate directions.",
+  "directionsSteps": "Steps",
+  "directionsContinue": "Continue",
+  "routeDistanceMeters": "{meters} m",
+  "@routeDistanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "routeDistanceKilometers": "{kilometers} km",
+  "@routeDistanceKilometers": {
+    "placeholders": {
+      "kilometers": {
+        "type": "String"
+      }
+    }
+  },
+  "routeEtaMinutes": "{minutes} min",
+  "@routeEtaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "routeEtaHours": "{hours} h {minutes} min",
+  "@routeEtaHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "myPlacesReportWarning": "Several users reported problems with this place.",
   "myPlacesReportInfoTitle": "Reports on this place",
   "myPlacesReportInfoBody": "Several users reported problems with this place. Please remove it or verify and update the information. If you do not respond within 30 days, the place will be removed automatically.",

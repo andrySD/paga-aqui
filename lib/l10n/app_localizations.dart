@@ -602,6 +602,78 @@ abstract class AppLocalizations {
   /// **'No se pudo enviar el reporte.'**
   String get reportError;
 
+  /// No description provided for @getDirections.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo llegar'**
+  String get getDirections;
+
+  /// No description provided for @directionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo llegar'**
+  String get directionsTitle;
+
+  /// No description provided for @directionsLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Calculando ruta...'**
+  String get directionsLoading;
+
+  /// No description provided for @directionsError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo calcular la ruta. Intenta de nuevo.'**
+  String get directionsError;
+
+  /// No description provided for @directionsNoRoute.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró una ruta hasta este lugar.'**
+  String get directionsNoRoute;
+
+  /// No description provided for @directionsLocationRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Se necesita tu ubicación para calcular la ruta.'**
+  String get directionsLocationRequired;
+
+  /// No description provided for @directionsSteps.
+  ///
+  /// In es, this message translates to:
+  /// **'Indicaciones'**
+  String get directionsSteps;
+
+  /// No description provided for @directionsContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continúa'**
+  String get directionsContinue;
+
+  /// No description provided for @routeDistanceMeters.
+  ///
+  /// In es, this message translates to:
+  /// **'{meters} m'**
+  String routeDistanceMeters(int meters);
+
+  /// No description provided for @routeDistanceKilometers.
+  ///
+  /// In es, this message translates to:
+  /// **'{kilometers} km'**
+  String routeDistanceKilometers(String kilometers);
+
+  /// No description provided for @routeEtaMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min'**
+  String routeEtaMinutes(int minutes);
+
+  /// No description provided for @routeEtaHours.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String routeEtaHours(int hours, int minutes);
+
   /// No description provided for @myPlacesReportWarning.
   ///
   /// In es, this message translates to:

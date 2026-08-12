@@ -91,6 +91,49 @@
   "reportOwnPlace": "No puedes reportar tu propio lugar.",
   "reportAlreadyReported": "Ya reportaste este lugar.",
   "reportError": "No se pudo enviar el reporte.",
+  "getDirections": "Cómo llegar",
+  "directionsTitle": "Cómo llegar",
+  "directionsLoading": "Calculando ruta...",
+  "directionsError": "No se pudo calcular la ruta. Intenta de nuevo.",
+  "directionsNoRoute": "No se encontró una ruta hasta este lugar.",
+  "directionsLocationRequired": "Se necesita tu ubicación para calcular la ruta.",
+  "directionsSteps": "Indicaciones",
+  "directionsContinue": "Continúa",
+  "routeDistanceMeters": "{meters} m",
+  "@routeDistanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "routeDistanceKilometers": "{kilometers} km",
+  "@routeDistanceKilometers": {
+    "placeholders": {
+      "kilometers": {
+        "type": "String"
+      }
+    }
+  },
+  "routeEtaMinutes": "{minutes} min",
+  "@routeEtaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "routeEtaHours": "{hours} h {minutes} min",
+  "@routeEtaHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "myPlacesReportWarning": "Varios usuarios reportaron problemas con este lugar.",
   "myPlacesReportInfoTitle": "Reportes de este lugar",
   "myPlacesReportInfoBody": "Varios usuarios reportaron problemas con este lugar. Elimínalo o verifica y actualiza la información. Si no respondes en 30 días, el lugar se eliminará automáticamente.",

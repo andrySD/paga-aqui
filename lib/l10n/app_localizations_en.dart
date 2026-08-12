@@ -275,6 +275,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportError => 'Could not send the report.';
 
   @override
+  String get getDirections => 'Get directions';
+
+  @override
+  String get directionsTitle => 'Directions';
+
+  @override
+  String get directionsLoading => 'Calculating route...';
+
+  @override
+  String get directionsError =>
+      'Could not calculate a route. Please try again.';
+
+  @override
+  String get directionsNoRoute => 'No route could be found to this place.';
+
+  @override
+  String get directionsLocationRequired =>
+      'Location is needed to calculate directions.';
+
+  @override
+  String get directionsSteps => 'Steps';
+
+  @override
+  String get directionsContinue => 'Continue';
+
+  @override
+  String routeDistanceMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String routeDistanceKilometers(String kilometers) {
+    return '$kilometers km';
+  }
+
+  @override
+  String routeEtaMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String routeEtaHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
   String get myPlacesReportWarning =>
       'Several users reported problems with this place.';
 

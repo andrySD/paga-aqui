@@ -280,6 +280,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportError => 'No se pudo enviar el reporte.';
 
   @override
+  String get getDirections => 'Cómo llegar';
+
+  @override
+  String get directionsTitle => 'Cómo llegar';
+
+  @override
+  String get directionsLoading => 'Calculando ruta...';
+
+  @override
+  String get directionsError =>
+      'No se pudo calcular la ruta. Intenta de nuevo.';
+
+  @override
+  String get directionsNoRoute => 'No se encontró una ruta hasta este lugar.';
+
+  @override
+  String get directionsLocationRequired =>
+      'Se necesita tu ubicación para calcular la ruta.';
+
+  @override
+  String get directionsSteps => 'Indicaciones';
+
+  @override
+  String get directionsContinue => 'Continúa';
+
+  @override
+  String routeDistanceMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String routeDistanceKilometers(String kilometers) {
+    return '$kilometers km';
+  }
+
+  @override
+  String routeEtaMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String routeEtaHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
   String get myPlacesReportWarning =>
       'Varios usuarios reportaron problemas con este lugar.';
 
