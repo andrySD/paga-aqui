@@ -5,8 +5,11 @@ import 'package:paga_aqui/data/models/location/user_location.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 
-UserLocation _loc({double lat = 23.1, double lng = -82.4, double? accuracy = 5}) =>
-    UserLocation(lat: lat, lng: lng, accuracy: accuracy);
+UserLocation _loc({
+  double lat = 23.1,
+  double lng = -82.4,
+  double? accuracy = 5,
+}) => UserLocation(lat: lat, lng: lng, accuracy: accuracy);
 
 class _FakeLocationRepository implements LocationRepository {
   _FakeLocationRepository({
@@ -25,6 +28,7 @@ class _FakeLocationRepository implements LocationRepository {
   int streamStarts = 0;
   int appSettingsOpens = 0;
   int locationSettingsOpens = 0;
+  UserLocation currentLocation = _loc();
 
   StreamController<UserLocation>? _controller;
 
@@ -60,6 +64,9 @@ class _FakeLocationRepository implements LocationRepository {
   }
 
   @override
+  Future<UserLocation> currentPosition() async => currentLocation;
+
+  @override
   Future<bool> openAppSettings() async {
     appSettingsOpens++;
     return true;
@@ -81,25 +88,30 @@ void main() {
     bloc.close();
   });
 
-  test('services off signals servicesDisabled and never starts the stream',
-      () async {
-    final repo = _FakeLocationRepository(serviceEnabled: false);
-    final bloc = LocationBloc(repo);
+  test(
+    'services off signals servicesDisabled and never starts the stream',
+    () async {
+      final repo = _FakeLocationRepository(serviceEnabled: false);
+      final bloc = LocationBloc(repo);
 
-    bloc.add(const LocationEvent.locateRequested());
-    await expectLater(
-      bloc.stream,
-      emits(
-        isA<LocationState>()
-            .having((s) => s.prompt, 'prompt', LocationPrompt.servicesDisabled),
-      ),
-    );
+      bloc.add(const LocationEvent.locateRequested());
+      await expectLater(
+        bloc.stream,
+        emits(
+          isA<LocationState>().having(
+            (s) => s.prompt,
+            'prompt',
+            LocationPrompt.servicesDisabled,
+          ),
+        ),
+      );
 
-    expect(repo.permissionChecks, 0);
-    expect(repo.streamStarts, 0);
-    expect(bloc.state.tracking, isFalse);
-    await bloc.close();
-  });
+      expect(repo.permissionChecks, 0);
+      expect(repo.streamStarts, 0);
+      expect(bloc.state.tracking, isFalse);
+      await bloc.close();
+    },
+  );
 
   test('granted starts tracking and follows position updates', () async {
     final repo = _FakeLocationRepository(
@@ -114,15 +126,11 @@ void main() {
     expect(repo.permissionRequests, 0);
 
     repo.emitPosition(_loc(lat: 23.10));
-    await bloc.stream.firstWhere(
-      (s) => s.locate.dataOrNull?.lat == 23.10,
-    );
+    await bloc.stream.firstWhere((s) => s.locate.dataOrNull?.lat == 23.10);
 
     // A second update must move the dot without dropping tracking.
     repo.emitPosition(_loc(lat: 23.20));
-    await bloc.stream.firstWhere(
-      (s) => s.locate.dataOrNull?.lat == 23.20,
-    );
+    await bloc.stream.firstWhere((s) => s.locate.dataOrNull?.lat == 23.20);
     expect(bloc.state.tracking, isTrue);
     expect(repo.streamStarts, 1);
     await bloc.close();
@@ -138,30 +146,10 @@ void main() {
     await expectLater(
       bloc.stream,
       emits(
-        isA<LocationState>()
-            .having((s) => s.prompt, 'prompt', LocationPrompt.rationale),
-      ),
-    );
-    expect(repo.permissionRequests, 0);
-    expect(repo.streamStarts, 0);
-    await bloc.close();
-  });
-
-  test('permanently denied on check offers settings, no rationale/stream',
-      () async {
-    final repo = _FakeLocationRepository(
-      checkStatus: LocationPermissionStatus.permanentlyDenied,
-    );
-    final bloc = LocationBloc(repo);
-
-    bloc.add(const LocationEvent.locateRequested());
-    await expectLater(
-      bloc.stream,
-      emits(
         isA<LocationState>().having(
           (s) => s.prompt,
           'prompt',
-          LocationPrompt.permanentlyDenied,
+          LocationPrompt.rationale,
         ),
       ),
     );
@@ -170,24 +158,54 @@ void main() {
     await bloc.close();
   });
 
-  test('restricted on check informs the user (denied) without a stream',
-      () async {
-    final repo = _FakeLocationRepository(
-      checkStatus: LocationPermissionStatus.restricted,
-    );
-    final bloc = LocationBloc(repo);
+  test(
+    'permanently denied on check offers settings, no rationale/stream',
+    () async {
+      final repo = _FakeLocationRepository(
+        checkStatus: LocationPermissionStatus.permanentlyDenied,
+      );
+      final bloc = LocationBloc(repo);
 
-    bloc.add(const LocationEvent.locateRequested());
-    await expectLater(
-      bloc.stream,
-      emits(
-        isA<LocationState>()
-            .having((s) => s.prompt, 'prompt', LocationPrompt.denied),
-      ),
-    );
-    expect(repo.streamStarts, 0);
-    await bloc.close();
-  });
+      bloc.add(const LocationEvent.locateRequested());
+      await expectLater(
+        bloc.stream,
+        emits(
+          isA<LocationState>().having(
+            (s) => s.prompt,
+            'prompt',
+            LocationPrompt.permanentlyDenied,
+          ),
+        ),
+      );
+      expect(repo.permissionRequests, 0);
+      expect(repo.streamStarts, 0);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'restricted on check informs the user (denied) without a stream',
+    () async {
+      final repo = _FakeLocationRepository(
+        checkStatus: LocationPermissionStatus.restricted,
+      );
+      final bloc = LocationBloc(repo);
+
+      bloc.add(const LocationEvent.locateRequested());
+      await expectLater(
+        bloc.stream,
+        emits(
+          isA<LocationState>().having(
+            (s) => s.prompt,
+            'prompt',
+            LocationPrompt.denied,
+          ),
+        ),
+      );
+      expect(repo.streamStarts, 0);
+      await bloc.close();
+    },
+  );
 
   test('accepting rationale then granted starts tracking', () async {
     final repo = _FakeLocationRepository(
@@ -216,8 +234,11 @@ void main() {
     await expectLater(
       bloc.stream,
       emits(
-        isA<LocationState>()
-            .having((s) => s.prompt, 'prompt', LocationPrompt.denied),
+        isA<LocationState>().having(
+          (s) => s.prompt,
+          'prompt',
+          LocationPrompt.denied,
+        ),
       ),
     );
     expect(repo.permissionRequests, 1);
@@ -246,35 +267,39 @@ void main() {
     await bloc.close();
   });
 
-  test('dismissing the rationale never requests permission or starts a stream',
-      () async {
-    final repo = _FakeLocationRepository();
-    final bloc = LocationBloc(repo);
+  test(
+    'dismissing the rationale never requests permission or starts a stream',
+    () async {
+      final repo = _FakeLocationRepository();
+      final bloc = LocationBloc(repo);
 
-    bloc.add(const LocationEvent.rationaleDismissed());
-    await Future<void>.delayed(Duration.zero);
+      bloc.add(const LocationEvent.rationaleDismissed());
+      await Future<void>.delayed(Duration.zero);
 
-    expect(bloc.state.prompt, LocationPrompt.none);
-    expect(repo.permissionRequests, 0);
-    expect(repo.streamStarts, 0);
-    await bloc.close();
-  });
+      expect(bloc.state.prompt, LocationPrompt.none);
+      expect(repo.permissionRequests, 0);
+      expect(repo.streamStarts, 0);
+      await bloc.close();
+    },
+  );
 
-  test('stream error stops tracking, surfaces error, and cancels the stream',
-      () async {
-    final repo = _FakeLocationRepository(
-      checkStatus: LocationPermissionStatus.granted,
-    );
-    final bloc = LocationBloc(repo);
+  test(
+    'stream error stops tracking, surfaces error, and cancels the stream',
+    () async {
+      final repo = _FakeLocationRepository(
+        checkStatus: LocationPermissionStatus.granted,
+      );
+      final bloc = LocationBloc(repo);
 
-    bloc.add(const LocationEvent.locateRequested());
-    await bloc.stream.firstWhere((s) => s.tracking && s.locate.isLoading);
+      bloc.add(const LocationEvent.locateRequested());
+      await bloc.stream.firstWhere((s) => s.tracking && s.locate.isLoading);
 
-    repo.emitError(Exception('service lost'));
-    await bloc.stream.firstWhere((s) => s.locate.isError && !s.tracking);
-    expect(repo.hasListener, isFalse);
-    await bloc.close();
-  });
+      repo.emitError(Exception('service lost'));
+      await bloc.stream.firstWhere((s) => s.locate.isError && !s.tracking);
+      expect(repo.hasListener, isFalse);
+      await bloc.close();
+    },
+  );
 
   test('stopping tracking cancels the stream and drops the fix', () async {
     final repo = _FakeLocationRepository(
@@ -334,9 +359,7 @@ void main() {
 
       // Good street-level fix on "San Anselmo".
       repo.emitPosition(_loc(lat: 23.10, lng: -82.40, accuracy: 10));
-      await bloc.stream.firstWhere(
-        (s) => s.locate.dataOrNull?.lat == 23.10,
-      );
+      await bloc.stream.firstWhere((s) => s.locate.dataOrNull?.lat == 23.10);
 
       // Noisy Routes-stop reading ~1 street east with a huge accuracy halo.
       // Must NOT yank the blue dot.

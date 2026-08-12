@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/providers/map/map_viewport.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
@@ -17,18 +18,17 @@ void main() {
   setUp(() {
     log = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-      const MethodChannel(channelName),
-      (call) async {
-        log.add(call);
-        if (call.method == 'getCamera') {
-          final error = cameraError;
-          if (error != null) throw error;
-          return cameraResponse;
-        }
-        return null;
-      },
-    );
+        .setMockMethodCallHandler(const MethodChannel(channelName), (
+          call,
+        ) async {
+          log.add(call);
+          if (call.method == 'getCamera') {
+            final error = cameraError;
+            if (error != null) throw error;
+            return cameraResponse;
+          }
+          return null;
+        });
     controller = MapsforgeMapController(viewId: 7);
   });
 
@@ -61,23 +61,63 @@ void main() {
     expect(payload['lng'], -82.3666);
   });
 
-  test('zoomBy, moveTo, reload, and setRenderTheme forward to the platform channel',
-      () async {
-    await controller.zoomBy(1);
-    await controller.moveTo(lat: 23.1, lng: -82.4, zoom: 15);
-    await controller.reload();
-    await controller.setRenderTheme(dark: true);
+  test(
+    'zoomBy, moveTo, reload, and setRenderTheme forward to the platform channel',
+    () async {
+      await controller.zoomBy(1);
+      await controller.moveTo(lat: 23.1, lng: -82.4, zoom: 15);
+      await controller.reload();
+      await controller.setRenderTheme(dark: true);
 
-    expect(
-      log.map((c) => c.method),
-      ['zoomBy', 'moveTo', 'reload', 'setRenderTheme'],
-    );
-    expect((log[0].arguments as Map)['delta'], 1);
-    expect((log[1].arguments as Map)['lat'], 23.1);
-    expect((log[1].arguments as Map)['lng'], -82.4);
-    expect((log[1].arguments as Map)['zoom'], 15);
-    expect((log[3].arguments as Map)['dark'], isTrue);
-  });
+      expect(log.map((c) => c.method), [
+        'zoomBy',
+        'moveTo',
+        'reload',
+        'setRenderTheme',
+      ]);
+      expect((log[0].arguments as Map)['delta'], 1);
+      expect((log[1].arguments as Map)['lat'], 23.1);
+      expect((log[1].arguments as Map)['lng'], -82.4);
+      expect((log[1].arguments as Map)['zoom'], 15);
+      expect((log[3].arguments as Map)['dark'], isTrue);
+    },
+  );
+
+  test(
+    'route geometry and destination commands encode native payloads',
+    () async {
+      await controller.setRouteGeometry(const [
+        LatLng(23.1, -82.4),
+        LatLng(23.2, -82.3),
+      ], color: 0xFF1E88E5);
+      await controller.setRouteDestination(
+        title: 'Cafe',
+        lat: 23.2,
+        lng: -82.3,
+      );
+      await controller.clearRouteGeometry();
+      await controller.clearRouteDestination();
+
+      expect(log.map((call) => call.method), [
+        'setRouteGeometry',
+        'setRouteDestination',
+        'clearRouteGeometry',
+        'clearRouteDestination',
+      ]);
+      final geometryArgs = log[0].arguments as Map;
+      expect(geometryArgs['color'], 0xFF1E88E5);
+      expect(geometryArgs['points'], [
+        {'lat': 23.1, 'lng': -82.4},
+        {'lat': 23.2, 'lng': -82.3},
+      ]);
+      expect(log[1].arguments, {
+        'id': '__route_destination__',
+        'title': 'Cafe',
+        'lat': 23.2,
+        'lng': -82.3,
+      });
+    },
+  );
 
   test('getCamera decodes a valid bounded native response', () async {
     cameraResponse = <String, Object?>{
@@ -120,15 +160,15 @@ void main() {
 
     await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .handlePlatformMessage(
-      channelName,
-      const StandardMethodCodec().encodeMethodCall(
-        const MethodCall('mapTap', <String, Object?>{
-          'lat': 23.1,
-          'lng': -82.4,
-        }),
-      ),
-      (_) {},
-    );
+          channelName,
+          const StandardMethodCodec().encodeMethodCall(
+            const MethodCall('mapTap', <String, Object?>{
+              'lat': 23.1,
+              'lng': -82.4,
+            }),
+          ),
+          (_) {},
+        );
 
     expect(lat, 23.1);
     expect(lng, -82.4);
@@ -174,29 +214,31 @@ void main() {
     expect(placeId, 'abc');
   });
 
-  test('setUserLocation includes heading when provided and omits when null',
-      () async {
-    await controller.setUserLocation(
-      lat: 23.1,
-      lng: -82.4,
-      color: 0xFF1A73E8,
-      ring: 0xFFFFFFFF,
-      accuracy: 12,
-      heading: 90,
-    );
-    await controller.setUserLocation(
-      lat: 23.1,
-      lng: -82.4,
-      color: 0xFF1A73E8,
-      ring: 0xFFFFFFFF,
-    );
+  test(
+    'setUserLocation includes heading when provided and omits when null',
+    () async {
+      await controller.setUserLocation(
+        lat: 23.1,
+        lng: -82.4,
+        color: 0xFF1A73E8,
+        ring: 0xFFFFFFFF,
+        accuracy: 12,
+        heading: 90,
+      );
+      await controller.setUserLocation(
+        lat: 23.1,
+        lng: -82.4,
+        color: 0xFF1A73E8,
+        ring: 0xFFFFFFFF,
+      );
 
-    expect(log, hasLength(2));
-    expect(log[0].method, 'setUserLocation');
-    expect((log[0].arguments as Map)['heading'], 90);
-    expect((log[0].arguments as Map)['accuracy'], 12);
-    expect((log[1].arguments as Map).containsKey('heading'), isFalse);
-  });
+      expect(log, hasLength(2));
+      expect(log[0].method, 'setUserLocation');
+      expect((log[0].arguments as Map)['heading'], 90);
+      expect((log[0].arguments as Map)['accuracy'], 12);
+      expect((log[1].arguments as Map).containsKey('heading'), isFalse);
+    },
+  );
 
   test('setUserHeading forwards optional heading', () async {
     await controller.setUserHeading(45);
