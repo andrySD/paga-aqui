@@ -17,6 +17,9 @@ abstract class PlacesRepository {
   /// Fetches visible places from remote and replaces the local cache on success.
   Future<UnionState<List<Place>>> fetchAll();
 
+  /// Incremental sync from last cursor; bootstraps when no cursor exists.
+  Future<UnionState<List<Place>>> sync();
+
   Future<UnionState<Place>> insert({
     required String title,
     required String description,
