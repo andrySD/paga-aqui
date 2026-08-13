@@ -14,10 +14,12 @@ class AuthEvent with _$AuthEvent {
   /// Keep soft session; do not clear [AuthState.user].
   const factory AuthEvent.authSyncFailed() = _AuthEventAuthSyncFailed;
 
-  const factory AuthEvent.googleSignInPressed() =
-      _AuthEventGoogleSignInPressed;
+  const factory AuthEvent.googleSignInPressed() = _AuthEventGoogleSignInPressed;
 
   const factory AuthEvent.signOutPressed() = _AuthEventSignOutPressed;
+
+  const factory AuthEvent.deleteAccountPressed({required bool hidePlaces}) =
+      _AuthEventDeleteAccountPressed;
 
   const factory AuthEvent.actionHandled() = _AuthEventActionHandled;
 }

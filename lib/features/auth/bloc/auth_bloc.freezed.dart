@@ -56,7 +56,7 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _AuthEventStarted value)?  started,TResult Function( _AuthEventAuthStateChanged value)?  authStateChanged,TResult Function( _AuthEventAuthSyncFailed value)?  authSyncFailed,TResult Function( _AuthEventGoogleSignInPressed value)?  googleSignInPressed,TResult Function( _AuthEventSignOutPressed value)?  signOutPressed,TResult Function( _AuthEventActionHandled value)?  actionHandled,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _AuthEventStarted value)?  started,TResult Function( _AuthEventAuthStateChanged value)?  authStateChanged,TResult Function( _AuthEventAuthSyncFailed value)?  authSyncFailed,TResult Function( _AuthEventGoogleSignInPressed value)?  googleSignInPressed,TResult Function( _AuthEventSignOutPressed value)?  signOutPressed,TResult Function( _AuthEventDeleteAccountPressed value)?  deleteAccountPressed,TResult Function( _AuthEventActionHandled value)?  actionHandled,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _AuthEventStarted() when started != null:
@@ -64,7 +64,8 @@ return started(_that);case _AuthEventAuthStateChanged() when authStateChanged !=
 return authStateChanged(_that);case _AuthEventAuthSyncFailed() when authSyncFailed != null:
 return authSyncFailed(_that);case _AuthEventGoogleSignInPressed() when googleSignInPressed != null:
 return googleSignInPressed(_that);case _AuthEventSignOutPressed() when signOutPressed != null:
-return signOutPressed(_that);case _AuthEventActionHandled() when actionHandled != null:
+return signOutPressed(_that);case _AuthEventDeleteAccountPressed() when deleteAccountPressed != null:
+return deleteAccountPressed(_that);case _AuthEventActionHandled() when actionHandled != null:
 return actionHandled(_that);case _:
   return orElse();
 
@@ -83,7 +84,7 @@ return actionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _AuthEventStarted value)  started,required TResult Function( _AuthEventAuthStateChanged value)  authStateChanged,required TResult Function( _AuthEventAuthSyncFailed value)  authSyncFailed,required TResult Function( _AuthEventGoogleSignInPressed value)  googleSignInPressed,required TResult Function( _AuthEventSignOutPressed value)  signOutPressed,required TResult Function( _AuthEventActionHandled value)  actionHandled,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _AuthEventStarted value)  started,required TResult Function( _AuthEventAuthStateChanged value)  authStateChanged,required TResult Function( _AuthEventAuthSyncFailed value)  authSyncFailed,required TResult Function( _AuthEventGoogleSignInPressed value)  googleSignInPressed,required TResult Function( _AuthEventSignOutPressed value)  signOutPressed,required TResult Function( _AuthEventDeleteAccountPressed value)  deleteAccountPressed,required TResult Function( _AuthEventActionHandled value)  actionHandled,}){
 final _that = this;
 switch (_that) {
 case _AuthEventStarted():
@@ -91,7 +92,8 @@ return started(_that);case _AuthEventAuthStateChanged():
 return authStateChanged(_that);case _AuthEventAuthSyncFailed():
 return authSyncFailed(_that);case _AuthEventGoogleSignInPressed():
 return googleSignInPressed(_that);case _AuthEventSignOutPressed():
-return signOutPressed(_that);case _AuthEventActionHandled():
+return signOutPressed(_that);case _AuthEventDeleteAccountPressed():
+return deleteAccountPressed(_that);case _AuthEventActionHandled():
 return actionHandled(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -109,7 +111,7 @@ return actionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _AuthEventStarted value)?  started,TResult? Function( _AuthEventAuthStateChanged value)?  authStateChanged,TResult? Function( _AuthEventAuthSyncFailed value)?  authSyncFailed,TResult? Function( _AuthEventGoogleSignInPressed value)?  googleSignInPressed,TResult? Function( _AuthEventSignOutPressed value)?  signOutPressed,TResult? Function( _AuthEventActionHandled value)?  actionHandled,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _AuthEventStarted value)?  started,TResult? Function( _AuthEventAuthStateChanged value)?  authStateChanged,TResult? Function( _AuthEventAuthSyncFailed value)?  authSyncFailed,TResult? Function( _AuthEventGoogleSignInPressed value)?  googleSignInPressed,TResult? Function( _AuthEventSignOutPressed value)?  signOutPressed,TResult? Function( _AuthEventDeleteAccountPressed value)?  deleteAccountPressed,TResult? Function( _AuthEventActionHandled value)?  actionHandled,}){
 final _that = this;
 switch (_that) {
 case _AuthEventStarted() when started != null:
@@ -117,7 +119,8 @@ return started(_that);case _AuthEventAuthStateChanged() when authStateChanged !=
 return authStateChanged(_that);case _AuthEventAuthSyncFailed() when authSyncFailed != null:
 return authSyncFailed(_that);case _AuthEventGoogleSignInPressed() when googleSignInPressed != null:
 return googleSignInPressed(_that);case _AuthEventSignOutPressed() when signOutPressed != null:
-return signOutPressed(_that);case _AuthEventActionHandled() when actionHandled != null:
+return signOutPressed(_that);case _AuthEventDeleteAccountPressed() when deleteAccountPressed != null:
+return deleteAccountPressed(_that);case _AuthEventActionHandled() when actionHandled != null:
 return actionHandled(_that);case _:
   return null;
 
@@ -135,14 +138,15 @@ return actionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)?  authStateChanged,TResult Function()?  authSyncFailed,TResult Function()?  googleSignInPressed,TResult Function()?  signOutPressed,TResult Function()?  actionHandled,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)?  authStateChanged,TResult Function()?  authSyncFailed,TResult Function()?  googleSignInPressed,TResult Function()?  signOutPressed,TResult Function( bool hidePlaces)?  deleteAccountPressed,TResult Function()?  actionHandled,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthEventStarted() when started != null:
 return started();case _AuthEventAuthStateChanged() when authStateChanged != null:
 return authStateChanged(_that.event,_that.session,_that.signOutReason);case _AuthEventAuthSyncFailed() when authSyncFailed != null:
 return authSyncFailed();case _AuthEventGoogleSignInPressed() when googleSignInPressed != null:
 return googleSignInPressed();case _AuthEventSignOutPressed() when signOutPressed != null:
-return signOutPressed();case _AuthEventActionHandled() when actionHandled != null:
+return signOutPressed();case _AuthEventDeleteAccountPressed() when deleteAccountPressed != null:
+return deleteAccountPressed(_that.hidePlaces);case _AuthEventActionHandled() when actionHandled != null:
 return actionHandled();case _:
   return orElse();
 
@@ -161,14 +165,15 @@ return actionHandled();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)  authStateChanged,required TResult Function()  authSyncFailed,required TResult Function()  googleSignInPressed,required TResult Function()  signOutPressed,required TResult Function()  actionHandled,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)  authStateChanged,required TResult Function()  authSyncFailed,required TResult Function()  googleSignInPressed,required TResult Function()  signOutPressed,required TResult Function( bool hidePlaces)  deleteAccountPressed,required TResult Function()  actionHandled,}) {final _that = this;
 switch (_that) {
 case _AuthEventStarted():
 return started();case _AuthEventAuthStateChanged():
 return authStateChanged(_that.event,_that.session,_that.signOutReason);case _AuthEventAuthSyncFailed():
 return authSyncFailed();case _AuthEventGoogleSignInPressed():
 return googleSignInPressed();case _AuthEventSignOutPressed():
-return signOutPressed();case _AuthEventActionHandled():
+return signOutPressed();case _AuthEventDeleteAccountPressed():
+return deleteAccountPressed(_that.hidePlaces);case _AuthEventActionHandled():
 return actionHandled();case _:
   throw StateError('Unexpected subclass');
 
@@ -186,14 +191,15 @@ return actionHandled();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)?  authStateChanged,TResult? Function()?  authSyncFailed,TResult? Function()?  googleSignInPressed,TResult? Function()?  signOutPressed,TResult? Function()?  actionHandled,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( AuthChangeEvent event,  Session? session,  SignOutReason? signOutReason)?  authStateChanged,TResult? Function()?  authSyncFailed,TResult? Function()?  googleSignInPressed,TResult? Function()?  signOutPressed,TResult? Function( bool hidePlaces)?  deleteAccountPressed,TResult? Function()?  actionHandled,}) {final _that = this;
 switch (_that) {
 case _AuthEventStarted() when started != null:
 return started();case _AuthEventAuthStateChanged() when authStateChanged != null:
 return authStateChanged(_that.event,_that.session,_that.signOutReason);case _AuthEventAuthSyncFailed() when authSyncFailed != null:
 return authSyncFailed();case _AuthEventGoogleSignInPressed() when googleSignInPressed != null:
 return googleSignInPressed();case _AuthEventSignOutPressed() when signOutPressed != null:
-return signOutPressed();case _AuthEventActionHandled() when actionHandled != null:
+return signOutPressed();case _AuthEventDeleteAccountPressed() when deleteAccountPressed != null:
+return deleteAccountPressed(_that.hidePlaces);case _AuthEventActionHandled() when actionHandled != null:
 return actionHandled();case _:
   return null;
 
@@ -399,6 +405,72 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class _AuthEventDeleteAccountPressed implements AuthEvent {
+  const _AuthEventDeleteAccountPressed({required this.hidePlaces});
+  
+
+ final  bool hidePlaces;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuthEventDeleteAccountPressedCopyWith<_AuthEventDeleteAccountPressed> get copyWith => __$AuthEventDeleteAccountPressedCopyWithImpl<_AuthEventDeleteAccountPressed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthEventDeleteAccountPressed&&(identical(other.hidePlaces, hidePlaces) || other.hidePlaces == hidePlaces));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,hidePlaces);
+
+@override
+String toString() {
+  return 'AuthEvent.deleteAccountPressed(hidePlaces: $hidePlaces)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuthEventDeleteAccountPressedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory _$AuthEventDeleteAccountPressedCopyWith(_AuthEventDeleteAccountPressed value, $Res Function(_AuthEventDeleteAccountPressed) _then) = __$AuthEventDeleteAccountPressedCopyWithImpl;
+@useResult
+$Res call({
+ bool hidePlaces
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuthEventDeleteAccountPressedCopyWithImpl<$Res>
+    implements _$AuthEventDeleteAccountPressedCopyWith<$Res> {
+  __$AuthEventDeleteAccountPressedCopyWithImpl(this._self, this._then);
+
+  final _AuthEventDeleteAccountPressed _self;
+  final $Res Function(_AuthEventDeleteAccountPressed) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? hidePlaces = null,}) {
+  return _then(_AuthEventDeleteAccountPressed(
+hidePlaces: null == hidePlaces ? _self.hidePlaces : hidePlaces // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
