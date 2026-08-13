@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/l10n/locale_cubit.dart';
+import 'package:paga_aqui/core/theme/theme_cubit.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
@@ -118,7 +119,12 @@ class ProfilePage extends StatelessWidget {
                   key: const Key('profileSetTheme'),
                   iconKey: const Key('profileSetThemeIcon'),
                   icon: Assets.icons.profileTheme,
-                  title: l10n.profileSetTheme,
+                  title: theme.brightness == Brightness.dark
+                      ? l10n.profileChangeToLight
+                      : l10n.profileChangeToDark,
+                  onTap: () => context.read<ThemeCubit>().toggle(
+                    currentBrightness: theme.brightness,
+                  ),
                 ),
                 _ProfileOptionTile(
                   key: const Key('profileDeleteAccount'),

@@ -211,7 +211,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileChangeLanguage => 'Cambiar a inglés';
 
   @override
-  String get profileSetTheme => 'Establecer tema';
+  String get profileChangeToLight => 'Cambiar a claro';
+
+  @override
+  String get profileChangeToDark => 'Cambiar a oscuro';
 
   @override
   String get profileDeleteAccount => 'Eliminar cuenta';
