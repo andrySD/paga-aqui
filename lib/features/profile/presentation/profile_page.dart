@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:paga_aqui/core/l10n/locale_cubit.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
@@ -109,6 +110,9 @@ class ProfilePage extends StatelessWidget {
                   iconKey: const Key('profileChangeLanguageIcon'),
                   icon: Assets.icons.profileLanguage,
                   title: l10n.profileChangeLanguage,
+                  onTap: () => context.read<LocaleCubit>().toggle(
+                    currentLocale: Localizations.localeOf(context),
+                  ),
                 ),
                 _ProfileOptionTile(
                   key: const Key('profileSetTheme'),

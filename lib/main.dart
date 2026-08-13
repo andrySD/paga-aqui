@@ -4,7 +4,9 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/core/l10n/app_locale.dart';
+import 'package:paga_aqui/core/l10n/locale_cubit.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/data/providers/locale/locale_local_cache.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
@@ -32,10 +34,7 @@ Future<void> main() async {
     );
   }
 
-  await Supabase.initialize(
-    url: supabaseUrl,
-    publishableKey: supabaseAnonKey,
-  );
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
 
   await initInjection();
 
@@ -58,8 +57,8 @@ class _MainAppState extends State<MainApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => AuthBloc(di<AuthRepository>())
-            ..add(const AuthEvent.started()),
+          create: (_) =>
+              AuthBloc(di<AuthRepository>())..add(const AuthEvent.started()),
         ),
         BlocProvider(
           create: (_) => FavoritesBloc(
@@ -67,53 +66,59 @@ class _MainAppState extends State<MainApp> {
             placesRepository: di<PlacesRepository>(),
           ),
         ),
-        BlocProvider(
-          create: (_) => CreatorAlertsCubit(di<PlacesRepository>()),
-        ),
+        BlocProvider(create: (_) => CreatorAlertsCubit(di<PlacesRepository>())),
+        BlocProvider(create: (_) => LocaleCubit(di<LocaleLocalCache>())),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
             previous.user?.id != current.user?.id,
         listener: (context, state) {
           context.read<FavoritesBloc>().add(
-                FavoritesEvent.authChanged(userId: state.user?.id),
-              );
+            FavoritesEvent.authChanged(userId: state.user?.id),
+          );
           context.read<CreatorAlertsCubit>().authChanged(
-                userId: state.user?.id,
-              );
+            userId: state.user?.id,
+          );
         },
-        child: MaterialApp.router(
-          onGenerateTitle: (context) => context.l10n.appTitle,
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          localeListResolutionCallback: resolveAppLocale,
-          localeResolutionCallback: (locale, supportedLocales) =>
-              resolveAppLocale(
-                locale != null ? [locale] : null,
-                supportedLocales,
+        child: BlocBuilder<LocaleCubit, LocaleState>(
+          buildWhen: (previous, current) =>
+              previous.overrideLocale != current.overrideLocale,
+          builder: (context, localeState) {
+            return MaterialApp.router(
+              onGenerateTitle: (context) => context.l10n.appTitle,
+              debugShowCheckedModeBanner: false,
+              locale: localeState.overrideLocale,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              localeListResolutionCallback: resolveAppLocale,
+              localeResolutionCallback: (locale, supportedLocales) =>
+                  resolveAppLocale(
+                    locale != null ? [locale] : null,
+                    supportedLocales,
+                  ),
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: ThemeData(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: AppColorScheme.light.markerColor,
+                ),
+                extensions: const [AppColorScheme.light],
+                scrollbarTheme: AppColorScheme.light.scrollbarTheme,
               ),
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: AppColorScheme.light.markerColor,
-            ),
-            extensions: const [AppColorScheme.light],
-            scrollbarTheme: AppColorScheme.light.scrollbarTheme,
-          ),
-          darkTheme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: AppColorScheme.dark.markerColor,
-              brightness: Brightness.dark,
-            ),
-            extensions: const [AppColorScheme.dark],
-            scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
-          ),
-          routerConfig: _router,
+              darkTheme: ThemeData(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: AppColorScheme.dark.markerColor,
+                  brightness: Brightness.dark,
+                ),
+                extensions: const [AppColorScheme.dark],
+                scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
+              ),
+              routerConfig: _router,
+            );
+          },
         ),
       ),
     );

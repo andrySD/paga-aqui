@@ -6,6 +6,7 @@ import 'package:paga_aqui/data/providers/auth/auth_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_local_cache.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_provider.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_supabase_provider.dart';
+import 'package:paga_aqui/data/providers/locale/locale_local_cache.dart';
 import 'package:paga_aqui/data/providers/map/map_viewport_local_cache.dart';
 import 'package:paga_aqui/data/providers/onboarding/onboarding_local_cache.dart';
 import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
@@ -47,6 +48,9 @@ Future<void> initInjection() async {
   );
   di.registerLazySingleton<OnboardingLocalCache>(
     () => OnboardingLocalCache(prefs: di<SharedPreferences>()),
+  );
+  di.registerLazySingleton<LocaleLocalCache>(
+    () => LocaleLocalCache(prefs: di<SharedPreferences>()),
   );
 
   di.registerLazySingleton<AuthProvider>(AuthSupabaseProvider.new);
