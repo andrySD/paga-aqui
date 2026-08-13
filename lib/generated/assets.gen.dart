@@ -18,6 +18,21 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
+  /// File path: assets/icons/add.svg
+  SvgGenImage get add => const SvgGenImage('assets/icons/add.svg');
+
+  /// File path: assets/icons/arrow_back.svg
+  SvgGenImage get arrowBack => const SvgGenImage('assets/icons/arrow_back.svg');
+
+  /// File path: assets/icons/check.svg
+  SvgGenImage get check => const SvgGenImage('assets/icons/check.svg');
+
+  /// File path: assets/icons/clear.svg
+  SvgGenImage get clear => const SvgGenImage('assets/icons/clear.svg');
+
+  /// File path: assets/icons/close.svg
+  SvgGenImage get close => const SvgGenImage('assets/icons/close.svg');
+
   /// File path: assets/icons/contact_email.svg
   SvgGenImage get contactEmail =>
       const SvgGenImage('assets/icons/contact_email.svg');
@@ -28,6 +43,47 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/contact_us.svg
   SvgGenImage get contactUs => const SvgGenImage('assets/icons/contact_us.svg');
+
+  /// File path: assets/icons/flag.svg
+  SvgGenImage get flag => const SvgGenImage('assets/icons/flag.svg');
+
+  /// File path: assets/icons/flag_filled.svg
+  SvgGenImage get flagFilled =>
+      const SvgGenImage('assets/icons/flag_filled.svg');
+
+  /// File path: assets/icons/info.svg
+  SvgGenImage get info => const SvgGenImage('assets/icons/info.svg');
+
+  /// File path: assets/icons/location_off.svg
+  SvgGenImage get locationOff =>
+      const SvgGenImage('assets/icons/location_off.svg');
+
+  /// File path: assets/icons/location_pin.svg
+  SvgGenImage get locationPin =>
+      const SvgGenImage('assets/icons/location_pin.svg');
+
+  /// File path: assets/icons/my_location.svg
+  SvgGenImage get myLocation =>
+      const SvgGenImage('assets/icons/my_location.svg');
+
+  /// File path: assets/icons/nav_favorite.svg
+  SvgGenImage get navFavorite =>
+      const SvgGenImage('assets/icons/nav_favorite.svg');
+
+  /// File path: assets/icons/nav_favorite_filled.svg
+  SvgGenImage get navFavoriteFilled =>
+      const SvgGenImage('assets/icons/nav_favorite_filled.svg');
+
+  /// File path: assets/icons/nav_map.svg
+  SvgGenImage get navMap => const SvgGenImage('assets/icons/nav_map.svg');
+
+  /// File path: assets/icons/nav_map_filled.svg
+  SvgGenImage get navMapFilled =>
+      const SvgGenImage('assets/icons/nav_map_filled.svg');
+
+  /// File path: assets/icons/nav_person_filled.svg
+  SvgGenImage get navPersonFilled =>
+      const SvgGenImage('assets/icons/nav_person_filled.svg');
 
   /// File path: assets/icons/profile_chevron_down.svg
   SvgGenImage get profileChevronDown =>
@@ -57,11 +113,36 @@ class $AssetsIconsGen {
   SvgGenImage get profileTheme =>
       const SvgGenImage('assets/icons/profile_theme.svg');
 
+  /// File path: assets/icons/refresh.svg
+  SvgGenImage get refresh => const SvgGenImage('assets/icons/refresh.svg');
+
+  /// File path: assets/icons/remove.svg
+  SvgGenImage get remove => const SvgGenImage('assets/icons/remove.svg');
+
+  /// File path: assets/icons/search.svg
+  SvgGenImage get search => const SvgGenImage('assets/icons/search.svg');
+
   /// List of all assets
   List<SvgGenImage> get values => [
+    add,
+    arrowBack,
+    check,
+    clear,
+    close,
     contactEmail,
     contactTelegram,
     contactUs,
+    flag,
+    flagFilled,
+    info,
+    locationOff,
+    locationPin,
+    myLocation,
+    navFavorite,
+    navFavoriteFilled,
+    navMap,
+    navMapFilled,
+    navPersonFilled,
     profileChevronDown,
     profileChevronRight,
     profileDeleteAccount,
@@ -69,6 +150,9 @@ class $AssetsIconsGen {
     profileMyPlaces,
     profilePerson,
     profileTheme,
+    refresh,
+    remove,
+    search,
   ];
 }
 

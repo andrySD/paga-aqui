@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/map/presentation/place_form_sheet.dart';
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Lists the signed-in user's visible places with search, edit, and hide.
 ///
@@ -39,9 +41,7 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
     final bottomInset = MediaQuery.paddingOf(context).bottom + 24;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.myPlacesTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.myPlacesTitle)),
       body: BlocBuilder<MyPlacesBloc, MyPlacesState>(
         builder: (context, state) {
           return Column(
@@ -51,8 +51,8 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
                 child: SearchBar(
                   controller: _searchController,
                   hintText: l10n.myPlacesSearchHint,
-                  leading: Icon(
-                    Icons.search,
+                  leading: AppSvgIcon(
+                    asset: Assets.icons.search,
                     color: materialColors.onSurfaceVariant,
                   ),
                   trailing: state.query.isEmpty
@@ -63,17 +63,20 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
                             onPressed: () {
                               _searchController.clear();
                               context.read<MyPlacesBloc>().add(
-                                    const MyPlacesEvent.searchQueryChanged(
-                                      query: '',
-                                    ),
-                                  );
+                                const MyPlacesEvent.searchQueryChanged(
+                                  query: '',
+                                ),
+                              );
                             },
-                            icon: const Icon(Icons.clear),
+                            icon: AppSvgIcon(
+                              asset: Assets.icons.clear,
+                              color: materialColors.onSurfaceVariant,
+                            ),
                           ),
                         ],
                   onChanged: (value) => context.read<MyPlacesBloc>().add(
-                        MyPlacesEvent.searchQueryChanged(query: value),
-                      ),
+                    MyPlacesEvent.searchQueryChanged(query: value),
+                  ),
                   elevation: const WidgetStatePropertyAll(0),
                   backgroundColor: WidgetStatePropertyAll(colors.inputFill),
                   side: WidgetStatePropertyAll(
@@ -207,9 +210,9 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
               } else if (hide.isData) {
                 context.showSnackbar(l10n.placeHideSuccess);
               }
-              context
-                  .read<MyPlacesBloc>()
-                  .add(const MyPlacesEvent.hidePlaceHandled());
+              context.read<MyPlacesBloc>().add(
+                const MyPlacesEvent.hidePlaceHandled(),
+              );
               Navigator.of(dialogContext).pop();
             },
             buildWhen: (previous, current) =>
@@ -236,10 +239,8 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
                     onPressed: loading
                         ? null
                         : () => context.read<MyPlacesBloc>().add(
-                              MyPlacesEvent.hidePlaceRequested(
-                                placeId: place.id,
-                              ),
-                            ),
+                            MyPlacesEvent.hidePlaceRequested(placeId: place.id),
+                          ),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
@@ -316,8 +317,8 @@ class _PlaceTile extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            icon: Icon(
-              Icons.info_outline,
+            icon: AppSvgIcon(
+              asset: Assets.icons.info,
               size: 20,
               color: colors.attentionBadge,
             ),
@@ -340,9 +341,7 @@ class _PlaceTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: Text(
         place.title,
         maxLines: 1,
@@ -360,7 +359,10 @@ class _PlaceTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        icon: Icon(Icons.delete_rounded, color: materialColors.error),
+        icon: AppSvgIcon(
+          asset: Assets.icons.profileDeleteAccount,
+          color: materialColors.error,
+        ),
       ),
     );
   }

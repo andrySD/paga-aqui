@@ -12,6 +12,7 @@ import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/refresh_floating_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
@@ -22,6 +23,7 @@ import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_view.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_dialog.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Full-screen interactive map centered on Cuba (native Mapsforge basemap).
 class MapPage extends StatefulWidget {
@@ -253,7 +255,8 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
         : AppColorScheme.light;
     // True when the blue-dot/arrow moved (or first fix). False when only
     // accuracy/heading changed — then we refresh the marker but keep camera.
-    final latLngChanged = _lastFollowLat != location.lat ||
+    final latLngChanged =
+        _lastFollowLat != location.lat ||
         _lastFollowLng != location.lng ||
         !_followZoomApplied;
     final generation = ++_locationPaintGeneration;
@@ -343,7 +346,10 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       context: context,
       barrierColor: context.colorScheme.modalBarrier,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.location_off),
+        icon: AppSvgIcon(
+          asset: Assets.icons.locationOff,
+          color: Theme.of(dialogContext).colorScheme.secondary,
+        ),
         content: Text(message),
         actions: [
           TextButton(
@@ -443,8 +449,8 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
           listenWhen: (previous, current) {
             final wasLoading = previous.placesRefresh.isLoading;
             final nowError = current.placesRefresh.isError;
-            final nowSuccess = current.placesRefresh.isData ||
-                current.placesRefresh.isEmpty;
+            final nowSuccess =
+                current.placesRefresh.isData || current.placesRefresh.isEmpty;
             return wasLoading && (nowError || nowSuccess);
           },
           listener: (context, state) {
@@ -565,7 +571,10 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.map_outlined, color: colors.onTileError),
+                            AppSvgIcon(
+                              asset: Assets.icons.navMap,
+                              color: colors.onTileError,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -637,12 +646,11 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                                 tooltip: l10n.close,
                                 onPressed: () {
                                   context.read<MapBloc>().add(
-                                        const MapEvent
-                                            .placesRefreshHintDismissed(),
-                                      );
+                                    const MapEvent.placesRefreshHintDismissed(),
+                                  );
                                 },
-                                icon: Icon(
-                                  Icons.close,
+                                icon: AppSvgIcon(
+                                  asset: Assets.icons.close,
                                   size: 18,
                                   color: colors.placeLabelForeground,
                                 ),
@@ -673,15 +681,17 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                               preferBelow: false,
                               child: FloatingActionButton.small(
                                 heroTag: 'my_location',
-                                backgroundColor:
-                                    tracking ? colors.userLocation : null,
-                                foregroundColor:
-                                    tracking ? colors.userLocationRing : null,
+                                backgroundColor: tracking
+                                    ? colors.userLocation
+                                    : null,
+                                foregroundColor: tracking
+                                    ? colors.userLocationRing
+                                    : null,
                                 onPressed: () => context.read<LocationBloc>().add(
-                                      tracking
-                                          ? const LocationEvent.trackingStopped()
-                                          : const LocationEvent.locateRequested(),
-                                    ),
+                                  tracking
+                                      ? const LocationEvent.trackingStopped()
+                                      : const LocationEvent.locateRequested(),
+                                ),
                                 child: acquiring
                                     ? SizedBox(
                                         width: 18,
@@ -693,7 +703,14 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                                               : colors.markerColor,
                                         ),
                                       )
-                                    : const Icon(Icons.my_location),
+                                    : AppSvgIcon(
+                                        asset: Assets.icons.myLocation,
+                                        color: tracking
+                                            ? colors.userLocationRing
+                                            : Theme.of(
+                                                context,
+                                              ).colorScheme.onPrimaryContainer,
+                                      ),
                               ),
                             );
                           },
@@ -705,8 +722,8 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                           isLoading: refreshing,
                           onPressed: () {
                             context.read<MapBloc>().add(
-                                  const MapEvent.placesRefreshRequested(),
-                                );
+                              const MapEvent.placesRefreshRequested(),
+                            );
                           },
                         ),
                         const SizedBox(height: 8),
@@ -714,14 +731,24 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                           heroTag: 'zoom_in',
                           tooltip: l10n.zoomInTooltip,
                           onPressed: () => _zoomBy(1),
-                          child: const Icon(Icons.add),
+                          child: AppSvgIcon(
+                            asset: Assets.icons.add,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onPrimaryContainer,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         FloatingActionButton.small(
                           heroTag: 'zoom_out',
                           tooltip: l10n.zoomOutTooltip,
                           onPressed: () => _zoomBy(-1),
-                          child: const Icon(Icons.remove),
+                          child: AppSvgIcon(
+                            asset: Assets.icons.remove,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onPrimaryContainer,
+                          ),
                         ),
                       ],
                     ),

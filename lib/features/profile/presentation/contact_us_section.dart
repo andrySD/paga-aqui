@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/profile/bloc/contact_us_cubit.dart';
-import 'package:paga_aqui/features/profile/presentation/profile_svg_icon.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Expandable Profile row: Contact us → Email / Telegram.
@@ -53,7 +53,7 @@ class _ContactUsBody extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                leading: ProfileSvgIcon(
+                leading: AppSvgIcon(
                   key: const Key('profileContactIcon'),
                   asset: Assets.icons.contactUs,
                   color: materialColors.primary,
@@ -65,7 +65,7 @@ class _ContactUsBody extends StatelessWidget {
                   turns: state.isExpanded ? 0.25 : 0,
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeInOut,
-                  child: ProfileSvgIcon(
+                  child: AppSvgIcon(
                     key: const Key('profileContactExpandIcon'),
                     asset: Assets.icons.profileChevronRight,
                     color: materialColors.onSurfaceVariant,
@@ -135,7 +135,7 @@ class _ContactActionTile extends StatelessWidget {
       enabled: enabled,
       contentPadding: const EdgeInsets.only(left: 28, right: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      leading: ProfileSvgIcon(
+      leading: AppSvgIcon(
         key: iconKey,
         asset: icon,
         color: materialColors.primary,

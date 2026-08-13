@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
-/// Monochrome profile SVG tinted with a theme color.
-class ProfileSvgIcon extends StatelessWidget {
-  const ProfileSvgIcon({
+/// Monochrome app SVG tinted with a theme color.
+class AppSvgIcon extends StatelessWidget {
+  const AppSvgIcon({
     required this.asset,
     required this.color,
     super.key,
