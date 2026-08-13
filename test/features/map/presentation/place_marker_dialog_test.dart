@@ -349,6 +349,10 @@ void main() {
       // Confirmation is required before the report is sent.
       expect(placesRepo.reportCalls, 0);
       expect(find.text('Report this place?'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('Report this place?')).textAlign,
+        TextAlign.center,
+      );
       await tester.tap(find.widgetWithText(FilledButton, 'Report'));
       await tester.pumpAndSettle();
 

@@ -231,6 +231,13 @@ Finder _findProfileSvg(SvgGenImage asset) {
   );
 }
 
+Finder _signOutConfirmButton(AppLocalizations l10n) {
+  return find.descendant(
+    of: find.byType(AlertDialog),
+    matching: find.widgetWithText(FilledButton, l10n.authSignOut),
+  );
+}
+
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -495,8 +502,122 @@ void main() {
     expect(find.text(l10n.authSignOut), findsOneWidget);
   });
 
+  testWidgets('sign-out cancel leaves the session unchanged', (tester) async {
+    final authRepo = _FakeAuthRepository(user: _user());
+    final l10n = await _l10n();
+    await tester.pumpWidget(_wrap(authRepo: authRepo));
+    await tester.pump();
+
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.authSignOutConfirmTitle), findsOneWidget);
+    expect(find.text(l10n.authSignOutConfirmMessage), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text(l10n.authSignOutConfirmTitle)).textAlign,
+      TextAlign.center,
+    );
+    await tester.tap(find.widgetWithText(TextButton, l10n.cancel));
+    await tester.pumpAndSettle();
+
+    expect(authRepo.signOutCalls, 0);
+    expect(find.text(l10n.authSignOutConfirmTitle), findsNothing);
+    expect(find.byType(ProfilePage), findsOneWidget);
+    expect(find.text('user@example.com'), findsOneWidget);
+    expect(find.byType(PrimaryButton), findsOneWidget);
+  });
+
+  testWidgets('sign-out barrier dismiss leaves the session unchanged', (
+    tester,
+  ) async {
+    final authRepo = _FakeAuthRepository(user: _user());
+    final l10n = await _l10n();
+    await tester.pumpWidget(_wrap(authRepo: authRepo));
+    await tester.pump();
+
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.authSignOutConfirmTitle), findsOneWidget);
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+
+    expect(authRepo.signOutCalls, 0);
+    expect(find.text(l10n.authSignOutConfirmTitle), findsNothing);
+    expect(find.byType(ProfilePage), findsOneWidget);
+    expect(find.text('user@example.com'), findsOneWidget);
+  });
+
+  testWidgets('sign-out confirm ends the session', (tester) async {
+    final authRepo = _FakeAuthRepository(user: _user());
+    final l10n = await _l10n();
+    await tester.pumpWidget(_wrap(authRepo: authRepo));
+    await tester.pump();
+
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(_signOutConfirmButton(l10n));
+    await tester.pumpAndSettle();
+
+    expect(authRepo.signOutCalls, 1);
+    expect(find.text(l10n.profileSignInPrompt), findsOneWidget);
+    expect(find.text(l10n.authSignInTitle), findsOneWidget);
+    expect(find.text(l10n.authSignOut), findsNothing);
+    expect(find.byKey(const Key('profileContact')), findsNothing);
+  });
+
   testWidgets(
-    'sign-out in flight keeps options visible and ignores inert taps',
+    'double-tap sign-out before confirm shows one dialog and does not sign out',
+    (tester) async {
+      final authRepo = _FakeAuthRepository(user: _user());
+      final l10n = await _l10n();
+      await tester.pumpWidget(_wrap(authRepo: authRepo));
+      await tester.pump();
+
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.tap(find.byType(PrimaryButton), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.authSignOutConfirmTitle), findsOneWidget);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(authRepo.signOutCalls, 0);
+
+      await tester.tap(find.widgetWithText(TextButton, l10n.cancel));
+      await tester.pumpAndSettle();
+
+      expect(authRepo.signOutCalls, 0);
+      expect(find.text(l10n.authSignOutConfirmTitle), findsNothing);
+    },
+  );
+
+  testWidgets('spanish sign-out dialog uses localized copy', (tester) async {
+    const locale = Locale('es');
+    final l10n = await _l10n(locale);
+    final l10nEn = await _l10n();
+    await tester.pumpWidget(
+      _wrap(
+        authRepo: _FakeAuthRepository(user: _user()),
+        locale: locale,
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byType(PrimaryButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.authSignOutConfirmTitle), findsOneWidget);
+    expect(find.text(l10n.authSignOutConfirmMessage), findsOneWidget);
+    expect(find.widgetWithText(TextButton, l10n.cancel), findsOneWidget);
+    expect(_signOutConfirmButton(l10n), findsOneWidget);
+    expect(find.text(l10nEn.authSignOutConfirmTitle), findsNothing);
+    expect(find.text(l10nEn.authSignOutConfirmMessage), findsNothing);
+    expect(find.text('Sign out?'), findsNothing);
+    expect(find.text('Cancel'), findsNothing);
+  });
+
+  testWidgets(
+    'sign-out in flight keeps options visible and ignores extra taps',
     (tester) async {
       final delay = Completer<UnionState<bool>>();
       final authRepo = _FakeAuthRepository(user: _user(), signOutDelay: delay);
@@ -504,11 +625,20 @@ void main() {
       await tester.pumpWidget(_wrap(authRepo: authRepo));
       await tester.pump();
 
-      await tester.tap(find.text(l10n.authSignOut));
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(_signOutConfirmButton(l10n));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(authRepo.signOutCalls, 1);
+      expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        tester.widget<PrimaryButton>(find.byType(PrimaryButton)).isLoading,
+        isTrue,
+      );
       expect(find.byKey(const Key('profileContact')), findsOneWidget);
       expect(find.byKey(const Key('profileDeleteAccount')), findsOneWidget);
 
@@ -516,6 +646,7 @@ void main() {
       await tester.tap(find.byKey(const Key('profileContact')));
       await tester.pump();
       expect(authRepo.signOutCalls, 1);
+      expect(find.byType(AlertDialog), findsNothing);
 
       delay.complete(const UnionState.data(true));
       await tester.pumpAndSettle();
