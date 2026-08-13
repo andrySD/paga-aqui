@@ -5,11 +5,9 @@ import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthSupabaseProvider implements AuthProvider {
-  AuthSupabaseProvider({
-    SupabaseClient? client,
-    GoogleSignIn? googleSignIn,
-  })  : _client = client ?? Supabase.instance.client,
-        _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+  AuthSupabaseProvider({SupabaseClient? client, GoogleSignIn? googleSignIn})
+    : _client = client ?? Supabase.instance.client,
+      _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
 
   final SupabaseClient _client;
   final GoogleSignIn _googleSignIn;
@@ -36,10 +34,7 @@ class AuthSupabaseProvider implements AuthProvider {
   }
 
   Never _throwAppError(AppError error, [String? message]) {
-    throw AuthException(
-      message ?? error.code,
-      code: error.code,
-    );
+    throw AuthException(message ?? error.code, code: error.code);
   }
 
   @override
@@ -53,13 +48,18 @@ class AuthSupabaseProvider implements AuthProvider {
         scopeHint: _scopes,
       );
 
-      final authorization = await googleAccount.authorizationClient
-              .authorizationForScopes(_scopes) ??
+      final authorization =
+          await googleAccount.authorizationClient.authorizationForScopes(
+            _scopes,
+          ) ??
           await googleAccount.authorizationClient.authorizeScopes(_scopes);
 
       final idToken = googleAccount.authentication.idToken;
       if (idToken == null) {
-        _throwAppError(AppError.unknown, 'No ID Token found from Google Sign-In.');
+        _throwAppError(
+          AppError.unknown,
+          'No ID Token found from Google Sign-In.',
+        );
       }
 
       return await _client.auth.signInWithIdToken(
@@ -96,5 +96,17 @@ class AuthSupabaseProvider implements AuthProvider {
     }
     // Local scope so Profile can sign out without network.
     await _client.auth.signOut(scope: SignOutScope.local);
+  }
+
+  @override
+  Future<void> deleteAccount({required bool hidePlaces}) async {
+    final response = await _client.functions.invoke(
+      'delete-account',
+      body: {'hide_places': hidePlaces},
+    );
+    if (response.status < 200 || response.status >= 300) {
+      throw FunctionException(status: response.status, details: response.data);
+    }
+    await signOut();
   }
 }
