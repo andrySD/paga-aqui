@@ -7,11 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/core/l10n/app_locale.dart';
 import 'package:paga_aqui/core/l10n/locale_cubit.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/core/theme/theme_cubit.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
 import 'package:paga_aqui/data/providers/locale/locale_local_cache.dart';
+import 'package:paga_aqui/data/providers/theme/theme_local_cache.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
@@ -135,7 +137,7 @@ const _optionKeys = [
   Key('profileDeleteAccount'),
 ];
 
-const _inertOptionKeys = [Key('profileSetTheme'), Key('profileDeleteAccount')];
+const _inertOptionKeys = [Key('profileDeleteAccount')];
 
 class _FakeUrlLauncher implements AppUrlLauncher {
   final launched = <Uri>[];
@@ -151,6 +153,7 @@ class _FakeUrlLauncher implements AppUrlLauncher {
 }
 
 late LocaleLocalCache localeCache;
+late ThemeLocalCache themeCache;
 
 Widget _wrap({
   required AuthRepository authRepo,
@@ -168,31 +171,44 @@ Widget _wrap({
             CreatorAlertsCubit(placesRepo ?? _FakePlacesRepository()),
       ),
       BlocProvider(create: (_) => LocaleCubit(localeCache)),
+      BlocProvider(create: (_) => ThemeCubit(themeCache)),
     ],
     child: BlocBuilder<LocaleCubit, LocaleState>(
       builder: (context, localeState) {
-        return MaterialApp(
-          locale: localeState.overrideLocale ?? locale,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          localeListResolutionCallback: resolveAppLocale,
-          localeResolutionCallback: (resolved, supportedLocales) =>
-              resolveAppLocale(
-                resolved != null ? [resolved] : null,
-                supportedLocales,
+        return BlocBuilder<ThemeCubit, ThemeState>(
+          builder: (context, themeState) {
+            return MaterialApp(
+              locale: localeState.overrideLocale ?? locale,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              localeListResolutionCallback: resolveAppLocale,
+              localeResolutionCallback: (resolved, supportedLocales) =>
+                  resolveAppLocale(
+                    resolved != null ? [resolved] : null,
+                    supportedLocales,
+                  ),
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: ThemeData(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: AppColorScheme.light.markerColor,
+                ),
+                extensions: const [AppColorScheme.light],
               ),
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: AppColorScheme.light.markerColor,
-            ),
-            extensions: const [AppColorScheme.light],
-          ),
-          home: ProfilePage(urlLauncher: urlLauncher ?? _FakeUrlLauncher()),
+              darkTheme: ThemeData(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: AppColorScheme.dark.markerColor,
+                  brightness: Brightness.dark,
+                ),
+                extensions: const [AppColorScheme.dark],
+              ),
+              themeMode: themeState.overrideMode ?? ThemeMode.system,
+              home: ProfilePage(urlLauncher: urlLauncher ?? _FakeUrlLauncher()),
+            );
+          },
         );
       },
     ),
@@ -221,6 +237,7 @@ void main() {
     localeCache = LocaleLocalCache(
       prefs: await SharedPreferences.getInstance(),
     );
+    themeCache = ThemeLocalCache(prefs: await SharedPreferences.getInstance());
   });
 
   testWidgets('signed-out profile hides account options and sign-out', (
@@ -236,7 +253,8 @@ void main() {
     expect(find.text(l10n.profileContact), findsNothing);
     expect(find.text('pagaaqui.app@gmail.com'), findsNothing);
     expect(find.text(l10n.profileChangeLanguage), findsNothing);
-    expect(find.text(l10n.profileSetTheme), findsNothing);
+    expect(find.text(l10n.profileChangeToDark), findsNothing);
+    expect(find.text(l10n.profileChangeToLight), findsNothing);
     expect(find.text(l10n.profileDeleteAccount), findsNothing);
     expect(find.text(l10n.profileMyPlaces), findsNothing);
     for (final key in _optionKeys) {
@@ -258,7 +276,7 @@ void main() {
       expect(find.text(l10n.profileContact), findsOneWidget);
       expect(find.text('pagaaqui.app@gmail.com'), findsNothing);
       expect(find.text(l10n.profileChangeLanguage), findsOneWidget);
-      expect(find.text(l10n.profileSetTheme), findsOneWidget);
+      expect(find.text(l10n.profileChangeToDark), findsOneWidget);
       expect(find.text(l10n.profileDeleteAccount), findsOneWidget);
       expect(find.text(l10n.authSignOut), findsOneWidget);
 
@@ -343,9 +361,7 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
 
-  testWidgets('theme and delete stay unwired and must not sign out', (
-    tester,
-  ) async {
+  testWidgets('delete stays unwired and must not sign out', (tester) async {
     final authRepo = _FakeAuthRepository(user: _user());
     await tester.pumpWidget(_wrap(authRepo: authRepo));
     await tester.pump();
@@ -391,6 +407,34 @@ void main() {
     expect(localeCache.read(), const Locale('en'));
   });
 
+  testWidgets('tapping set theme flips light and dark without signing out', (
+    tester,
+  ) async {
+    final authRepo = _FakeAuthRepository(user: _user());
+    final l10n = await _l10n();
+    await tester.pumpWidget(_wrap(authRepo: authRepo));
+    await tester.pump();
+
+    expect(find.text(l10n.profileChangeToDark), findsOneWidget);
+    expect(find.text(l10n.profileChangeToLight), findsNothing);
+
+    await tester.tap(find.byKey(const Key('profileSetTheme')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.profileChangeToLight), findsOneWidget);
+    expect(find.text(l10n.profileChangeToDark), findsNothing);
+    expect(authRepo.signOutCalls, 0);
+    expect(themeCache.read(), ThemeMode.dark);
+
+    await tester.tap(find.byKey(const Key('profileSetTheme')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.profileChangeToDark), findsOneWidget);
+    expect(find.text(l10n.profileChangeToLight), findsNothing);
+    expect(authRepo.signOutCalls, 0);
+    expect(themeCache.read(), ThemeMode.light);
+  });
+
   testWidgets(
     'contact expands on profile and launches mailto without signing out',
     (tester) async {
@@ -427,11 +471,11 @@ void main() {
 
     expect(find.text(l10n.profileContact), findsOneWidget);
     expect(find.text(l10n.profileChangeLanguage), findsOneWidget);
-    expect(find.text(l10n.profileSetTheme), findsOneWidget);
+    expect(find.text(l10n.profileChangeToDark), findsOneWidget);
     expect(find.text(l10n.profileDeleteAccount), findsOneWidget);
     expect(find.text('Contact us'), findsNothing);
     expect(find.text('Change to Spanish'), findsNothing);
-    expect(find.text('Set theme'), findsNothing);
+    expect(find.text('Change to dark'), findsNothing);
     expect(find.text('Delete account'), findsNothing);
     expect(find.text('pagaaqui.app@gmail.com'), findsNothing);
   });
