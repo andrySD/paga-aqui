@@ -72,6 +72,9 @@ class _FakePlacesRepository implements PlacesRepository {
     if (g != null) await g.future;
     return next;
   }
+
+  @override
+  Future<void> hideOwnedInCache(String userId) async {}
 }
 
 void main() {

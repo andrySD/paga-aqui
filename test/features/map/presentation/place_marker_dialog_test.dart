@@ -59,6 +59,10 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<UnionState<bool>> signOut() async => const UnionState.data(true);
+
+  @override
+  Future<UnionState<bool>> deleteAccount({required bool hidePlaces}) async =>
+      const UnionState.error(code: 'unused', message: '');
 }
 
 class _FakeFavoritesRepository implements FavoritesRepository {
@@ -138,6 +142,9 @@ class _FakePlacesRepository implements PlacesRepository {
         UnionState.data(_samplePlace().copyWith(reportCount: 1));
   }
 
+  @override
+  Future<void> hideOwnedInCache(String userId) async {}
+
   void dispose() => _changes.close();
 }
 
@@ -153,8 +160,10 @@ Widget _wrap(
     providers: [
       BlocProvider(
         create: (_) =>
-            AuthBloc(authRepo ?? _FakeAuthRepository())
-              ..add(const AuthEvent.started()),
+            AuthBloc(
+              authRepo ?? _FakeAuthRepository(),
+              placesRepository: places,
+            )..add(const AuthEvent.started()),
       ),
       BlocProvider(
         create: (_) {

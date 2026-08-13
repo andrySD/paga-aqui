@@ -29,11 +29,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class _FakeAuthRepository implements AuthRepository {
-  _FakeAuthRepository({this.user, this.signOutDelay});
+  _FakeAuthRepository({
+    this.user,
+    this.signOutDelay,
+    this.deleteAccountDelay,
+    this.deleteAccountResult = const UnionState.data(true),
+  });
 
   supabase.User? user;
   Completer<UnionState<bool>>? signOutDelay;
+  Completer<UnionState<bool>>? deleteAccountDelay;
+  UnionState<bool> deleteAccountResult;
   int signOutCalls = 0;
+  int deleteAccountCalls = 0;
+  bool? lastHidePlaces;
 
   @override
   supabase.Session? get currentSession => null;
@@ -53,6 +62,14 @@ class _FakeAuthRepository implements AuthRepository {
     signOutCalls++;
     if (signOutDelay != null) return signOutDelay!.future;
     return const UnionState.data(true);
+  }
+
+  @override
+  Future<UnionState<bool>> deleteAccount({required bool hidePlaces}) async {
+    deleteAccountCalls++;
+    lastHidePlaces = hidePlaces;
+    if (deleteAccountDelay != null) return deleteAccountDelay!.future;
+    return deleteAccountResult;
   }
 }
 
@@ -105,6 +122,15 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<UnionState<Place>> report(String placeId) async =>
       const UnionState.error(code: 'unused', message: '');
 
+  int hideOwnedInCacheCalls = 0;
+  String? lastHideOwnedUserId;
+
+  @override
+  Future<void> hideOwnedInCache(String userId) async {
+    hideOwnedInCacheCalls++;
+    lastHideOwnedUserId = userId;
+  }
+
   void dispose() => _changes.close();
 }
 
@@ -137,8 +163,6 @@ const _optionKeys = [
   Key('profileDeleteAccount'),
 ];
 
-const _inertOptionKeys = [Key('profileDeleteAccount')];
-
 class _FakeUrlLauncher implements AppUrlLauncher {
   final launched = <Uri>[];
 
@@ -155,21 +179,31 @@ class _FakeUrlLauncher implements AppUrlLauncher {
 late LocaleLocalCache localeCache;
 late ThemeLocalCache themeCache;
 
+Finder _deleteAccountConfirmButton(AppLocalizations l10n) {
+  return find.descendant(
+    of: find.byType(AlertDialog),
+    matching: find.widgetWithText(
+      FilledButton,
+      l10n.profileDeleteAccountConfirmAction,
+    ),
+  );
+}
+
 Widget _wrap({
   required AuthRepository authRepo,
   PlacesRepository? placesRepo,
   AppUrlLauncher? urlLauncher,
   Locale? locale = const Locale('en'),
 }) {
+  final places = placesRepo ?? _FakePlacesRepository();
   return MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (_) => AuthBloc(authRepo)..add(const AuthEvent.started()),
-      ),
-      BlocProvider(
         create: (_) =>
-            CreatorAlertsCubit(placesRepo ?? _FakePlacesRepository()),
+            AuthBloc(authRepo, placesRepository: places)
+              ..add(const AuthEvent.started()),
       ),
+      BlocProvider(create: (_) => CreatorAlertsCubit(places)),
       BlocProvider(create: (_) => LocaleCubit(localeCache)),
       BlocProvider(create: (_) => ThemeCubit(themeCache)),
     ],
@@ -217,12 +251,6 @@ Widget _wrap({
 
 Future<AppLocalizations> _l10n([Locale locale = const Locale('en')]) {
   return AppLocalizations.delegate.load(locale);
-}
-
-ListTile _tile(WidgetTester tester, Key key) {
-  return tester.widget<ListTile>(
-    find.descendant(of: find.byKey(key), matching: find.byType(ListTile)),
-  );
 }
 
 Finder _findProfileSvg(SvgGenImage asset) {
@@ -334,15 +362,13 @@ void main() {
       ),
       findsOneWidget,
     );
-    for (final key in _inertOptionKeys) {
-      expect(
-        find.descendant(
-          of: find.byKey(key),
-          matching: _findProfileSvg(Assets.icons.profileChevronRight),
-        ),
-        findsOneWidget,
-      );
-    }
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('profileDeleteAccount')),
+        matching: _findProfileSvg(Assets.icons.profileChevronRight),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('profile leading icons use distinct rounded outline assets', (
@@ -368,20 +394,241 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
 
-  testWidgets('delete stays unwired and must not sign out', (tester) async {
+  testWidgets('delete cancel leaves the account unchanged', (tester) async {
     final authRepo = _FakeAuthRepository(user: _user());
+    final placesRepo = _FakePlacesRepository();
+    final l10n = await _l10n();
+    await tester.pumpWidget(_wrap(authRepo: authRepo, placesRepo: placesRepo));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.profileDeleteAccountConfirmTitle), findsOneWidget);
+    expect(find.text(l10n.profileDeleteAccountConfirmMessage), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.text(l10n.profileDeleteAccountConfirmTitle))
+          .textAlign,
+      TextAlign.center,
+    );
+    expect(
+      tester
+          .widget<CheckboxListTile>(
+            find.byKey(const Key('profileDeleteAccountHidePlaces')),
+          )
+          .value,
+      isFalse,
+    );
+
+    await tester.tap(find.widgetWithText(TextButton, l10n.cancel));
+    await tester.pumpAndSettle();
+
+    expect(authRepo.deleteAccountCalls, 0);
+    expect(authRepo.signOutCalls, 0);
+    expect(placesRepo.hideOwnedInCacheCalls, 0);
+    expect(find.text(l10n.profileDeleteAccountConfirmTitle), findsNothing);
+    expect(find.text('user@example.com'), findsOneWidget);
+  });
+
+  testWidgets('delete barrier dismiss leaves the account unchanged', (
+    tester,
+  ) async {
+    final authRepo = _FakeAuthRepository(user: _user());
+    final l10n = await _l10n();
     await tester.pumpWidget(_wrap(authRepo: authRepo));
     await tester.pump();
 
-    for (final key in _inertOptionKeys) {
-      expect(_tile(tester, key).onTap, isNull);
-      await tester.tap(find.byKey(key));
-      await tester.pump();
-    }
+    await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+    await tester.pumpAndSettle();
 
+    expect(find.text(l10n.profileDeleteAccountConfirmTitle), findsOneWidget);
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+
+    expect(authRepo.deleteAccountCalls, 0);
+    expect(find.text(l10n.profileDeleteAccountConfirmTitle), findsNothing);
+    expect(find.text('user@example.com'), findsOneWidget);
+  });
+
+  testWidgets(
+    'delete confirm without checkbox keeps places and signs the user out',
+    (tester) async {
+      final authRepo = _FakeAuthRepository(user: _user());
+      final placesRepo = _FakePlacesRepository();
+      final l10n = await _l10n();
+      await tester.pumpWidget(
+        _wrap(authRepo: authRepo, placesRepo: placesRepo),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+      await tester.pumpAndSettle();
+      await tester.tap(_deleteAccountConfirmButton(l10n));
+      await tester.pumpAndSettle();
+
+      expect(authRepo.deleteAccountCalls, 1);
+      expect(authRepo.lastHidePlaces, isFalse);
+      expect(placesRepo.hideOwnedInCacheCalls, 0);
+      expect(find.text(l10n.profileSignInPrompt), findsOneWidget);
+      expect(find.byKey(const Key('profileDeleteAccount')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'delete confirm with checkbox soft-hides owned places then signs out',
+    (tester) async {
+      final authRepo = _FakeAuthRepository(user: _user());
+      final placesRepo = _FakePlacesRepository();
+      final l10n = await _l10n();
+      await tester.pumpWidget(
+        _wrap(authRepo: authRepo, placesRepo: placesRepo),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profileDeleteAccountHidePlaces')));
+      await tester.pump();
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.byKey(const Key('profileDeleteAccountHidePlaces')),
+            )
+            .value,
+        isTrue,
+      );
+
+      await tester.tap(_deleteAccountConfirmButton(l10n));
+      await tester.pumpAndSettle();
+
+      expect(authRepo.deleteAccountCalls, 1);
+      expect(authRepo.lastHidePlaces, isTrue);
+      expect(placesRepo.hideOwnedInCacheCalls, 1);
+      expect(placesRepo.lastHideOwnedUserId, 'u1');
+      expect(find.text(l10n.profileSignInPrompt), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'double-tap delete before confirm shows one dialog and does not delete',
+    (tester) async {
+      final authRepo = _FakeAuthRepository(user: _user());
+      final l10n = await _l10n();
+      await tester.pumpWidget(_wrap(authRepo: authRepo));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+      await tester.tap(
+        find.byKey(const Key('profileDeleteAccount')),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.profileDeleteAccountConfirmTitle), findsOneWidget);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(authRepo.deleteAccountCalls, 0);
+
+      await tester.tap(find.widgetWithText(TextButton, l10n.cancel));
+      await tester.pumpAndSettle();
+      expect(authRepo.deleteAccountCalls, 0);
+    },
+  );
+
+  testWidgets('spanish delete dialog uses localized copy', (tester) async {
+    const locale = Locale('es');
+    final l10n = await _l10n(locale);
+    final l10nEn = await _l10n();
+    await tester.pumpWidget(
+      _wrap(
+        authRepo: _FakeAuthRepository(user: _user()),
+        locale: locale,
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.profileDeleteAccountConfirmTitle), findsOneWidget);
+    expect(find.text(l10n.profileDeleteAccountConfirmMessage), findsOneWidget);
+    expect(
+      find.text(l10n.profileDeleteAccountAlsoRemovePlaces),
+      findsOneWidget,
+    );
+    expect(_deleteAccountConfirmButton(l10n), findsOneWidget);
+    expect(find.text(l10nEn.profileDeleteAccountConfirmTitle), findsNothing);
+    expect(find.text('Delete account?'), findsNothing);
+  });
+
+  testWidgets('delete in flight shows loading and ignores extra taps', (
+    tester,
+  ) async {
+    final delay = Completer<UnionState<bool>>();
+    final authRepo = _FakeAuthRepository(
+      user: _user(),
+      deleteAccountDelay: delay,
+    );
+    final l10n = await _l10n();
+    await tester.pumpWidget(_wrap(authRepo: authRepo));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+    await tester.pumpAndSettle();
+    await tester.tap(_deleteAccountConfirmButton(l10n));
+    await tester.pump();
+
+    expect(authRepo.deleteAccountCalls, 1);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, l10n.cancel))
+          .onPressed,
+      isNull,
+    );
+
+    await tester.tap(find.byType(PrimaryButton), warnIfMissed: false);
+    await tester.pump();
     expect(authRepo.signOutCalls, 0);
-    expect(find.byType(ProfilePage), findsOneWidget);
-    expect(find.byKey(const Key('profileContact')), findsOneWidget);
+    expect(authRepo.deleteAccountCalls, 1);
+
+    delay.complete(const UnionState.data(true));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.profileSignInPrompt), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('delete network failure keeps the account signed in', (
+    tester,
+  ) async {
+    final authRepo = _FakeAuthRepository(
+      user: _user(),
+      deleteAccountResult: const UnionState.error(
+        code: 'network-request-failed',
+      ),
+    );
+    final placesRepo = _FakePlacesRepository();
+    final l10n = await _l10n();
+    await tester.pumpWidget(_wrap(authRepo: authRepo, placesRepo: placesRepo));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profileDeleteAccount')));
+    await tester.pumpAndSettle();
+    await tester.tap(_deleteAccountConfirmButton(l10n));
+    await tester.pumpAndSettle();
+
+    expect(authRepo.deleteAccountCalls, 1);
+    expect(placesRepo.hideOwnedInCacheCalls, 0);
+    expect(find.text(l10n.errorNetworkFailed), findsOneWidget);
+    expect(find.text(l10n.profileDeleteAccountConfirmTitle), findsOneWidget);
     expect(find.text('user@example.com'), findsOneWidget);
   });
 

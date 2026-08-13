@@ -46,9 +46,8 @@ class _FakeProvider implements PlacesProvider {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> fetchAll() async => rows.values
-      .where((r) => r['is_hidden'] != true)
-      .toList(growable: false);
+  Future<List<Map<String, dynamic>>> fetchAll() async =>
+      rows.values.where((r) => r['is_hidden'] != true).toList(growable: false);
 
   @override
   Future<Map<String, dynamic>> insert({
@@ -150,40 +149,33 @@ void main() {
     }
   });
 
-  test('hide updates remote, upserts cache, emits removed (no delete)', () async {
-    await repo.insert(
-      title: 'A',
-      description: 'd',
-      lat: 1,
-      lng: 2,
-    );
+  test(
+    'hide updates remote, upserts cache, emits removed (no delete)',
+    () async {
+      await repo.insert(title: 'A', description: 'd', lat: 1, lng: 2);
 
-    final changes = repo.changes.take(1).toList();
-    final result = await repo.hide('p1');
-    final emitted = await changes;
+      final changes = repo.changes.take(1).toList();
+      final result = await repo.hide('p1');
+      final emitted = await changes;
 
-    expect(result.isData, isTrue);
-    expect(result.data.isHidden, isTrue);
-    expect(provider.rows['p1']!['is_hidden'], isTrue);
-    expect(provider.rows.containsKey('p1'), isTrue);
+      expect(result.isData, isTrue);
+      expect(result.data.isHidden, isTrue);
+      expect(provider.rows['p1']!['is_hidden'], isTrue);
+      expect(provider.rows.containsKey('p1'), isTrue);
 
-    final cached = await cache.read();
-    expect(cached.single.isHidden, isTrue);
+      final cached = await cache.read();
+      expect(cached.single.isHidden, isTrue);
 
-    expect(emitted, hasLength(1));
-    expect(
-      emitted.single,
-      isA<PlacesChangeRemoved>().having((c) => c.placeId, 'id', 'p1'),
-    );
-  });
+      expect(emitted, hasLength(1));
+      expect(
+        emitted.single,
+        isA<PlacesChangeRemoved>().having((c) => c.placeId, 'id', 'p1'),
+      );
+    },
+  );
 
   test('update emits upserted', () async {
-    await repo.insert(
-      title: 'A',
-      description: 'd',
-      lat: 1,
-      lng: 2,
-    );
+    await repo.insert(title: 'A', description: 'd', lat: 1, lng: 2);
     final changes = repo.changes.take(1).toList();
     final result = await repo.update(
       id: 'p1',
@@ -197,18 +189,12 @@ void main() {
     expect(result.data.title, 'B');
     expect(
       emitted.single,
-      isA<PlacesChangeUpserted>()
-          .having((c) => c.place.title, 'title', 'B'),
+      isA<PlacesChangeUpserted>().having((c) => c.place.title, 'title', 'B'),
     );
   });
 
   test('report upserts cache and emits upserted with raised count', () async {
-    await repo.insert(
-      title: 'A',
-      description: 'd',
-      lat: 1,
-      lng: 2,
-    );
+    await repo.insert(title: 'A', description: 'd', lat: 1, lng: 2);
 
     final changes = repo.changes.take(1).toList();
     final result = await repo.report('p1');
@@ -222,18 +208,16 @@ void main() {
     expect(cached.single.reportCount, 1);
     expect(
       emitted.single,
-      isA<PlacesChangeUpserted>()
-          .having((c) => c.place.reportCount, 'reportCount', 1),
+      isA<PlacesChangeUpserted>().having(
+        (c) => c.place.reportCount,
+        'reportCount',
+        1,
+      ),
     );
   });
 
   test('report failure leaves cache unchanged', () async {
-    await repo.insert(
-      title: 'A',
-      description: 'd',
-      lat: 1,
-      lng: 2,
-    );
+    await repo.insert(title: 'A', description: 'd', lat: 1, lng: 2);
     provider.reportError = Exception('offline');
 
     final before = await cache.read();
@@ -244,34 +228,29 @@ void main() {
     expect(after.single.reportCount, before.single.reportCount);
   });
 
-  test('duplicate report maps to already_reported without raising count twice',
-      () async {
-    await repo.insert(
-      title: 'A',
-      description: 'd',
-      lat: 1,
-      lng: 2,
-    );
-    final first = await repo.report('p1');
-    expect(first.isData, isTrue);
-    expect(first.data.reportCount, 1);
+  test(
+    'duplicate report maps to already_reported without raising count twice',
+    () async {
+      await repo.insert(title: 'A', description: 'd', lat: 1, lng: 2);
+      final first = await repo.report('p1');
+      expect(first.isData, isTrue);
+      expect(first.data.reportCount, 1);
 
-    final second = await repo.report('p1');
-    expect(second.isError, isTrue);
-    expect(second.errorCode, 'already_reported');
-    expect(provider.rows['p1']!['report_count'], 1);
-  });
+      final second = await repo.report('p1');
+      expect(second.isError, isTrue);
+      expect(second.errorCode, 'already_reported');
+      expect(provider.rows['p1']!['report_count'], 1);
+    },
+  );
 
   test('update after reports resets report_count in returned place', () async {
-    await repo.insert(
-      title: 'A',
-      description: 'd',
-      lat: 1,
-      lng: 2,
-    );
+    await repo.insert(title: 'A', description: 'd', lat: 1, lng: 2);
     provider.rows['p1']!['report_count'] = 11;
-    provider.rows['p1']!['report_threshold_at'] =
-        DateTime.utc(2026, 2, 1).toIso8601String();
+    provider.rows['p1']!['report_threshold_at'] = DateTime.utc(
+      2026,
+      2,
+      1,
+    ).toIso8601String();
 
     final result = await repo.update(
       id: 'p1',
@@ -309,60 +288,61 @@ void main() {
     expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 1));
     expect(
       emitted.single,
-      isA<PlacesChangeReplaced>()
-          .having((c) => c.places.single.id, 'id', 'p1'),
+      isA<PlacesChangeReplaced>().having((c) => c.places.single.id, 'id', 'p1'),
     );
   });
 
-  test('incremental sync merges upserts and deletions without full replace',
-      () async {
-    await cache.write([
-      Place(
-        id: 'p1',
-        title: 'Old',
-        description: 'd',
-        lat: 1,
-        lng: 2,
-        createdAt: DateTime.utc(2026, 1, 1),
-      ),
-      Place(
-        id: 'p2',
-        title: 'Keep',
-        description: 'd',
-        lat: 1,
-        lng: 2,
-        createdAt: DateTime.utc(2026, 1, 2),
-      ),
-    ]);
-    await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+  test(
+    'incremental sync merges upserts and deletions without full replace',
+    () async {
+      await cache.write([
+        Place(
+          id: 'p1',
+          title: 'Old',
+          description: 'd',
+          lat: 1,
+          lng: 2,
+          createdAt: DateTime.utc(2026, 1, 1),
+        ),
+        Place(
+          id: 'p2',
+          title: 'Keep',
+          description: 'd',
+          lat: 1,
+          lng: 2,
+          createdAt: DateTime.utc(2026, 1, 2),
+        ),
+      ]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
 
-    provider.syncHandler = (_) => PlacesSyncResult(
-          upserts: [
-            Place(
-              id: 'p1',
-              title: 'New',
-              description: 'd',
-              lat: 1,
-              lng: 2,
-              createdAt: DateTime.utc(2026, 1, 1),
-            ),
-          ],
-          deletedIds: const ['p2'],
-          serverTime: DateTime.utc(2026, 3, 2),
-        );
+      provider.syncHandler = (_) => PlacesSyncResult(
+        upserts: [
+          Place(
+            id: 'p1',
+            title: 'New',
+            description: 'd',
+            lat: 1,
+            lng: 2,
+            createdAt: DateTime.utc(2026, 1, 1),
+          ),
+        ],
+        deletedIds: const ['p2'],
+        serverTime: DateTime.utc(2026, 3, 2),
+      );
 
-    final changes = repo.changes.take(2).toList();
-    final result = await repo.sync();
-    final emitted = await changes;
+      final changes = repo.changes.take(2).toList();
+      final result = await repo.sync();
+      final emitted = await changes;
 
-    expect(result.isData, isTrue);
-    expect(result.data.map((p) => p.id), ['p1']);
-    expect(result.data.single.title, 'New');
-    expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 2));
-    expect(emitted.whereType<PlacesChangeRemoved>(), hasLength(1));
-    expect(emitted.whereType<PlacesChangeUpserted>(), hasLength(1));
-    expect(emitted.whereType<PlacesChangeReplaced>(), isEmpty);
-  });
+      expect(result.isData, isTrue);
+      expect(result.data.map((p) => p.id), ['p1']);
+      expect(result.data.single.title, 'New');
+      expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 2));
+      expect(emitted.whereType<PlacesChangeRemoved>(), hasLength(1));
+      expect(emitted.whereType<PlacesChangeUpserted>(), hasLength(1));
+      expect(emitted.whereType<PlacesChangeReplaced>(), isEmpty);
+    },
+  );
 
   test('sync failure leaves cache and cursor untouched', () async {
     await cache.write([
@@ -384,4 +364,46 @@ void main() {
     expect((await cache.read()).single.title, 'Cached');
     expect(cache.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
   });
+
+  test(
+    'hideOwnedInCache drops owned rows locally and emits replaced',
+    () async {
+      await cache.write([
+        Place(
+          id: 'mine',
+          title: 'Mine',
+          description: 'd',
+          lat: 1,
+          lng: 2,
+          createdAt: DateTime.utc(2026, 1, 1),
+          createdBy: 'u1',
+        ),
+        Place(
+          id: 'other',
+          title: 'Other',
+          description: 'd',
+          lat: 3,
+          lng: 4,
+          createdAt: DateTime.utc(2026, 1, 1),
+          createdBy: 'u2',
+        ),
+      ]);
+
+      final changes = repo.changes.take(1).toList();
+      await repo.hideOwnedInCache('u1');
+      final emitted = await changes;
+      final cached = await cache.read();
+
+      expect(cached.single.id, 'other');
+      expect(provider.rows, isEmpty);
+      expect(
+        emitted.single,
+        isA<PlacesChangeReplaced>().having(
+          (c) => c.places.single.id,
+          'id',
+          'other',
+        ),
+      );
+    },
+  );
 }
