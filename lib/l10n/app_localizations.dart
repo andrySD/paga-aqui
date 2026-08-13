@@ -338,6 +338,18 @@ abstract class AppLocalizations {
   /// **'Cerrar sesión'**
   String get authSignOut;
 
+  /// No description provided for @authSignOutConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cerrar sesión?'**
+  String get authSignOutConfirmTitle;
+
+  /// No description provided for @authSignOutConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión terminará. Volverás a la experiencia sin sesión y tendrás que iniciar sesión de nuevo para agregar lugares o gestionar tu cuenta.'**
+  String get authSignOutConfirmMessage;
+
   /// No description provided for @authSignedInAs.
   ///
   /// In es, this message translates to:

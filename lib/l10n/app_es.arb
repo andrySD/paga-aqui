@@ -40,6 +40,8 @@
   "authPageSubtitle": "Inicia sesión con Google para agregar lugares y guardar favoritos.",
   "authSignInWithGoogle": "Continuar con Google",
   "authSignOut": "Cerrar sesión",
+  "authSignOutConfirmTitle": "¿Cerrar sesión?",
+  "authSignOutConfirmMessage": "Tu sesión terminará. Volverás a la experiencia sin sesión y tendrás que iniciar sesión de nuevo para agregar lugares o gestionar tu cuenta.",
   "authSignedInAs": "Sesión iniciada como {email}",
   "@authSignedInAs": {
     "placeholders": {

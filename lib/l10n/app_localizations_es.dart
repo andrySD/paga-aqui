@@ -139,6 +139,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authSignOut => 'Cerrar sesión';
 
   @override
+  String get authSignOutConfirmTitle => '¿Cerrar sesión?';
+
+  @override
+  String get authSignOutConfirmMessage =>
+      'Tu sesión terminará. Volverás a la experiencia sin sesión y tendrás que iniciar sesión de nuevo para agregar lugares o gestionar tu cuenta.';
+
+  @override
   String authSignedInAs(String email) {
     return 'Sesión iniciada como $email';
   }

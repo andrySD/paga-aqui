@@ -20,7 +20,10 @@ class LocationRationaleDialog {
             asset: Assets.icons.myLocation,
             color: Theme.of(dialogContext).colorScheme.secondary,
           ),
-          title: Text(l10n.locationRationaleTitle),
+          title: Text(
+            l10n.locationRationaleTitle,
+            textAlign: TextAlign.center,
+          ),
           content: Text(l10n.locationRationaleBody),
           actions: [
             TextButton(

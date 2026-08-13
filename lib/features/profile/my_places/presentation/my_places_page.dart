@@ -167,7 +167,10 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
       useRootNavigator: true,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(l10n.myPlacesReportInfoTitle),
+          title: Text(
+            l10n.myPlacesReportInfoTitle,
+            textAlign: TextAlign.center,
+          ),
           content: Text(l10n.myPlacesReportInfoBody),
           actions: [
             FilledButton(
@@ -220,7 +223,10 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
             builder: (context, state) {
               final loading = state.placeHide.isLoading;
               return AlertDialog(
-                title: Text(l10n.placeHideConfirmTitle),
+                title: Text(
+                  l10n.placeHideConfirmTitle,
+                  textAlign: TextAlign.center,
+                ),
                 content: Text(l10n.placeHideConfirmMessage),
                 actions: [
                   TextButton(

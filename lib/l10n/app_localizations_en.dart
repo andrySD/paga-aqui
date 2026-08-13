@@ -136,6 +136,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignOut => 'Sign out';
 
   @override
+  String get authSignOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get authSignOutConfirmMessage =>
+      'Your session will end. You\'ll return to the signed-out experience and need to sign in again to add places or manage your account.';
+
+  @override
   String authSignedInAs(String email) {
     return 'Signed in as $email';
   }

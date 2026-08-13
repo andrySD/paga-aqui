@@ -40,6 +40,8 @@
   "authPageSubtitle": "Sign in with Google to add places and save favorites.",
   "authSignInWithGoogle": "Continue with Google",
   "authSignOut": "Sign out",
+  "authSignOutConfirmTitle": "Sign out?",
+  "authSignOutConfirmMessage": "Your session will end. You'll return to the signed-out experience and need to sign in again to add places or manage your account.",
   "authSignedInAs": "Signed in as {email}",
   "@authSignedInAs": {
     "placeholders": {
