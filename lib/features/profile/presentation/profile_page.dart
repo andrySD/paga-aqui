@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
@@ -8,10 +9,16 @@ import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
+import 'package:paga_aqui/features/profile/presentation/contact_us_section.dart';
+import 'package:paga_aqui/features/profile/presentation/profile_svg_icon.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Profile tab: account header, options, and sign-out when signed in.
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({super.key, this.urlLauncher});
+
+  /// Optional override for tests; production uses DI.
+  final AppUrlLauncher? urlLauncher;
 
   @override
   Widget build(BuildContext context) {
@@ -42,8 +49,9 @@ class ProfilePage extends StatelessWidget {
                     CircleAvatar(
                       radius: 28,
                       backgroundColor: materialColors.primaryContainer,
-                      child: Icon(
-                        Icons.person,
+                      child: ProfileSvgIcon(
+                        key: const Key('profilePersonIcon'),
+                        asset: Assets.icons.profilePerson,
                         color: materialColors.onPrimaryContainer,
                         size: 32,
                       ),
@@ -85,7 +93,8 @@ class ProfilePage extends StatelessWidget {
                   builder: (context, hasAttention) {
                     return _ProfileOptionTile(
                       key: const Key('profileMyPlaces'),
-                      icon: Icons.place_outlined,
+                      iconKey: const Key('profileMyPlacesIcon'),
+                      icon: Assets.icons.profileMyPlaces,
                       title: l10n.profileMyPlaces,
                       trailingExtra: hasAttention
                           ? const AttentionBadge()
@@ -94,24 +103,23 @@ class ProfilePage extends StatelessWidget {
                     );
                   },
                 ),
-                _ProfileOptionTile(
-                  key: const Key('profileContact'),
-                  icon: Icons.mail_outline,
-                  title: l10n.profileContact,
-                ),
+                ContactUsSection(urlLauncher: urlLauncher),
                 _ProfileOptionTile(
                   key: const Key('profileChangeLanguage'),
-                  icon: Icons.language,
+                  iconKey: const Key('profileChangeLanguageIcon'),
+                  icon: Assets.icons.profileLanguage,
                   title: l10n.profileChangeLanguage,
                 ),
                 _ProfileOptionTile(
                   key: const Key('profileSetTheme'),
-                  icon: Icons.palette_outlined,
+                  iconKey: const Key('profileSetThemeIcon'),
+                  icon: Assets.icons.profileTheme,
                   title: l10n.profileSetTheme,
                 ),
                 _ProfileOptionTile(
                   key: const Key('profileDeleteAccount'),
-                  icon: Icons.delete_outline,
+                  iconKey: const Key('profileDeleteAccountIcon'),
+                  icon: Assets.icons.profileDeleteAccount,
                   title: l10n.profileDeleteAccount,
                 ),
                 const SizedBox(height: 32),
@@ -134,13 +142,15 @@ class ProfilePage extends StatelessWidget {
 class _ProfileOptionTile extends StatelessWidget {
   const _ProfileOptionTile({
     required this.icon,
+    required this.iconKey,
     required this.title,
     super.key,
     this.trailingExtra,
     this.onTap,
   });
 
-  final IconData icon;
+  final SvgGenImage icon;
+  final Key iconKey;
   final String title;
   final Widget? trailingExtra;
   final VoidCallback? onTap;
@@ -152,7 +162,11 @@ class _ProfileOptionTile extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      leading: Icon(icon, color: materialColors.primary),
+      leading: ProfileSvgIcon(
+        key: iconKey,
+        asset: icon,
+        color: materialColors.primary,
+      ),
       title: Text(title),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -161,7 +175,10 @@ class _ProfileOptionTile extends StatelessWidget {
             trailingExtra!,
             const SizedBox(width: 8),
           ],
-          Icon(Icons.chevron_right, color: materialColors.onSurfaceVariant),
+          ProfileSvgIcon(
+            asset: Assets.icons.profileChevronRight,
+            color: materialColors.onSurfaceVariant,
+          ),
         ],
       ),
       onTap: onTap,

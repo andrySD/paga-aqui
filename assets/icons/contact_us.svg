@@ -1,0 +1,21 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Two rounded chat bubbles  Contáctenos (distinct from email) -->
+  <path
+    d="M8.5 18.5H7.2C5.43269 18.5 4 17.0673 4 15.3V9.2C4 7.43269 5.43269 6 7.2 6H14.3C16.0673 6 17.5 7.43269 17.5 9.2V11.5"
+    stroke="#000000"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+  <path
+    d="M8.5 18.5L6.75 20.5"
+    stroke="#000000"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+  <path
+    d="M16.8 20.5H15.75C14.2312 20.5 13 19.2688 13 17.75V14.25C13 12.7312 14.2312 11.5 15.75 11.5H19.25C20.7688 11.5 22 12.7312 22 14.25V17.75C22 19.2688 20.7688 20.5 19.25 20.5H16.8L18.5 22.5"
+    stroke="#000000"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+</svg>

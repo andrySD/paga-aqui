@@ -15,6 +15,63 @@ import 'package:flutter_svg/flutter_svg.dart' as _svg;
 import 'package:lottie/lottie.dart' as _lottie;
 import 'package:vector_graphics/vector_graphics.dart' as _vg;
 
+class $AssetsIconsGen {
+  const $AssetsIconsGen();
+
+  /// File path: assets/icons/contact_email.svg
+  SvgGenImage get contactEmail =>
+      const SvgGenImage('assets/icons/contact_email.svg');
+
+  /// File path: assets/icons/contact_telegram.svg
+  SvgGenImage get contactTelegram =>
+      const SvgGenImage('assets/icons/contact_telegram.svg');
+
+  /// File path: assets/icons/contact_us.svg
+  SvgGenImage get contactUs => const SvgGenImage('assets/icons/contact_us.svg');
+
+  /// File path: assets/icons/profile_chevron_down.svg
+  SvgGenImage get profileChevronDown =>
+      const SvgGenImage('assets/icons/profile_chevron_down.svg');
+
+  /// File path: assets/icons/profile_chevron_right.svg
+  SvgGenImage get profileChevronRight =>
+      const SvgGenImage('assets/icons/profile_chevron_right.svg');
+
+  /// File path: assets/icons/profile_delete_account.svg
+  SvgGenImage get profileDeleteAccount =>
+      const SvgGenImage('assets/icons/profile_delete_account.svg');
+
+  /// File path: assets/icons/profile_language.svg
+  SvgGenImage get profileLanguage =>
+      const SvgGenImage('assets/icons/profile_language.svg');
+
+  /// File path: assets/icons/profile_my_places.svg
+  SvgGenImage get profileMyPlaces =>
+      const SvgGenImage('assets/icons/profile_my_places.svg');
+
+  /// File path: assets/icons/profile_person.svg
+  SvgGenImage get profilePerson =>
+      const SvgGenImage('assets/icons/profile_person.svg');
+
+  /// File path: assets/icons/profile_theme.svg
+  SvgGenImage get profileTheme =>
+      const SvgGenImage('assets/icons/profile_theme.svg');
+
+  /// List of all assets
+  List<SvgGenImage> get values => [
+    contactEmail,
+    contactTelegram,
+    contactUs,
+    profileChevronDown,
+    profileChevronRight,
+    profileDeleteAccount,
+    profileLanguage,
+    profileMyPlaces,
+    profilePerson,
+    profileTheme,
+  ];
+}
+
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
@@ -58,6 +115,7 @@ class $AssetsOnboardingGen {
 }
 
 abstract final class Assets {
+  static const $AssetsIconsGen icons = $AssetsIconsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsOnboardingGen onboarding = $AssetsOnboardingGen();
 }
