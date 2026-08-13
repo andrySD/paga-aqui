@@ -22,7 +22,7 @@ import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
 import 'package:paga_aqui/features/profile/contact/contact_us_links.dart';
 import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
-import 'package:paga_aqui/features/profile/presentation/profile_svg_icon.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -227,7 +227,7 @@ ListTile _tile(WidgetTester tester, Key key) {
 
 Finder _findProfileSvg(SvgGenImage asset) {
   return find.byWidgetPredicate(
-    (widget) => widget is ProfileSvgIcon && widget.asset.path == asset.path,
+    (widget) => widget is AppSvgIcon && widget.asset.path == asset.path,
   );
 }
 
