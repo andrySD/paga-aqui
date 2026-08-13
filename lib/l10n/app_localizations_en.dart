@@ -222,6 +222,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDeleteAccount => 'Delete account';
 
   @override
+  String get profileDeleteAccountConfirmTitle => 'Delete account?';
+
+  @override
+  String get profileDeleteAccountConfirmMessage =>
+      'This permanently deletes your account and ends your session. You will no longer own or manage your places.\n\nBy default your places stay on the map. Without an owner, if they get enough reports they may later disappear (after a 30-day grace period).';
+
+  @override
+  String get profileDeleteAccountAlsoRemovePlaces =>
+      'Also remove my places from the map';
+
+  @override
+  String get profileDeleteAccountConfirmAction => 'Delete account';
+
+  @override
   String get myPlacesTitle => 'My places';
 
   @override
@@ -362,6 +376,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSessionExpired =>
       'Your session expired or needs internet. Sign in again to continue.';
+
+  @override
+  String get errorDeleteAccountPlacesHidden =>
+      'Your places were removed from the map, but the account could not be deleted. Please try again.';
 
   @override
   String get onboardingSkip => 'Skip';

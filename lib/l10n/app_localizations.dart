@@ -500,6 +500,30 @@ abstract class AppLocalizations {
   /// **'Eliminar cuenta'**
   String get profileDeleteAccount;
 
+  /// No description provided for @profileDeleteAccountConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar cuenta?'**
+  String get profileDeleteAccountConfirmTitle;
+
+  /// No description provided for @profileDeleteAccountConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Esto elimina tu cuenta de forma permanente y cierra la sesión. Ya no serás dueño ni podrás gestionar tus lugares.\n\nPor defecto, tus lugares siguen en el mapa. Sin un dueño, si acumulan reportes, otros usuarios podrían dejar de verlos más adelante (tras 30 días de gracia).'**
+  String get profileDeleteAccountConfirmMessage;
+
+  /// No description provided for @profileDeleteAccountAlsoRemovePlaces.
+  ///
+  /// In es, this message translates to:
+  /// **'También eliminar mis lugares del mapa'**
+  String get profileDeleteAccountAlsoRemovePlaces;
+
+  /// No description provided for @profileDeleteAccountConfirmAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get profileDeleteAccountConfirmAction;
+
   /// No description provided for @myPlacesTitle.
   ///
   /// In es, this message translates to:
@@ -751,6 +775,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar.'**
   String get errorSessionExpired;
+
+  /// No description provided for @errorDeleteAccountPlacesHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus lugares se eliminaron del mapa, pero no se pudo borrar la cuenta. Inténtalo de nuevo.'**
+  String get errorDeleteAccountPlacesHidden;
 
   /// No description provided for @onboardingSkip.
   ///
