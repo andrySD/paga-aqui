@@ -36,7 +36,10 @@ enum AppError {
   networkFailed('network-request-failed'),
 
   /// User already reported this place (unique constraint).
-  alreadyReported('already_reported');
+  alreadyReported('already_reported'),
+
+  /// Owned places were soft-hidden but auth user delete failed.
+  deleteAccountPlacesHidden('delete_account_places_hidden');
 
   const AppError(this.code);
 
