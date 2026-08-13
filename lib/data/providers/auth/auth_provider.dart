@@ -13,4 +13,7 @@ abstract class AuthProvider {
 
   /// Clears the local session (works offline). Prefer local scope for Cuba UX.
   Future<void> signOut();
+
+  /// Deletes the auth user via the privileged Edge Function, then local sign-out.
+  Future<void> deleteAccount({required bool hidePlaces});
 }

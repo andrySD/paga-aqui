@@ -143,6 +143,20 @@ class PlacesRepositoryImpl implements PlacesRepository {
   }
 
   @override
+  Future<void> hideOwnedInCache(String userId) async {
+    final current = await _localCache.read();
+    final next = [
+      for (final place in current)
+        if (place.createdBy != userId) place,
+    ];
+    await _localCache.write(next);
+    final visible = next
+        .where((place) => !place.isHidden)
+        .toList(growable: false);
+    _changesController.add(PlacesChange.replaced(places: visible));
+  }
+
+  @override
   Future<UnionState<Place>> report(String placeId) async {
     try {
       final row = await _provider.report(placeId);

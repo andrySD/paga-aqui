@@ -91,6 +91,9 @@ class _FakePlacesRepository implements PlacesRepository {
   @override
   Future<UnionState<Place>> report(String placeId) async =>
       const UnionState.error(code: 'unused', message: '');
+
+  @override
+  Future<void> hideOwnedInCache(String userId) async {}
 }
 
 Place _place(String id, {bool isHidden = false}) => Place(

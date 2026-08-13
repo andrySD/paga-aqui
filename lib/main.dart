@@ -59,8 +59,10 @@ class _MainAppState extends State<MainApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) =>
-              AuthBloc(di<AuthRepository>())..add(const AuthEvent.started()),
+          create: (_) => AuthBloc(
+            di<AuthRepository>(),
+            placesRepository: di<PlacesRepository>(),
+          )..add(const AuthEvent.started()),
         ),
         BlocProvider(
           create: (_) => FavoritesBloc(

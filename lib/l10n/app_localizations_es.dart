@@ -227,6 +227,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileDeleteAccount => 'Eliminar cuenta';
 
   @override
+  String get profileDeleteAccountConfirmTitle => '¿Eliminar cuenta?';
+
+  @override
+  String get profileDeleteAccountConfirmMessage =>
+      'Esto elimina tu cuenta de forma permanente y cierra la sesión. Ya no serás dueño ni podrás gestionar tus lugares.\n\nPor defecto, tus lugares siguen en el mapa. Sin un dueño, si acumulan reportes, otros usuarios podrían dejar de verlos más adelante (tras 30 días de gracia).';
+
+  @override
+  String get profileDeleteAccountAlsoRemovePlaces =>
+      'También eliminar mis lugares del mapa';
+
+  @override
+  String get profileDeleteAccountConfirmAction => 'Eliminar cuenta';
+
+  @override
   String get myPlacesTitle => 'Mis lugares';
 
   @override
@@ -368,6 +382,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorSessionExpired =>
       'Tu sesión expiró o necesita internet. Inicia sesión de nuevo para continuar.';
+
+  @override
+  String get errorDeleteAccountPlacesHidden =>
+      'Tus lugares se eliminaron del mapa, pero no se pudo borrar la cuenta. Inténtalo de nuevo.';
 
   @override
   String get onboardingSkip => 'Saltar';

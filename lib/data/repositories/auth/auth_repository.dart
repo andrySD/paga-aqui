@@ -11,4 +11,6 @@ abstract class AuthRepository {
   Future<UnionState<User>> signInWithGoogle();
 
   Future<UnionState<bool>> signOut();
+
+  Future<UnionState<bool>> deleteAccount({required bool hidePlaces});
 }

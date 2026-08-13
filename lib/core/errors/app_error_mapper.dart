@@ -21,6 +21,15 @@ AppError appErrorFromObject(Object error) {
     return AppError.networkFailed;
   }
 
+  if (error is FunctionException) {
+    if (error is FunctionsFetchException || error.status == 0) {
+      return AppError.networkFailed;
+    }
+    if (_functionDetailsPlacesHidden(error.details)) {
+      return AppError.deleteAccountPlacesHidden;
+    }
+  }
+
   if (error is PostgrestException) {
     final message = error.message.toLowerCase();
     final code = error.code;
@@ -56,4 +65,11 @@ AppError appErrorFromObject(Object error) {
   }
 
   return AppError.unknown;
+}
+
+bool _functionDetailsPlacesHidden(Object? details) {
+  if (details is Map) {
+    return details['places_hidden'] == true;
+  }
+  return false;
 }

@@ -29,6 +29,8 @@ extension BuildContextX on BuildContext {
       AppError.sessionExpired => strings.errorSessionExpired,
       AppError.networkFailed => strings.errorNetworkFailed,
       AppError.alreadyReported => strings.reportAlreadyReported,
+      AppError.deleteAccountPlacesHidden =>
+        strings.errorDeleteAccountPlacesHidden,
       AppError.unknown => strings.errorUnknown,
     };
   }

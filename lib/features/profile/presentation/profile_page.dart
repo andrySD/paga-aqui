@@ -13,6 +13,7 @@ import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
 import 'package:paga_aqui/features/profile/presentation/contact_us_section.dart';
+import 'package:paga_aqui/features/profile/presentation/delete_account_confirm_dialog.dart';
 import 'package:paga_aqui/features/profile/presentation/sign_out_confirm_dialog.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
@@ -132,15 +133,16 @@ class ProfilePage extends StatelessWidget {
                   iconKey: const Key('profileDeleteAccountIcon'),
                   icon: Assets.icons.profileDeleteAccount,
                   title: l10n.profileDeleteAccount,
+                  onTap: state.isActionLoading
+                      ? null
+                      : () => DeleteAccountConfirmDialog.show(context),
                 ),
                 const SizedBox(height: 32),
                 PrimaryButton(
                   label: l10n.authSignOut,
                   isLoading: state.isActionLoading,
                   onPressed: () async {
-                    final confirmed = await SignOutConfirmDialog.show(
-                      context,
-                    );
+                    final confirmed = await SignOutConfirmDialog.show(context);
                     if (!context.mounted || confirmed != true) return;
                     context.read<AuthBloc>().add(
                       const AuthEvent.signOutPressed(),

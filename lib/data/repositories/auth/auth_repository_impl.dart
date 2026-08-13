@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:paga_aqui/core/errors/app_error.dart';
+import 'package:paga_aqui/core/errors/app_error_mapper.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
@@ -22,9 +23,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UnionState<User>> signInWithGoogle() => _mapAuthResponse(
-        _provider.signInWithGoogle,
-        actionName: 'signInWithGoogle',
-      );
+    _provider.signInWithGoogle,
+    actionName: 'signInWithGoogle',
+  );
 
   @override
   Future<UnionState<bool>> signOut() async {
@@ -36,6 +37,24 @@ class AuthRepositoryImpl implements AuthRepository {
     } catch (e, stackTrace) {
       _logAuthError('signOut', e, stackTrace);
       return UnionState.error(code: AppError.unknown.code);
+    }
+  }
+
+  @override
+  Future<UnionState<bool>> deleteAccount({required bool hidePlaces}) async {
+    try {
+      await _provider.deleteAccount(hidePlaces: hidePlaces);
+      return const UnionState.data(true);
+    } on FunctionException catch (e, stackTrace) {
+      _logAuthError('deleteAccount', e, stackTrace);
+      final appError = appErrorFromObject(e);
+      return UnionState.error(code: appError.code, message: e.toString());
+    } on AuthException catch (e, stackTrace) {
+      return _authExceptionToError('deleteAccount', e, stackTrace);
+    } catch (e, stackTrace) {
+      _logAuthError('deleteAccount', e, stackTrace);
+      final appError = appErrorFromObject(e);
+      return UnionState.error(code: appError.code);
     }
   }
 

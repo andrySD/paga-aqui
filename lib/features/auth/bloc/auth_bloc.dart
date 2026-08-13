@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
+import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 part 'auth_bloc.freezed.dart';
@@ -11,16 +12,20 @@ part 'auth_event.dart';
 part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc(this._repository) : super(const AuthState()) {
+  AuthBloc(this._repository, {required PlacesRepository placesRepository})
+    : _placesRepository = placesRepository,
+      super(const AuthState()) {
     on<_AuthEventStarted>(_onStarted);
     on<_AuthEventAuthStateChanged>(_onAuthStateChanged);
     on<_AuthEventAuthSyncFailed>(_onAuthSyncFailed);
     on<_AuthEventGoogleSignInPressed>(_onGoogleSignInPressed);
     on<_AuthEventSignOutPressed>(_onSignOutPressed);
+    on<_AuthEventDeleteAccountPressed>(_onDeleteAccountPressed);
     on<_AuthEventActionHandled>(_onActionHandled);
   }
 
   final AuthRepository _repository;
+  final PlacesRepository _placesRepository;
   StreamSubscription<dynamic>? _authSubscription;
 
   Future<void> _onStarted(
@@ -57,12 +62,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       case AuthChangeEvent.signedOut:
         // Explicit sign-out from Profile (or our local signOut call).
         if (event.signOutReason == SignOutReason.userInitiated) {
-          emit(
-            state.copyWith(
-              user: null,
-              isSessionFresh: true,
-            ),
-          );
+          emit(state.copyWith(user: null, isSessionFresh: true));
           return;
         }
         // Involuntary: refresh token rejected (sessionExpired) or stored
@@ -77,17 +77,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         // Prefer session.user; fall back to soft user if session is briefly null.
         final nextUser = event.session?.user ?? state.user;
         emit(
-          state.copyWith(
-            user: nextUser,
-            isSessionFresh: event.session != null,
-          ),
+          state.copyWith(user: nextUser, isSessionFresh: event.session != null),
         );
       case AuthChangeEvent.passwordRecovery:
       case AuthChangeEvent.mfaChallengeVerified:
+        break;
       // ignore: deprecated_member_use
       case AuthChangeEvent.userDeleted:
-        // Not used by this app — no AuthState change.
-        break;
+        emit(state.copyWith(user: null, isSessionFresh: true));
     }
   }
 
@@ -144,6 +141,47 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
                 message: result.errorMessage,
               )
             : const UnionState.initial(),
+      ),
+    );
+  }
+
+  Future<void> _onDeleteAccountPressed(
+    _AuthEventDeleteAccountPressed event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state.isActionLoading) return;
+    final userId = state.user?.id;
+    if (userId == null) return;
+
+    emit(state.copyWith(action: const UnionState.loading()));
+    final result = await _repository.deleteAccount(
+      hidePlaces: event.hidePlaces,
+    );
+    if (result.isError) {
+      emit(
+        state.copyWith(
+          action: UnionState.error(
+            code: result.errorCode,
+            message: result.errorMessage,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (event.hidePlaces) {
+      try {
+        await _placesRepository.hideOwnedInCache(userId);
+      } catch (_) {
+        // Account is already gone; stale cache is repaired on the next sync.
+      }
+    }
+
+    emit(
+      state.copyWith(
+        user: null,
+        isSessionFresh: true,
+        action: const UnionState.initial(),
       ),
     );
   }
