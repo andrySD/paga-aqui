@@ -40,7 +40,7 @@ Widget _app(LocaleCubit cubit) {
 
 Future<LocaleLocalCache> _cache([String? languageCode]) async {
   SharedPreferences.setMockInitialValues({
-    if (languageCode != null) LocaleLocalCache.storageKey: languageCode,
+    LocaleLocalCache.storageKey: ?languageCode,
   });
   return LocaleLocalCache(prefs: await SharedPreferences.getInstance());
 }
