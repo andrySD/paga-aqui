@@ -470,11 +470,17 @@ abstract class AppLocalizations {
   /// **'Cambiar a inglés'**
   String get profileChangeLanguage;
 
-  /// No description provided for @profileSetTheme.
+  /// No description provided for @profileChangeToLight.
   ///
   /// In es, this message translates to:
-  /// **'Establecer tema'**
-  String get profileSetTheme;
+  /// **'Cambiar a claro'**
+  String get profileChangeToLight;
+
+  /// No description provided for @profileChangeToDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar a oscuro'**
+  String get profileChangeToDark;
 
   /// No description provided for @profileDeleteAccount.
   ///

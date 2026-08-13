@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/core/l10n/app_locale.dart';
 import 'package:paga_aqui/core/l10n/locale_cubit.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/core/theme/theme_cubit.dart';
 import 'package:paga_aqui/data/providers/locale/locale_local_cache.dart';
+import 'package:paga_aqui/data/providers/theme/theme_local_cache.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
@@ -68,6 +70,7 @@ class _MainAppState extends State<MainApp> {
         ),
         BlocProvider(create: (_) => CreatorAlertsCubit(di<PlacesRepository>())),
         BlocProvider(create: (_) => LocaleCubit(di<LocaleLocalCache>())),
+        BlocProvider(create: (_) => ThemeCubit(di<ThemeLocalCache>())),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
@@ -84,39 +87,46 @@ class _MainAppState extends State<MainApp> {
           buildWhen: (previous, current) =>
               previous.overrideLocale != current.overrideLocale,
           builder: (context, localeState) {
-            return MaterialApp.router(
-              onGenerateTitle: (context) => context.l10n.appTitle,
-              debugShowCheckedModeBanner: false,
-              locale: localeState.overrideLocale,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              localeListResolutionCallback: resolveAppLocale,
-              localeResolutionCallback: (locale, supportedLocales) =>
-                  resolveAppLocale(
-                    locale != null ? [locale] : null,
-                    supportedLocales,
+            return BlocBuilder<ThemeCubit, ThemeState>(
+              buildWhen: (previous, current) =>
+                  previous.overrideMode != current.overrideMode,
+              builder: (context, themeState) {
+                return MaterialApp.router(
+                  onGenerateTitle: (context) => context.l10n.appTitle,
+                  debugShowCheckedModeBanner: false,
+                  locale: localeState.overrideLocale,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  localeListResolutionCallback: resolveAppLocale,
+                  localeResolutionCallback: (locale, supportedLocales) =>
+                      resolveAppLocale(
+                        locale != null ? [locale] : null,
+                        supportedLocales,
+                      ),
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  theme: ThemeData(
+                    colorScheme: ColorScheme.fromSeed(
+                      seedColor: AppColorScheme.light.markerColor,
+                    ),
+                    extensions: const [AppColorScheme.light],
+                    scrollbarTheme: AppColorScheme.light.scrollbarTheme,
                   ),
-              supportedLocales: AppLocalizations.supportedLocales,
-              theme: ThemeData(
-                colorScheme: ColorScheme.fromSeed(
-                  seedColor: AppColorScheme.light.markerColor,
-                ),
-                extensions: const [AppColorScheme.light],
-                scrollbarTheme: AppColorScheme.light.scrollbarTheme,
-              ),
-              darkTheme: ThemeData(
-                colorScheme: ColorScheme.fromSeed(
-                  seedColor: AppColorScheme.dark.markerColor,
-                  brightness: Brightness.dark,
-                ),
-                extensions: const [AppColorScheme.dark],
-                scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
-              ),
-              routerConfig: _router,
+                  darkTheme: ThemeData(
+                    colorScheme: ColorScheme.fromSeed(
+                      seedColor: AppColorScheme.dark.markerColor,
+                      brightness: Brightness.dark,
+                    ),
+                    extensions: const [AppColorScheme.dark],
+                    scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
+                  ),
+                  themeMode: themeState.overrideMode ?? ThemeMode.system,
+                  routerConfig: _router,
+                );
+              },
             );
           },
         ),
