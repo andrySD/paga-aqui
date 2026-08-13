@@ -34,17 +34,11 @@ void main() {
 
   test('uses first supported match in device preference order', () {
     expect(
-      resolveAppLocale(
-        [const Locale('en'), const Locale('es')],
-        supported,
-      ),
+      resolveAppLocale([const Locale('en'), const Locale('es')], supported),
       const Locale('en'),
     );
     expect(
-      resolveAppLocale(
-        [const Locale('es'), const Locale('en')],
-        supported,
-      ),
+      resolveAppLocale([const Locale('es'), const Locale('en')], supported),
       const Locale('es'),
     );
   });

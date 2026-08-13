@@ -467,7 +467,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileChangeLanguage.
   ///
   /// In es, this message translates to:
-  /// **'Cambiar idioma'**
+  /// **'Cambiar a inglés'**
   String get profileChangeLanguage;
 
   /// No description provided for @profileSetTheme.

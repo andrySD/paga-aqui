@@ -203,7 +203,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open that app. Check that email or Telegram is installed.';
 
   @override
-  String get profileChangeLanguage => 'Change language';
+  String get profileChangeLanguage => 'Change to Spanish';
 
   @override
   String get profileSetTheme => 'Set theme';

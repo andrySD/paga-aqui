@@ -208,7 +208,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo abrir la app. Comprueba que tengas correo o Telegram instalado.';
 
   @override
-  String get profileChangeLanguage => 'Cambiar idioma';
+  String get profileChangeLanguage => 'Cambiar a inglés';
 
   @override
   String get profileSetTheme => 'Establecer tema';
