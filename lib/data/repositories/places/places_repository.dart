@@ -38,6 +38,10 @@ abstract class PlacesRepository {
   /// Soft-hide: remote `is_hidden = true`, upsert cache, emit [PlacesChange.removed].
   Future<UnionState<Place>> hide(String id);
 
+  /// Local-only: drop owned places from cache after a remote bulk hide.
+  /// Emits [PlacesChange.replaced] with the remaining visible list. No network.
+  Future<void> hideOwnedInCache(String userId);
+
   /// Report a place; upserts cache and emits [PlacesChange.upserted] on success.
   Future<UnionState<Place>> report(String placeId);
 }
