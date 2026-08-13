@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/generated/fonts.gen.dart';
@@ -64,7 +65,10 @@ class AuthPage extends StatelessWidget {
             elevation: 0,
             scrolledUnderElevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
+              icon: AppSvgIcon(
+                asset: Assets.icons.arrowBack,
+                color: materialColors.onSurface,
+              ),
               tooltip: l10n.authBackTooltip,
               onPressed: state.isActionLoading ? null : () => _onBack(context),
             ),
@@ -96,8 +100,8 @@ class AuthPage extends StatelessWidget {
                       onPressed: state.isActionLoading
                           ? null
                           : () => context.read<AuthBloc>().add(
-                                const AuthEvent.googleSignInPressed(),
-                              ),
+                              const AuthEvent.googleSignInPressed(),
+                            ),
                       icon: state.isActionLoading
                           ? SizedBox(
                               width: 22,
@@ -107,10 +111,7 @@ class AuthPage extends StatelessWidget {
                                 color: materialColors.onSurface,
                               ),
                             )
-                          : Assets.images.googleIcon.svg(
-                              width: 24,
-                              height: 24,
-                            ),
+                          : Assets.images.googleIcon.svg(width: 24, height: 24),
                       label: Text(l10n.authSignInWithGoogle),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: materialColors.onSurface,

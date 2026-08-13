@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Floating frosted (liquid-glass style) bottom navigation bar.
 class FloatingNavBar extends StatelessWidget {
@@ -29,15 +31,19 @@ class FloatingNavBar extends StatelessWidget {
     final radius = BorderRadius.circular(borderRadius);
 
     final destinations = [
-      (icon: Icons.map_outlined, selectedIcon: Icons.map, label: l10n.navMap),
       (
-        icon: Icons.favorite_border,
-        selectedIcon: Icons.favorite,
+        icon: Assets.icons.navMap,
+        selectedIcon: Assets.icons.navMapFilled,
+        label: l10n.navMap,
+      ),
+      (
+        icon: Assets.icons.navFavorite,
+        selectedIcon: Assets.icons.navFavoriteFilled,
         label: l10n.navFavorites,
       ),
       (
-        icon: Icons.person_outline,
-        selectedIcon: Icons.person,
+        icon: Assets.icons.profilePerson,
+        selectedIcon: Assets.icons.navPersonFilled,
         label: l10n.navProfile,
       ),
     ];
@@ -131,8 +137,8 @@ class _NavItem extends StatelessWidget {
     this.showBadge = false,
   });
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final SvgGenImage icon;
+  final SvgGenImage selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -158,10 +164,9 @@ class _NavItem extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    selected ? selectedIcon : icon,
+                  AppSvgIcon(
+                    asset: selected ? selectedIcon : icon,
                     color: color,
-                    size: 24,
                   ),
                   if (showBadge)
                     Positioned(
@@ -185,17 +190,15 @@ class _NavItem extends StatelessWidget {
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 280),
               curve: Curves.easeOutCubic,
-              style: (Theme.of(context).textTheme.labelSmall ??
-                      const TextStyle())
-                  .copyWith(
-                color: color,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              ),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              style:
+                  (Theme.of(context).textTheme.labelSmall ?? const TextStyle())
+                      .copyWith(
+                        color: color,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),

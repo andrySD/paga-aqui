@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_dialog.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Compact map marker: title label above a pin; tap opens [PlaceDetailsDialog].
 class PlaceMarker extends StatelessWidget {
@@ -61,8 +63,8 @@ class PlaceMarker extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Icon(
-            Icons.location_on,
+          AppSvgIcon(
+            asset: Assets.icons.locationPin,
             color: markerColor,
             size: _pinSize,
           ),

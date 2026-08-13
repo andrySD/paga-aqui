@@ -7,12 +7,12 @@ import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/shell/floating_nav_bar.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
 import 'package:paga_aqui/features/profile/presentation/contact_us_section.dart';
-import 'package:paga_aqui/features/profile/presentation/profile_svg_icon.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Profile tab: account header, options, and sign-out when signed in.
@@ -51,7 +51,7 @@ class ProfilePage extends StatelessWidget {
                     CircleAvatar(
                       radius: 28,
                       backgroundColor: materialColors.primaryContainer,
-                      child: ProfileSvgIcon(
+                      child: AppSvgIcon(
                         key: const Key('profilePersonIcon'),
                         asset: Assets.icons.profilePerson,
                         color: materialColors.onPrimaryContainer,
@@ -172,7 +172,7 @@ class _ProfileOptionTile extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      leading: ProfileSvgIcon(
+      leading: AppSvgIcon(
         key: iconKey,
         asset: icon,
         color: materialColors.primary,
@@ -185,7 +185,7 @@ class _ProfileOptionTile extends StatelessWidget {
             trailingExtra!,
             const SizedBox(width: 8),
           ],
-          ProfileSvgIcon(
+          AppSvgIcon(
             asset: Assets.icons.profileChevronRight,
             color: materialColors.onSurfaceVariant,
           ),

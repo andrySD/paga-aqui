@@ -5,9 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/profile/contact/contact_us_links.dart';
 import 'package:paga_aqui/features/profile/presentation/contact_us_section.dart';
-import 'package:paga_aqui/features/profile/presentation/profile_svg_icon.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 
@@ -212,35 +212,34 @@ void main() {
     },
   );
 
-  testWidgets(
-    'contact chevron starts right and rotates down when expanded',
-    (tester) async {
-      await tester.pumpWidget(_wrap(_FakeUrlLauncher()));
-      await tester.pump();
+  testWidgets('contact chevron starts right and rotates down when expanded', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(_FakeUrlLauncher()));
+    await tester.pump();
 
-      AnimatedRotation rotation() => tester.widget<AnimatedRotation>(
-        find.descendant(
-          of: find.byKey(const Key('profileContact')),
-          matching: find.byType(AnimatedRotation),
-        ),
-      );
+    AnimatedRotation rotation() => tester.widget<AnimatedRotation>(
+      find.descendant(
+        of: find.byKey(const Key('profileContact')),
+        matching: find.byType(AnimatedRotation),
+      ),
+    );
 
-      expect(rotation().turns, 0);
-      final expandIcon = tester.widget<ProfileSvgIcon>(
-        find.byKey(const Key('profileContactExpandIcon')),
-      );
-      expect(expandIcon.asset.path, Assets.icons.profileChevronRight.path);
+    expect(rotation().turns, 0);
+    final expandIcon = tester.widget<AppSvgIcon>(
+      find.byKey(const Key('profileContactExpandIcon')),
+    );
+    expect(expandIcon.asset.path, Assets.icons.profileChevronRight.path);
 
-      await tester.tap(find.byKey(const Key('profileContact')));
-      await tester.pump();
-      expect(rotation().turns, 0.25);
+    await tester.tap(find.byKey(const Key('profileContact')));
+    await tester.pump();
+    expect(rotation().turns, 0.25);
 
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(rotation().turns, 0.25);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(rotation().turns, 0.25);
 
-      await tester.tap(find.byKey(const Key('profileContact')));
-      await tester.pump();
-      expect(rotation().turns, 0);
-    },
-  );
+    await tester.tap(find.byKey(const Key('profileContact')));
+    await tester.pump();
+    expect(rotation().turns, 0);
+  });
 }

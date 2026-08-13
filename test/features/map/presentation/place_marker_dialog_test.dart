@@ -11,11 +11,13 @@ import 'package:paga_aqui/data/models/place/places_change.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_dialog.dart';
 import 'package:paga_aqui/features/map/presentation/place_marker.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
@@ -60,15 +62,19 @@ class _FakeAuthRepository implements AuthRepository {
 }
 
 class _FakeFavoritesRepository implements FavoritesRepository {
+  _FakeFavoritesRepository({this.cachedIds = const []});
+
+  final List<String> cachedIds;
+
   @override
-  List<String> loadCachedIds(String userId) => const [];
+  List<String> loadCachedIds(String userId) => cachedIds;
 
   @override
   Future<List<Place>> loadCachedPlaces(String userId) async => const [];
 
   @override
   Future<UnionState<List<String>>> syncFromRemote(String userId) async =>
-      const UnionState.empty();
+      cachedIds.isEmpty ? const UnionState.empty() : UnionState.data(cachedIds);
 
   @override
   Future<UnionState<List<String>>> add(String userId, String placeId) async =>
@@ -78,8 +84,7 @@ class _FakeFavoritesRepository implements FavoritesRepository {
   Future<UnionState<List<String>>> remove(
     String userId,
     String placeId,
-  ) async =>
-      const UnionState.empty();
+  ) async => const UnionState.empty();
 }
 
 class _FakePlacesRepository implements PlacesRepository {
@@ -100,12 +105,10 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<void> markRefreshHintSeen() async {}
 
   @override
-  Future<UnionState<List<Place>>> sync() async =>
-      const UnionState.empty();
+  Future<UnionState<List<Place>>> sync() async => const UnionState.empty();
 
   @override
-  Future<UnionState<List<Place>>> fetchAll() async =>
-      const UnionState.empty();
+  Future<UnionState<List<Place>>> fetchAll() async => const UnionState.empty();
 
   @override
   Future<UnionState<Place>> insert({
@@ -113,8 +116,7 @@ class _FakePlacesRepository implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
-  }) async =>
-      const UnionState.error(code: 'unused', message: '');
+  }) async => const UnionState.error(code: 'unused', message: '');
 
   @override
   Future<UnionState<Place>> update({
@@ -123,8 +125,7 @@ class _FakePlacesRepository implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
-  }) async =>
-      const UnionState.error(code: 'unused', message: '');
+  }) async => const UnionState.error(code: 'unused', message: '');
 
   @override
   Future<UnionState<Place>> hide(String id) async =>
@@ -144,23 +145,30 @@ Widget _wrap(
   Widget child, {
   PlacesRepository? placesRepo,
   AuthRepository? authRepo,
+  String? favoritesUserId,
+  List<String> favoriteIds = const [],
 }) {
   final places = placesRepo ?? _FakePlacesRepository();
   return MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (_) => AuthBloc(authRepo ?? _FakeAuthRepository())
-          ..add(const AuthEvent.started()),
+        create: (_) =>
+            AuthBloc(authRepo ?? _FakeAuthRepository())
+              ..add(const AuthEvent.started()),
       ),
       BlocProvider(
-        create: (_) => FavoritesBloc(
-          repository: _FakeFavoritesRepository(),
-          placesRepository: places,
-        ),
+        create: (_) {
+          final bloc = FavoritesBloc(
+            repository: _FakeFavoritesRepository(cachedIds: favoriteIds),
+            placesRepository: places,
+          );
+          if (favoritesUserId != null) {
+            bloc.add(FavoritesEvent.authChanged(userId: favoritesUserId));
+          }
+          return bloc;
+        },
       ),
-      BlocProvider(
-        create: (_) => PlaceReportCubit(places),
-      ),
+      BlocProvider(create: (_) => PlaceReportCubit(places)),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
@@ -182,13 +190,19 @@ Widget _wrap(
   );
 }
 
+Finder findAppSvg(SvgGenImage asset) {
+  return find.byWidgetPredicate(
+    (widget) => widget is AppSvgIcon && widget.asset.path == asset.path,
+  );
+}
+
 supabase.User _user(String id) => supabase.User(
-      id: id,
-      appMetadata: const {},
-      userMetadata: const {},
-      aud: 'authenticated',
-      createdAt: DateTime.utc(2026, 1, 1).toIso8601String(),
-    );
+  id: id,
+  appMetadata: const {},
+  userMetadata: const {},
+  aud: 'authenticated',
+  createdAt: DateTime.utc(2026, 1, 1).toIso8601String(),
+);
 
 void main() {
   group('PlaceMarker', () {
@@ -203,11 +217,13 @@ void main() {
       );
 
       expect(find.text('Cafe La Habana'), findsOneWidget);
-      expect(find.byIcon(Icons.location_on), findsOneWidget);
+      expect(findAppSvg(Assets.icons.locationPin), findsOneWidget);
+      expect(find.byIcon(Icons.location_on), findsNothing);
     });
 
-    testWidgets('tap opens place details dialog via show with repository',
-        (tester) async {
+    testWidgets('tap opens place details dialog via show with repository', (
+      tester,
+    ) async {
       final placesRepo = _FakePlacesRepository();
       await tester.pumpWidget(
         _wrap(
@@ -248,8 +264,10 @@ void main() {
       expect(find.byType(PlaceDetailsDialog), findsOneWidget);
       expect(find.text('Accepts transfers until 8pm'), findsOneWidget);
       expect(find.text('Close'), findsOneWidget);
-      expect(find.byIcon(Icons.favorite_border), findsOneWidget);
-      expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+      expect(findAppSvg(Assets.icons.navFavorite), findsOneWidget);
+      expect(findAppSvg(Assets.icons.flag), findsOneWidget);
+      expect(find.byIcon(Icons.favorite_border), findsNothing);
+      expect(find.byIcon(Icons.flag_outlined), findsNothing);
     });
   });
 
@@ -265,7 +283,7 @@ void main() {
 
       expect(find.text('Cafe La Habana'), findsOneWidget);
       expect(find.text('Accepts transfers until 8pm'), findsOneWidget);
-      expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+      expect(findAppSvg(Assets.icons.flag), findsOneWidget);
 
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
@@ -275,19 +293,16 @@ void main() {
 
     testWidgets('omits empty description', (tester) async {
       await tester.pumpWidget(
-        _wrap(
-          PlaceDetailsDialog(
-            place: _samplePlace(description: '   '),
-          ),
-        ),
+        _wrap(PlaceDetailsDialog(place: _samplePlace(description: '   '))),
       );
 
       expect(find.text('Cafe La Habana'), findsOneWidget);
       expect(find.text('   '), findsNothing);
     });
 
-    testWidgets('signed-out report shows message and does not call repo',
-        (tester) async {
+    testWidgets('signed-out report shows message and does not call repo', (
+      tester,
+    ) async {
       final placesRepo = _FakePlacesRepository();
       await tester.pumpWidget(
         _wrap(
@@ -296,7 +311,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.tap(findAppSvg(Assets.icons.flag));
       await tester.pump();
 
       expect(find.text('Sign in to report a place.'), findsOneWidget);
@@ -328,7 +343,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.tap(findAppSvg(Assets.icons.flag));
       await tester.pumpAndSettle();
 
       // Confirmation is required before the report is sent.
@@ -342,8 +357,9 @@ void main() {
       expect(find.byType(PlaceDetailsDialog), findsNothing);
     });
 
-    testWidgets('report confirmation cancel does not call repo',
-        (tester) async {
+    testWidgets('report confirmation cancel does not call repo', (
+      tester,
+    ) async {
       final placesRepo = _FakePlacesRepository();
       await tester.pumpWidget(
         _wrap(
@@ -368,7 +384,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.tap(findAppSvg(Assets.icons.flag));
       await tester.pumpAndSettle();
 
       expect(find.text('Report this place?'), findsOneWidget);
@@ -381,8 +397,9 @@ void main() {
       expect(find.byType(PlaceDetailsDialog), findsOneWidget);
     });
 
-    testWidgets('duplicate report shows already-reported snackbar',
-        (tester) async {
+    testWidgets('duplicate report shows already-reported snackbar', (
+      tester,
+    ) async {
       final placesRepo = _FakePlacesRepository()
         ..reportResult = const UnionState.error(
           code: 'already_reported',
@@ -412,13 +429,32 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.flag_outlined));
+      await tester.tap(findAppSvg(Assets.icons.flag));
       await tester.pumpAndSettle();
 
       await tester.tap(find.widgetWithText(FilledButton, 'Report'));
       await tester.pumpAndSettle();
 
       expect(find.text('You already reported this place.'), findsOneWidget);
+    });
+
+    testWidgets('already-favorited place shows filled heart svg not Material', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          PlaceDetailsDialog(place: _samplePlace()),
+          authRepo: _FakeAuthRepository(user: _user('reporter-1')),
+          favoritesUserId: 'reporter-1',
+          favoriteIds: const ['p1'],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(findAppSvg(Assets.icons.navFavoriteFilled), findsOneWidget);
+      expect(findAppSvg(Assets.icons.navFavorite), findsNothing);
+      expect(find.byIcon(Icons.favorite), findsNothing);
+      expect(find.byIcon(Icons.favorite_border), findsNothing);
     });
 
     testWidgets('hides report action for own place', (tester) async {
@@ -430,21 +466,21 @@ void main() {
       );
       await tester.pump();
 
+      expect(findAppSvg(Assets.icons.flag), findsNothing);
       expect(find.byIcon(Icons.flag_outlined), findsNothing);
     });
 
     testWidgets('shows description label above description', (tester) async {
-      await tester.pumpWidget(
-        _wrap(PlaceDetailsDialog(place: _samplePlace())),
-      );
+      await tester.pumpWidget(_wrap(PlaceDetailsDialog(place: _samplePlace())));
       await tester.pump();
 
       expect(find.text('Description'), findsOneWidget);
       expect(find.text('Accepts transfers until 8pm'), findsOneWidget);
     });
 
-    testWidgets('hides description label when description empty',
-        (tester) async {
+    testWidgets('hides description label when description empty', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(PlaceDetailsDialog(place: _samplePlace(description: '   '))),
       );
@@ -453,8 +489,9 @@ void main() {
       expect(find.text('Description'), findsNothing);
     });
 
-    testWidgets('shows report-status indicator and info dialog when reported',
-        (tester) async {
+    testWidgets('shows report-status indicator and info dialog when reported', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(PlaceDetailsDialog(place: _samplePlace(reportCount: 11))),
       );
@@ -465,7 +502,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.byIcon(Icons.info_outline));
+      await tester.tap(findAppSvg(Assets.icons.info));
       await tester.pumpAndSettle();
 
       expect(
@@ -474,8 +511,9 @@ void main() {
       );
     });
 
-    testWidgets('omits report-status indicator below threshold',
-        (tester) async {
+    testWidgets('omits report-status indicator below threshold', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(PlaceDetailsDialog(place: _samplePlace(reportCount: 10))),
       );
@@ -485,31 +523,32 @@ void main() {
         find.text('This place has reports from other users.'),
         findsNothing,
       );
-      expect(find.byIcon(Icons.info_outline), findsNothing);
+      expect(findAppSvg(Assets.icons.info), findsNothing);
     });
 
-    testWidgets('keeps symmetric side margins on narrow screens',
-        (tester) async {
+    testWidgets('keeps symmetric side margins on narrow screens', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        _wrap(PlaceDetailsDialog(place: _samplePlace())),
-      );
+      await tester.pumpWidget(_wrap(PlaceDetailsDialog(place: _samplePlace())));
       await tester.pump();
 
       // The card is wrapped in a symmetric horizontal inset so it never
       // touches the screen edges on narrow devices.
-      final cardWidth = tester.getSize(
-        find
-            .descendant(
-              of: find.byType(PlaceDetailsDialog),
-              matching: find.byType(ConstrainedBox),
-            )
-            .first,
-      ).width;
+      final cardWidth = tester
+          .getSize(
+            find
+                .descendant(
+                  of: find.byType(PlaceDetailsDialog),
+                  matching: find.byType(ConstrainedBox),
+                )
+                .first,
+          )
+          .width;
       // 320 screen minus 24px margin per side leaves at most 272px.
       expect(cardWidth, lessThanOrEqualTo(320 - 48 + 0.5));
     });

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Small refresh FAB with loading spinner (shared by Map and Favorites).
 class RefreshFloatingButton extends StatelessWidget {
@@ -35,7 +37,10 @@ class RefreshFloatingButton extends StatelessWidget {
                   color: colors.markerColor,
                 ),
               )
-            : const Icon(Icons.refresh),
+            : AppSvgIcon(
+                asset: Assets.icons.refresh,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+              ),
       ),
     );
   }

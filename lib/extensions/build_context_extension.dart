@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 
 extension BuildContextX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this)!;
 
-  AppColorScheme get colorScheme =>
-      Theme.of(this).extension<AppColorScheme>()!;
+  AppColorScheme get colorScheme => Theme.of(this).extension<AppColorScheme>()!;
 
   /// Maps an [AppError] wire [code] to a localized user-facing message.
   String localizeError({required String code}) {
@@ -33,11 +34,9 @@ extension BuildContextX on BuildContext {
   }
 
   void showSnackbar(String text, {bool isError = false}) {
-    ScaffoldMessenger.of(this).showAppSnackbar(
-      text,
-      isError: isError,
-      colors: colorScheme,
-    );
+    ScaffoldMessenger.of(
+      this,
+    ).showAppSnackbar(text, isError: isError, colors: colorScheme);
   }
 }
 
@@ -56,14 +55,12 @@ extension ScaffoldMessengerX on ScaffoldMessengerState {
         dismissDirection: DismissDirection.horizontal,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         backgroundColor: scheme.snackBarBackground,
         content: Row(
           children: [
-            Icon(
-              isError ? Icons.close_rounded : Icons.check_rounded,
+            AppSvgIcon(
+              asset: isError ? Assets.icons.close : Assets.icons.check,
               color: isError
                   ? scheme.snackBarErrorIcon
                   : scheme.snackBarSuccessIcon,

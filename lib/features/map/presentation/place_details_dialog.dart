@@ -6,10 +6,12 @@ import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Animated dialog showing place title and description, with favorite + report.
 class PlaceDetailsDialog extends StatelessWidget {
@@ -35,8 +37,7 @@ class PlaceDetailsDialog extends StatelessWidget {
       transitionDuration: _animationDuration,
       pageBuilder: (dialogContext, animation, secondaryAnimation) {
         return BlocProvider(
-          create: (_) =>
-              PlaceReportCubit(repository ?? di<PlacesRepository>()),
+          create: (_) => PlaceReportCubit(repository ?? di<PlacesRepository>()),
           child: PlaceDetailsDialog(place: place),
         );
       },
@@ -64,8 +65,8 @@ class PlaceDetailsDialog extends StatelessWidget {
       return;
     }
     context.read<FavoritesBloc>().add(
-          FavoritesEvent.toggleRequested(placeId: place.id),
-        );
+      FavoritesEvent.toggleRequested(placeId: place.id),
+    );
   }
 
   Future<void> _onReportPressed(BuildContext context) async {
@@ -188,15 +189,10 @@ class PlaceDetailsDialog extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 message,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.inputLabel,
-                ),
+                style: textTheme.bodyMedium?.copyWith(color: colors.inputLabel),
               ),
               const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: actions,
-              ),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
             ],
           ),
         ),
@@ -225,19 +221,19 @@ class PlaceDetailsDialog extends StatelessWidget {
           },
           listener: (context, state) {
             final toggle = state.toggle;
-            context
-                .read<FavoritesBloc>()
-                .add(const FavoritesEvent.toggleHandled());
+            context.read<FavoritesBloc>().add(
+              const FavoritesEvent.toggleHandled(),
+            );
 
             if (!toggle.isError && !toggle.isData) return;
 
             final message = toggle.isError
                 ? (toggle.errorCode.isNotEmpty
-                    ? context.localizeError(code: toggle.errorCode)
-                    : l10n.favoriteToggleError)
+                      ? context.localizeError(code: toggle.errorCode)
+                      : l10n.favoriteToggleError)
                 : (state.toggleAdded
-                    ? l10n.favoriteAddSuccess
-                    : l10n.favoriteRemoveSuccess);
+                      ? l10n.favoriteAddSuccess
+                      : l10n.favoriteRemoveSuccess);
 
             // Close first so the snackbar is not covered by the dialog barrier.
             final messenger = ScaffoldMessenger.of(context);
@@ -264,8 +260,8 @@ class PlaceDetailsDialog extends StatelessWidget {
 
             final message = report.isError
                 ? (report.errorCode.isNotEmpty
-                    ? context.localizeError(code: report.errorCode)
-                    : l10n.reportError)
+                      ? context.localizeError(code: report.errorCode)
+                      : l10n.reportError)
                 : l10n.reportSuccess;
 
             final messenger = ScaffoldMessenger.of(context);
@@ -285,159 +281,161 @@ class PlaceDetailsDialog extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
             child: Material(
-            color: materialColors.surface,
-            elevation: 8,
-            shadowColor: colors.navBarShadow,
-            borderRadius: BorderRadius.circular(_radius),
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          place.title,
-                          style: textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
+              color: materialColors.surface,
+              elevation: 8,
+              shadowColor: colors.navBarShadow,
+              borderRadius: BorderRadius.circular(_radius),
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            place.title,
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                      if (!isOwnPlace)
-                        BlocBuilder<PlaceReportCubit, PlaceReportState>(
+                        if (!isOwnPlace)
+                          BlocBuilder<PlaceReportCubit, PlaceReportState>(
+                            buildWhen: (previous, current) =>
+                                previous.report.isLoading !=
+                                current.report.isLoading,
+                            builder: (context, reportState) {
+                              final loading = reportState.report.isLoading;
+                              return IconButton(
+                                tooltip: l10n.reportPlaceTooltip,
+                                onPressed: loading
+                                    ? null
+                                    : () => _onReportPressed(context),
+                                icon: loading
+                                    ? SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: materialColors.error,
+                                        ),
+                                      )
+                                    : AppSvgIcon(
+                                        asset: Assets.icons.flag,
+                                        color: materialColors.onSurfaceVariant,
+                                      ),
+                              );
+                            },
+                          ),
+                        BlocBuilder<FavoritesBloc, FavoritesState>(
                           buildWhen: (previous, current) =>
-                              previous.report.isLoading !=
-                              current.report.isLoading,
-                          builder: (context, reportState) {
-                            final loading = reportState.report.isLoading;
+                              previous.isFavorite(place.id) !=
+                                  current.isFavorite(place.id) ||
+                              previous.toggle.isLoading !=
+                                  current.toggle.isLoading ||
+                              previous.togglingPlaceId !=
+                                  current.togglingPlaceId,
+                          builder: (context, state) {
+                            final isFavorite = state.isFavorite(place.id);
+                            final loading =
+                                state.toggle.isLoading &&
+                                state.togglingPlaceId == place.id;
                             return IconButton(
-                              tooltip: l10n.reportPlaceTooltip,
+                              tooltip: isFavorite
+                                  ? l10n.unfavoriteTooltip
+                                  : l10n.favoriteTooltip,
                               onPressed: loading
                                   ? null
-                                  : () => _onReportPressed(context),
+                                  : () => _onFavoritePressed(context),
                               icon: loading
                                   ? SizedBox(
                                       width: 22,
                                       height: 22,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: materialColors.error,
+                                        color: materialColors.primary,
                                       ),
                                     )
-                                  : Icon(
-                                      Icons.flag_outlined,
-                                      color: materialColors.onSurfaceVariant,
+                                  : AppSvgIcon(
+                                      asset: isFavorite
+                                          ? Assets.icons.navFavoriteFilled
+                                          : Assets.icons.navFavorite,
+                                      color: isFavorite
+                                          ? materialColors.primary
+                                          : materialColors.onSurfaceVariant,
                                     ),
                             );
                           },
                         ),
-                      BlocBuilder<FavoritesBloc, FavoritesState>(
-                        buildWhen: (previous, current) =>
-                            previous.isFavorite(place.id) !=
-                                current.isFavorite(place.id) ||
-                            previous.toggle.isLoading !=
-                                current.toggle.isLoading ||
-                            previous.togglingPlaceId != current.togglingPlaceId,
-                        builder: (context, state) {
-                          final isFavorite = state.isFavorite(place.id);
-                          final loading = state.toggle.isLoading &&
-                              state.togglingPlaceId == place.id;
-                          return IconButton(
-                            tooltip: isFavorite
-                                ? l10n.unfavoriteTooltip
-                                : l10n.favoriteTooltip,
-                            onPressed: loading
-                                ? null
-                                : () => _onFavoritePressed(context),
-                            icon: loading
-                                ? SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: materialColors.primary,
-                                    ),
-                                  )
-                                : Icon(
-                                    isFavorite
-                                        ? Icons.favorite
-                                        : Icons.favorite_border,
-                                    color: isFavorite
-                                        ? materialColors.primary
-                                        : materialColors.onSurfaceVariant,
-                                  ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  if (place.needsCreatorAttention) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.flag_rounded,
-                          size: 18,
-                          color: colors.attentionBadge,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.placeReportedIndicator,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: colors.attentionBadge,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: l10n.placeReportedInfoTitle,
-                          onPressed: () => _showReportInfo(context),
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 32,
-                            minHeight: 32,
-                          ),
-                          icon: Icon(
-                            Icons.info_outline,
-                            size: 20,
-                            color: colors.attentionBadge,
-                          ),
-                        ),
                       ],
                     ),
-                  ],
-                  if (description.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.placeDetailsDescriptionLabel,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colors.inputLabel,
-                        fontWeight: FontWeight.w600,
+                    if (place.needsCreatorAttention) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          AppSvgIcon(
+                            asset: Assets.icons.flagFilled,
+                            size: 18,
+                            color: colors.attentionBadge,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.placeReportedIndicator,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colors.attentionBadge,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.placeReportedInfoTitle,
+                            onPressed: () => _showReportInfo(context),
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
+                            icon: AppSvgIcon(
+                              asset: Assets.icons.info,
+                              size: 20,
+                              color: colors.attentionBadge,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      description,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: colors.inputLabel,
+                    ],
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.placeDetailsDescriptionLabel,
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colors.inputLabel,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        description,
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: colors.inputLabel,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 28),
+                    PrimaryButton(
+                      label: l10n.close,
+                      onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
-                  const SizedBox(height: 28),
-                  PrimaryButton(
-                    label: l10n.close,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
+                ),
               ),
-            ),
             ),
           ),
         ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Explains why location is needed BEFORE the OS permission prompt.
 ///
@@ -14,7 +16,10 @@ class LocationRationaleDialog {
       barrierColor: context.colorScheme.modalBarrier,
       builder: (dialogContext) {
         return AlertDialog(
-          icon: const Icon(Icons.my_location),
+          icon: AppSvgIcon(
+            asset: Assets.icons.myLocation,
+            color: Theme.of(dialogContext).colorScheme.secondary,
+          ),
           title: Text(l10n.locationRationaleTitle),
           content: Text(l10n.locationRationaleBody),
           actions: [

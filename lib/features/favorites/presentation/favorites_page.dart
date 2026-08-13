@@ -5,9 +5,11 @@ import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/shell/floating_nav_bar.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/refresh_floating_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Favorites tab — lists favorited places when signed in.
 class FavoritesPage extends StatelessWidget {
@@ -83,8 +85,8 @@ class FavoritesPage extends StatelessWidget {
                         isLoading: refreshing,
                         onPressed: () {
                           context.read<FavoritesBloc>().add(
-                                const FavoritesEvent.refreshRequested(),
-                              );
+                            const FavoritesEvent.refreshRequested(),
+                          );
                         },
                       ),
                     ),
@@ -100,10 +102,7 @@ class FavoritesPage extends StatelessWidget {
 }
 
 class _FavoritesBody extends StatelessWidget {
-  const _FavoritesBody({
-    required this.state,
-    required this.bottomInset,
-  });
+  const _FavoritesBody({required this.state, required this.bottomInset});
 
   final FavoritesState state;
   final double bottomInset;
@@ -150,10 +149,7 @@ class _FavoritesBody extends StatelessWidget {
 }
 
 class _FavoriteTile extends StatelessWidget {
-  const _FavoriteTile({
-    required this.place,
-    required this.onTap,
-  });
+  const _FavoriteTile({required this.place, required this.onTap});
 
   final Place place;
   final VoidCallback onTap;
@@ -166,10 +162,11 @@ class _FavoriteTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      leading: AppSvgIcon(
+        asset: Assets.icons.navFavoriteFilled,
+        color: materialColors.primary,
       ),
-      leading: Icon(Icons.favorite, color: materialColors.primary),
       title: Text(
         place.title,
         maxLines: 1,
@@ -188,8 +185,8 @@ class _FavoriteTile extends StatelessWidget {
                 color: materialColors.onSurfaceVariant,
               ),
             ),
-      trailing: Icon(
-        Icons.chevron_right,
+      trailing: AppSvgIcon(
+        asset: Assets.icons.profileChevronRight,
         color: materialColors.onSurfaceVariant,
       ),
     );
