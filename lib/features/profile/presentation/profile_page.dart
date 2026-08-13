@@ -13,6 +13,7 @@ import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
 import 'package:paga_aqui/features/profile/presentation/contact_us_section.dart';
+import 'package:paga_aqui/features/profile/presentation/sign_out_confirm_dialog.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Profile tab: account header, options, and sign-out when signed in.
@@ -136,9 +137,15 @@ class ProfilePage extends StatelessWidget {
                 PrimaryButton(
                   label: l10n.authSignOut,
                   isLoading: state.isActionLoading,
-                  onPressed: () => context.read<AuthBloc>().add(
-                    const AuthEvent.signOutPressed(),
-                  ),
+                  onPressed: () async {
+                    final confirmed = await SignOutConfirmDialog.show(
+                      context,
+                    );
+                    if (!context.mounted || confirmed != true) return;
+                    context.read<AuthBloc>().add(
+                      const AuthEvent.signOutPressed(),
+                    );
+                  },
                 ),
               ],
             ),
