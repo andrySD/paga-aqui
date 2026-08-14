@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
+import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/onboarding/bloc/onboarding_bloc.dart';
@@ -23,7 +24,12 @@ class OnboardingPage extends StatelessWidget {
     return BlocListener<OnboardingBloc, OnboardingState>(
       listenWhen: (previous, current) =>
           !previous.completed && current.completed,
-      listener: (context, state) => const MapRoute().go(context),
+      listener: (context, state) {
+        const LicenseRoute().go(context);
+        context.read<LicenseBloc>().add(
+          const LicenseEvent.onboardingCompleted(),
+        );
+      },
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
