@@ -131,5 +131,19 @@
   "onboardingPage3Title": "Tap the map to register",
   "onboardingPage3Subtitle": "Add a new place by tapping the map.",
   "onboardingPage4Title": "Browse and save favorites",
-  "onboardingPage4Subtitle": "Explore hundreds of places and save your favorites."
+  "onboardingPage4Subtitle": "Explore hundreds of places and save your favorites.",
+  "licenseTitle": "License",
+  "licenseChecking": "Checking your license…",
+  "licensePurchase": "Buy license",
+  "licenseRetry": "Retry",
+  "licenseOpenApklis": "Open Apklis",
+  "licenseUnpaidTitle": "License required",
+  "licenseUnpaidBody": "Purchase a license to use Paga Aquí. You need the Apklis app installed and signed in.",
+  "licenseNeedsAuthTitle": "Sign in to Apklis",
+  "licenseNeedsAuthBody": "Open Apklis, sign in, then return here and retry.",
+  "licenseUnpublishedTitle": "Licenses not published",
+  "licenseUnpublishedBody": "The license group is not published on the Apklis console yet. Try again later.",
+  "licensePluginErrorTitle": "Could not verify",
+  "licensePluginErrorBody": "Check your connection, make sure Apklis is installed, and try again.",
+  "licensePurchaseTimeoutBody": "The payment timed out. Please try again."
 }

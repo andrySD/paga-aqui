@@ -422,4 +422,51 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onboardingPage4Subtitle =>
       'Navega cientos de lugares y marca los que te importan.';
+
+  @override
+  String get licenseTitle => 'Licencia';
+
+  @override
+  String get licenseChecking => 'Comprobando tu licencia…';
+
+  @override
+  String get licensePurchase => 'Comprar licencia';
+
+  @override
+  String get licenseRetry => 'Reintentar';
+
+  @override
+  String get licenseOpenApklis => 'Abrir Apklis';
+
+  @override
+  String get licenseUnpaidTitle => 'Se requiere licencia';
+
+  @override
+  String get licenseUnpaidBody =>
+      'Compra una licencia para usar Paga Aquí. Necesitas la app Apklis instalada e iniciada sesión.';
+
+  @override
+  String get licenseNeedsAuthTitle => 'Inicia sesión en Apklis';
+
+  @override
+  String get licenseNeedsAuthBody =>
+      'Abre Apklis, inicia sesión y vuelve aquí para reintentar.';
+
+  @override
+  String get licenseUnpublishedTitle => 'Licencias no publicadas';
+
+  @override
+  String get licenseUnpublishedBody =>
+      'El grupo de licencias aún no está publicado en la consola de Apklis. Inténtalo más tarde.';
+
+  @override
+  String get licensePluginErrorTitle => 'No se pudo verificar';
+
+  @override
+  String get licensePluginErrorBody =>
+      'Comprueba tu conexión, que Apklis esté instalado y vuelve a intentarlo.';
+
+  @override
+  String get licensePurchaseTimeoutBody =>
+      'El pago tardó demasiado. Inténtalo de nuevo.';
 }

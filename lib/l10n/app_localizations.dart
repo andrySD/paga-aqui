@@ -847,6 +847,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Navega cientos de lugares y marca los que te importan.'**
   String get onboardingPage4Subtitle;
+
+  /// No description provided for @licenseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia'**
+  String get licenseTitle;
+
+  /// No description provided for @licenseChecking.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando tu licencia…'**
+  String get licenseChecking;
+
+  /// No description provided for @licensePurchase.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar licencia'**
+  String get licensePurchase;
+
+  /// No description provided for @licenseRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get licenseRetry;
+
+  /// No description provided for @licenseOpenApklis.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir Apklis'**
+  String get licenseOpenApklis;
+
+  /// No description provided for @licenseUnpaidTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se requiere licencia'**
+  String get licenseUnpaidTitle;
+
+  /// No description provided for @licenseUnpaidBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra una licencia para usar Paga Aquí. Necesitas la app Apklis instalada e iniciada sesión.'**
+  String get licenseUnpaidBody;
+
+  /// No description provided for @licenseNeedsAuthTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión en Apklis'**
+  String get licenseNeedsAuthTitle;
+
+  /// No description provided for @licenseNeedsAuthBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre Apklis, inicia sesión y vuelve aquí para reintentar.'**
+  String get licenseNeedsAuthBody;
+
+  /// No description provided for @licenseUnpublishedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias no publicadas'**
+  String get licenseUnpublishedTitle;
+
+  /// No description provided for @licenseUnpublishedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El grupo de licencias aún no está publicado en la consola de Apklis. Inténtalo más tarde.'**
+  String get licenseUnpublishedBody;
+
+  /// No description provided for @licensePluginErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo verificar'**
+  String get licensePluginErrorTitle;
+
+  /// No description provided for @licensePluginErrorBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprueba tu conexión, que Apklis esté instalado y vuelve a intentarlo.'**
+  String get licensePluginErrorBody;
+
+  /// No description provided for @licensePurchaseTimeoutBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago tardó demasiado. Inténtalo de nuevo.'**
+  String get licensePurchaseTimeoutBody;
 }
 
 class _AppLocalizationsDelegate

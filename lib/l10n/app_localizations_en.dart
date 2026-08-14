@@ -416,4 +416,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingPage4Subtitle =>
       'Explore hundreds of places and save your favorites.';
+
+  @override
+  String get licenseTitle => 'License';
+
+  @override
+  String get licenseChecking => 'Checking your license…';
+
+  @override
+  String get licensePurchase => 'Buy license';
+
+  @override
+  String get licenseRetry => 'Retry';
+
+  @override
+  String get licenseOpenApklis => 'Open Apklis';
+
+  @override
+  String get licenseUnpaidTitle => 'License required';
+
+  @override
+  String get licenseUnpaidBody =>
+      'Purchase a license to use Paga Aquí. You need the Apklis app installed and signed in.';
+
+  @override
+  String get licenseNeedsAuthTitle => 'Sign in to Apklis';
+
+  @override
+  String get licenseNeedsAuthBody =>
+      'Open Apklis, sign in, then return here and retry.';
+
+  @override
+  String get licenseUnpublishedTitle => 'Licenses not published';
+
+  @override
+  String get licenseUnpublishedBody =>
+      'The license group is not published on the Apklis console yet. Try again later.';
+
+  @override
+  String get licensePluginErrorTitle => 'Could not verify';
+
+  @override
+  String get licensePluginErrorBody =>
+      'Check your connection, make sure Apklis is installed, and try again.';
+
+  @override
+  String get licensePurchaseTimeoutBody =>
+      'The payment timed out. Please try again.';
 }
