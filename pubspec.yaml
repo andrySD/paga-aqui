@@ -7,6 +7,10 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
+  apklis_license_validator:
+    git:
+      url: https://github.com/z17-cuba/apklis_license_validator.git
+      ref: 25e8970cc67a834af7d1d8a9c962c919ee80a8d6
   archive: ^4.0.0
   cryptography: ^2.9.0
   flutter:
