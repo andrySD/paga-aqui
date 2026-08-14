@@ -931,6 +931,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El pago tardó demasiado. Inténtalo de nuevo.'**
   String get licensePurchaseTimeoutBody;
+
+  /// No description provided for @licenseTipsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el pago no aparece'**
+  String get licenseTipsTitle;
+
+  /// No description provided for @licenseTipsWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Transfermóvil a menudo no notifica a Apklis en tiempo real. La compra no se habilita hasta que llegue la confirmación.'**
+  String get licenseTipsWhy;
+
+  /// No description provided for @licenseTipKeepApklisOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén Apklis abierta (en segundo plano) con la sesión del usuario que compró la app.'**
+  String get licenseTipKeepApklisOpen;
+
+  /// No description provided for @licenseTipRelogin.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero cierra sesión en Apklis y vuelve a iniciar sesión.'**
+  String get licenseTipRelogin;
+
+  /// No description provided for @licenseTipWaitHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Si aún no funciona, prueba de nuevo dentro de 1 hora.'**
+  String get licenseTipWaitHour;
 }
 
 class _AppLocalizationsDelegate

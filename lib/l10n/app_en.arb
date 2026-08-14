@@ -145,5 +145,10 @@
   "licenseUnpublishedBody": "The license group is not published on the Apklis console yet. Try again later.",
   "licensePluginErrorTitle": "Could not verify",
   "licensePluginErrorBody": "Check your connection, make sure Apklis is installed, and try again.",
-  "licensePurchaseTimeoutBody": "The payment timed out. Please try again."
+  "licensePurchaseTimeoutBody": "The payment timed out. Please try again.",
+  "licenseTipsTitle": "If the payment does not show up",
+  "licenseTipsWhy": "Transfermóvil often does not notify Apklis in real time. The purchase stays locked until Apklis receives the confirmation.",
+  "licenseTipKeepApklisOpen": "Keep Apklis open in the background, signed in as the user who bought the app.",
+  "licenseTipRelogin": "First sign out of Apklis and sign in again.",
+  "licenseTipWaitHour": "If it still does not work, try again in about 1 hour."
 }

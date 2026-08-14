@@ -469,4 +469,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get licensePurchaseTimeoutBody =>
       'El pago tardó demasiado. Inténtalo de nuevo.';
+
+  @override
+  String get licenseTipsTitle => 'Si el pago no aparece';
+
+  @override
+  String get licenseTipsWhy =>
+      'Transfermóvil a menudo no notifica a Apklis en tiempo real. La compra no se habilita hasta que llegue la confirmación.';
+
+  @override
+  String get licenseTipKeepApklisOpen =>
+      'Mantén Apklis abierta (en segundo plano) con la sesión del usuario que compró la app.';
+
+  @override
+  String get licenseTipRelogin =>
+      'Primero cierra sesión en Apklis y vuelve a iniciar sesión.';
+
+  @override
+  String get licenseTipWaitHour =>
+      'Si aún no funciona, prueba de nuevo dentro de 1 hora.';
 }

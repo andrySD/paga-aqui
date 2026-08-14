@@ -463,4 +463,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get licensePurchaseTimeoutBody =>
       'The payment timed out. Please try again.';
+
+  @override
+  String get licenseTipsTitle => 'If the payment does not show up';
+
+  @override
+  String get licenseTipsWhy =>
+      'Transfermóvil often does not notify Apklis in real time. The purchase stays locked until Apklis receives the confirmation.';
+
+  @override
+  String get licenseTipKeepApklisOpen =>
+      'Keep Apklis open in the background, signed in as the user who bought the app.';
+
+  @override
+  String get licenseTipRelogin => 'First sign out of Apklis and sign in again.';
+
+  @override
+  String get licenseTipWaitHour =>
+      'If it still does not work, try again in about 1 hour.';
 }
