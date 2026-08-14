@@ -90,13 +90,21 @@ void main() {
     await bloc.close();
   });
 
-  test('402 verify stays locked', () async {
-    final repo = _FakeLicenseRepository();
+  test('402 verify stays locked with AppError code not raw JSON', () async {
+    final repo = _FakeLicenseRepository(
+      verifyResult: const ApklisLicenseResult(
+        paid: false,
+        statusCode: 402,
+        error: '{"detail":"Descripcion del error"}',
+      ),
+    );
     final bloc = _bloc(licenseRepo: repo);
     bloc.add(const LicenseEvent.started());
     final state = await bloc.stream.firstWhere((s) => s.paywallKind != null);
     expect(state.isUnlocked, isFalse);
     expect(state.paywallKind, LicensePaywallKind.unpaid);
+    expect(state.errorCode, 'license_unpaid');
+    expect(state.errorCode, isNot(contains('detail')));
     await bloc.close();
   });
 

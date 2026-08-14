@@ -62,6 +62,25 @@ class _FakePaywallRepository implements LicenseRepository {
   }
 }
 
+class _RawJsonErrorRepository implements LicenseRepository {
+  @override
+  bool get isGateBypassed => false;
+
+  @override
+  Future<ApklisLicenseResult> purchaseWithApklis() async {
+    return const ApklisLicenseResult(paid: false);
+  }
+
+  @override
+  Future<ApklisLicenseResult> verifyWithApklis() async {
+    return const ApklisLicenseResult(
+      paid: false,
+      statusCode: 402,
+      error: '{"detail":"Descripcion del error"}',
+    );
+  }
+}
+
 Widget _licenseTestApp({required LicenseBloc bloc}) {
   return MaterialApp(
     locale: const Locale('es'),
@@ -144,6 +163,30 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Comprar licencia'), findsOneWidget);
+  });
+
+  testWidgets('shows localized AppError instead of raw Apklis JSON', (
+    tester,
+  ) async {
+    final repo = _RawJsonErrorRepository();
+    final bloc = LicenseBloc(
+      licenseRepository: repo,
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: _UrlLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.retryPressed());
+
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_licenseTestApp(bloc: bloc));
+    await tester.pump();
+
+    expect(find.textContaining('{"detail"'), findsNothing);
+    expect(
+      find.textContaining('Aún no aparece el pago de la licencia'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('PopScope blocks back navigation on paywall', (tester) async {
