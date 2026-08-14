@@ -8,6 +8,7 @@ part of 'app_routes.dart';
 
 List<RouteBase> get $appRoutes => [
   $onboardingRoute,
+  $licenseRoute,
   $authRoute,
   $appShellRouteData,
 ];
@@ -25,6 +26,33 @@ mixin $OnboardingRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/onboarding');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $licenseRoute => GoRouteData.$route(
+  path: '/license',
+  name: 'license',
+  hasOverriddenOnExit: false,
+  factory: $LicenseRoute._fromState,
+);
+
+mixin $LicenseRoute on GoRouteData {
+  static LicenseRoute _fromState(GoRouterState state) => const LicenseRoute();
+
+  @override
+  String get location => GoRouteData.$location('/license');
 
   @override
   void go(BuildContext context) => context.go(location);
