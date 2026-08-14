@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:paga_aqui/core/errors/app_error_mapper.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
@@ -69,7 +70,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     if (state.isBusy || state.isUnlocked || _remoteInFlight) return;
     _remoteInFlight = true;
     emit(
-      state.copyWith(isPurchasing: true, paywallKind: null, remoteError: null),
+      state.copyWith(isPurchasing: true, paywallKind: null, errorCode: null),
     );
     try {
       final result = await _licenseRepository.purchaseWithApklis();
@@ -81,7 +82,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
         state.copyWith(
           isPurchasing: false,
           paywallKind: _kindForResult(result),
-          remoteError: result.error,
+          errorCode: appErrorFromApklisLicenseResult(result).code,
         ),
       );
     } finally {
@@ -128,7 +129,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
   Future<void> _verifyRemote(Emitter<LicenseState> emit) async {
     if (_remoteInFlight) return;
     _remoteInFlight = true;
-    emit(state.copyWith(isChecking: true, paywallKind: null, remoteError: null));
+    emit(state.copyWith(isChecking: true, paywallKind: null, errorCode: null));
     try {
       final result = await _licenseRepository.verifyWithApklis();
       if (result.paid) {
@@ -141,7 +142,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
           isChecking: false,
           isUnlocked: false,
           paywallKind: _kindForResult(result),
-          remoteError: result.error,
+          errorCode: appErrorFromApklisLicenseResult(result).code,
         ),
       );
       _gateNotifier.update(isUnlocked: false);
@@ -170,7 +171,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
         isChecking: false,
         isPurchasing: false,
         paywallKind: null,
-        remoteError: null,
+        errorCode: null,
       ),
     );
     _gateNotifier.update(isUnlocked: unlocked);

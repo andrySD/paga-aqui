@@ -89,11 +89,10 @@ class LicenseGatePage extends StatelessWidget {
                               ),
                               const SizedBox(height: 8),
                               Text(body, style: bodyStyle),
-                              if (state.remoteError != null &&
-                                  state.remoteError!.isNotEmpty) ...[
+                              if (state.errorCode != null) ...[
                                 const SizedBox(height: 16),
                                 Text(
-                                  state.remoteError!,
+                                  context.localizeError(code: state.errorCode!),
                                   style: bodyStyle?.copyWith(
                                     color: theme.colorScheme.error,
                                   ),

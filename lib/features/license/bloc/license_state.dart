@@ -15,7 +15,8 @@ abstract class LicenseState with _$LicenseState {
     @Default(false) bool isChecking,
     @Default(false) bool isPurchasing,
     LicensePaywallKind? paywallKind,
-    String? remoteError,
+    /// [AppError] wire code for localized UI — never raw Apklis payloads.
+    String? errorCode,
   }) = _LicenseState;
 
   const LicenseState._();
