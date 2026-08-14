@@ -31,6 +31,11 @@ extension BuildContextX on BuildContext {
       AppError.alreadyReported => strings.reportAlreadyReported,
       AppError.deleteAccountPlacesHidden =>
         strings.errorDeleteAccountPlacesHidden,
+      AppError.licenseUnpaid => strings.errorLicenseUnpaid,
+      AppError.licenseNeedsApklisAuth => strings.errorLicenseNeedsApklisAuth,
+      AppError.licenseUnpublished => strings.errorLicenseUnpublished,
+      AppError.licensePurchaseTimeout => strings.errorLicensePurchaseTimeout,
+      AppError.licensePluginError => strings.errorLicensePluginError,
       AppError.unknown => strings.errorUnknown,
     };
   }
