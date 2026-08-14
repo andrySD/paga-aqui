@@ -2,7 +2,34 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:paga_aqui/core/errors/app_error.dart';
+import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Maps an Apklis verify/purchase result to a user-facing [AppError].
+///
+/// Never surfaces raw API payloads like `{"detail":"..."}`.
+AppError appErrorFromApklisLicenseResult(ApklisLicenseResult result) {
+  if (result.isPluginFailure) {
+    final raw = result.error?.toLowerCase() ?? '';
+    if (raw.contains('socket') ||
+        raw.contains('network') ||
+        raw.contains('timeout') ||
+        raw.contains('timed out') ||
+        raw.contains('failed host lookup') ||
+        raw.contains('connection')) {
+      return AppError.networkFailed;
+    }
+    return AppError.licensePluginError;
+  }
+
+  return switch (result.statusCode) {
+    402 => AppError.licenseUnpaid,
+    403 => AppError.licenseNeedsApklisAuth,
+    404 => AppError.licenseUnpublished,
+    400 => AppError.licensePurchaseTimeout,
+    _ => AppError.licensePluginError,
+  };
+}
 
 /// Maps provider / network failures to [AppError] wire codes for UnionState.
 AppError appErrorFromObject(Object error) {

@@ -39,7 +39,24 @@ enum AppError {
   alreadyReported('already_reported'),
 
   /// Owned places were soft-hidden but auth user delete failed.
-  deleteAccountPlacesHidden('delete_account_places_hidden');
+  deleteAccountPlacesHidden('delete_account_places_hidden'),
+
+  /* APKLIS LICENSE */
+
+  /// License not paid (HTTP 402).
+  licenseUnpaid('license_unpaid'),
+
+  /// Apklis session missing or invalid (HTTP 403).
+  licenseNeedsApklisAuth('license_needs_apklis_auth'),
+
+  /// License group not published yet (HTTP 404).
+  licenseUnpublished('license_unpublished'),
+
+  /// Purchase / Transfermóvil confirmation timed out (HTTP 400).
+  licensePurchaseTimeout('license_purchase_timeout'),
+
+  /// Native Apklis plugin failed (channel error, missing app, etc.).
+  licensePluginError('license_plugin_error');
 
   const AppError(this.code);
 
