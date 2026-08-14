@@ -382,6 +382,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your places were removed from the map, but the account could not be deleted. Please try again.';
 
   @override
+  String get errorLicenseUnpaid => 'Your license payment is not showing yet.';
+
+  @override
+  String get errorLicenseNeedsApklisAuth => 'Sign in to Apklis and try again.';
+
+  @override
+  String get errorLicenseUnpublished => 'The license is not available yet.';
+
+  @override
+  String get errorLicensePurchaseTimeout => 'The payment timed out.';
+
+  @override
+  String get errorLicensePluginError => 'Could not check your license.';
+
+  @override
   String get onboardingSkip => 'Skip';
 
   @override

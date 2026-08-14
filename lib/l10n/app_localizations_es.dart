@@ -388,6 +388,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus lugares se eliminaron del mapa, pero no se pudo borrar la cuenta. Inténtalo de nuevo.';
 
   @override
+  String get errorLicenseUnpaid => 'Aún no aparece el pago de la licencia.';
+
+  @override
+  String get errorLicenseNeedsApklisAuth =>
+      'Inicia sesión en Apklis y vuelve a intentarlo.';
+
+  @override
+  String get errorLicenseUnpublished =>
+      'La licencia todavía no está disponible.';
+
+  @override
+  String get errorLicensePurchaseTimeout => 'El pago tardó demasiado.';
+
+  @override
+  String get errorLicensePluginError => 'No se pudo comprobar la licencia.';
+
+  @override
   String get onboardingSkip => 'Saltar';
 
   @override

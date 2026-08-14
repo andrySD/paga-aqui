@@ -782,6 +782,36 @@ abstract class AppLocalizations {
   /// **'Tus lugares se eliminaron del mapa, pero no se pudo borrar la cuenta. Inténtalo de nuevo.'**
   String get errorDeleteAccountPlacesHidden;
 
+  /// No description provided for @errorLicenseUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no aparece el pago de la licencia.'**
+  String get errorLicenseUnpaid;
+
+  /// No description provided for @errorLicenseNeedsApklisAuth.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión en Apklis y vuelve a intentarlo.'**
+  String get errorLicenseNeedsApklisAuth;
+
+  /// No description provided for @errorLicenseUnpublished.
+  ///
+  /// In es, this message translates to:
+  /// **'La licencia todavía no está disponible.'**
+  String get errorLicenseUnpublished;
+
+  /// No description provided for @errorLicensePurchaseTimeout.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago tardó demasiado.'**
+  String get errorLicensePurchaseTimeout;
+
+  /// No description provided for @errorLicensePluginError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo comprobar la licencia.'**
+  String get errorLicensePluginError;
+
   /// No description provided for @onboardingSkip.
   ///
   /// In es, this message translates to:
