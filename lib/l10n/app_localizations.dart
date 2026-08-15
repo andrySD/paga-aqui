@@ -785,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorLicenseUnpaid.
   ///
   /// In es, this message translates to:
-  /// **'Aún no aparece el pago de la licencia.'**
+  /// **'Aún no se activa la licencia.'**
   String get errorLicenseUnpaid;
 
   /// No description provided for @errorLicenseNeedsApklisAuth.
@@ -890,6 +890,18 @@ abstract class AppLocalizations {
   /// **'Comprobando tu licencia…'**
   String get licenseChecking;
 
+  /// No description provided for @licenseVerificationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificación de licencia'**
+  String get licenseVerificationTitle;
+
+  /// No description provided for @licenseVerificationSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificamos tu compra para activar Paga Aquí. Si aún no tienes licencia, puedes comprarla aquí.'**
+  String get licenseVerificationSubtitle;
+
   /// No description provided for @licensePurchase.
   ///
   /// In es, this message translates to:
@@ -917,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseUnpaidBody.
   ///
   /// In es, this message translates to:
-  /// **'Compra una licencia para usar Paga Aquí. Necesitas la app Apklis instalada e iniciada sesión.'**
+  /// **'Necesitas Apklis instalada y una sesión iniciada.'**
   String get licenseUnpaidBody;
 
   /// No description provided for @licenseNeedsAuthTitle.
@@ -929,7 +941,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseNeedsAuthBody.
   ///
   /// In es, this message translates to:
-  /// **'Abre Apklis, inicia sesión y vuelve aquí para reintentar.'**
+  /// **'Abre Apklis, entra y vuelve a comprobar.'**
   String get licenseNeedsAuthBody;
 
   /// No description provided for @licenseUnpublishedTitle.
@@ -941,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseUnpublishedBody.
   ///
   /// In es, this message translates to:
-  /// **'El grupo de licencias aún no está publicado en la consola de Apklis. Inténtalo más tarde.'**
+  /// **'Aún no están publicadas. Inténtalo más tarde.'**
   String get licenseUnpublishedBody;
 
   /// No description provided for @licensePluginErrorTitle.
@@ -953,7 +965,7 @@ abstract class AppLocalizations {
   /// No description provided for @licensePluginErrorBody.
   ///
   /// In es, this message translates to:
-  /// **'Comprueba tu conexión, que Apklis esté instalado y vuelve a intentarlo.'**
+  /// **'Revisa la conexión y que Apklis esté instalada.'**
   String get licensePluginErrorBody;
 
   /// No description provided for @licensePurchaseTimeoutBody.
@@ -962,35 +974,53 @@ abstract class AppLocalizations {
   /// **'El pago tardó demasiado. Inténtalo de nuevo.'**
   String get licensePurchaseTimeoutBody;
 
+  /// No description provided for @licenseTipsHelpLink.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No se activa la licencia? Ver consejos'**
+  String get licenseTipsHelpLink;
+
+  /// No description provided for @licenseTipsGotIt.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get licenseTipsGotIt;
+
   /// No description provided for @licenseTipsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Si el pago no aparece'**
+  /// **'¿La verificación falla? Transfermóvil puede demorar en avisar a Apklis.'**
   String get licenseTipsTitle;
 
   /// No description provided for @licenseTipsWhy.
   ///
   /// In es, this message translates to:
-  /// **'Transfermóvil a menudo no notifica a Apklis en tiempo real. La compra no se habilita hasta que llegue la confirmación.'**
+  /// **'Algunos consejos útiles:'**
   String get licenseTipsWhy;
 
   /// No description provided for @licenseTipKeepApklisOpen.
   ///
   /// In es, this message translates to:
-  /// **'Mantén Apklis abierta (en segundo plano) con la sesión del usuario que compró la app.'**
+  /// **'Mantén Apklis abierta en segundo plano con la cuenta que hizo la compra.'**
   String get licenseTipKeepApklisOpen;
 
   /// No description provided for @licenseTipRelogin.
   ///
   /// In es, this message translates to:
-  /// **'Primero cierra sesión en Apklis y vuelve a iniciar sesión.'**
+  /// **'Si aún no aparece, cierra sesión en Apklis y vuelve a entrar.'**
   String get licenseTipRelogin;
 
   /// No description provided for @licenseTipWaitHour.
   ///
   /// In es, this message translates to:
-  /// **'Si aún no funciona, prueba de nuevo dentro de 1 hora.'**
+  /// **'Si continúa igual, espera una hora y vuelve a verificar.'**
   String get licenseTipWaitHour;
+
+  /// No description provided for @licenseHeroSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia'**
+  String get licenseHeroSemantics;
 }
 
 class _AppLocalizationsDelegate

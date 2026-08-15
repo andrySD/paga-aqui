@@ -382,7 +382,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your places were removed from the map, but the account could not be deleted. Please try again.';
 
   @override
-  String get errorLicenseUnpaid => 'Your license payment is not showing yet.';
+  String get errorLicenseUnpaid => 'Your license is not activating yet.';
 
   @override
   String get errorLicenseNeedsApklisAuth => 'Sign in to Apklis and try again.';
@@ -439,6 +439,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenseChecking => 'Checking your license…';
 
   @override
+  String get licenseVerificationTitle => 'License verification';
+
+  @override
+  String get licenseVerificationSubtitle =>
+      'We verify your purchase to activate Paga Aquí. If you do not have a license yet, you can buy one here.';
+
+  @override
   String get licensePurchase => 'Buy license';
 
   @override
@@ -452,48 +459,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenseUnpaidBody =>
-      'Purchase a license to use Paga Aquí. You need the Apklis app installed and signed in.';
+      'You need Apklis installed and a signed-in session.';
 
   @override
   String get licenseNeedsAuthTitle => 'Sign in to Apklis';
 
   @override
-  String get licenseNeedsAuthBody =>
-      'Open Apklis, sign in, then return here and retry.';
+  String get licenseNeedsAuthBody => 'Open Apklis, sign in, then check again.';
 
   @override
   String get licenseUnpublishedTitle => 'Licenses not published';
 
   @override
   String get licenseUnpublishedBody =>
-      'The license group is not published on the Apklis console yet. Try again later.';
+      'They are not published yet. Try again later.';
 
   @override
   String get licensePluginErrorTitle => 'Could not verify';
 
   @override
   String get licensePluginErrorBody =>
-      'Check your connection, make sure Apklis is installed, and try again.';
+      'Check your connection and that Apklis is installed.';
 
   @override
   String get licensePurchaseTimeoutBody =>
       'The payment timed out. Please try again.';
 
   @override
-  String get licenseTipsTitle => 'If the payment does not show up';
+  String get licenseTipsHelpLink => 'License not activating? View tips';
 
   @override
-  String get licenseTipsWhy =>
-      'Transfermóvil often does not notify Apklis in real time. The purchase stays locked until Apklis receives the confirmation.';
+  String get licenseTipsGotIt => 'Got it';
+
+  @override
+  String get licenseTipsTitle =>
+      'Verification failing? Transfermóvil may take time to notify Apklis.';
+
+  @override
+  String get licenseTipsWhy => 'A few useful tips:';
 
   @override
   String get licenseTipKeepApklisOpen =>
-      'Keep Apklis open in the background, signed in as the user who bought the app.';
+      'Keep Apklis open in the background with the account used for the purchase.';
 
   @override
-  String get licenseTipRelogin => 'First sign out of Apklis and sign in again.';
+  String get licenseTipRelogin =>
+      'If it still does not appear, sign out of Apklis and sign in again.';
 
   @override
   String get licenseTipWaitHour =>
-      'If it still does not work, try again in about 1 hour.';
+      'If the issue continues, wait an hour and verify again.';
+
+  @override
+  String get licenseHeroSemantics => 'License';
 }
