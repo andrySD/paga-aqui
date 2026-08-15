@@ -91,14 +91,22 @@ Widget _licenseTestApp({required LicenseBloc bloc}) {
       GlobalCupertinoLocalizations.delegate,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
-    theme: ThemeData(
-      extensions: const [AppColorScheme.light],
-    ),
-    home: BlocProvider.value(
-      value: bloc,
-      child: const LicenseGatePage(),
-    ),
+    theme: ThemeData(extensions: const [AppColorScheme.light]),
+    home: BlocProvider.value(value: bloc, child: const LicenseGatePage()),
   );
+}
+
+Future<void> _pumpLicensePage(WidgetTester tester, LicenseBloc bloc) async {
+  await tester.pumpWidget(_licenseTestApp(bloc: bloc));
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}
+
+Future<void> _openTipsSheet(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('license-tips-help')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
@@ -120,16 +128,15 @@ void main() {
       bloc.close();
     });
 
-    await tester.pumpWidget(
-      _licenseTestApp(bloc: bloc),
-    );
+    await _pumpLicensePage(tester, bloc);
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Si el pago no aparece'), findsOneWidget);
-    expect(
-      find.textContaining('Transfermóvil a menudo no notifica'),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('license-tips-help')), findsOneWidget);
+    expect(find.textContaining('Transfermóvil puede demorar'), findsNothing);
+    expect(find.text('Algunos consejos útiles:'), findsNothing);
+    expect(find.text('1.'), findsNothing);
+    expect(find.text('2.'), findsNothing);
+    expect(find.text('3.'), findsNothing);
   });
 
   testWidgets('shows Transfermóvil tips on paywall before purchase', (
@@ -146,23 +153,79 @@ void main() {
     await bloc.stream.firstWhere((s) => s.showPaywall);
     addTearDown(bloc.close);
 
-    await tester.pumpWidget(_licenseTestApp(bloc: bloc));
+    await _pumpLicensePage(tester, bloc);
     await tester.pump();
 
-    expect(find.text('Si el pago no aparece'), findsOneWidget);
     expect(
-      find.textContaining('Mantén Apklis abierta'),
+      find.text('¿No se activa la licencia? Ver consejos'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('cierra sesión en Apklis'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('dentro de 1 hora'),
-      findsOneWidget,
-    );
+    expect(find.text('¿Problemas con el pago? Ver consejos'), findsNothing);
+    expect(find.textContaining('¿El pago tarda?'), findsNothing);
+    expect(find.textContaining('Transfermóvil puede demorar'), findsNothing);
+    expect(find.textContaining('Mantén Apklis abierta'), findsNothing);
     expect(find.text('Comprar licencia'), findsOneWidget);
+    expect(find.text('1.'), findsNothing);
+    expect(find.text('2.'), findsNothing);
+    expect(find.text('3.'), findsNothing);
+  });
+
+  testWidgets('orders animation, copy, actions, then tips', (tester) async {
+    final repo = _FakePaywallRepository();
+    final bloc = LicenseBloc(
+      licenseRepository: repo,
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: _UrlLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.retryPressed());
+
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc);
+    await tester.pump();
+
+    final animation = find.byKey(const Key('license-animation'));
+    final title = find.text('Verificación de licencia');
+    final purchase = find.text('Comprar licencia');
+    final tipsHelp = find.byKey(const Key('license-tips-help'));
+
+    expect(animation, findsOneWidget);
+    expect(find.text('Licencia'), findsNothing);
+    expect(title, findsOneWidget);
+    expect(
+      find.textContaining('Verificamos tu compra para activar Paga Aquí'),
+      findsOneWidget,
+    );
+    expect(tipsHelp, findsOneWidget);
+    expect(
+      tester.getTopLeft(animation).dy,
+      lessThan(tester.getTopLeft(title).dy),
+    );
+    expect(
+      tester.getTopLeft(title).dy,
+      lessThan(tester.getTopLeft(purchase).dy),
+    );
+    expect(
+      tester.getTopLeft(purchase).dy,
+      lessThan(tester.getTopLeft(tipsHelp).dy),
+    );
+
+    final theme = Theme.of(tester.element(find.byType(LicenseGatePage)));
+    final titleWidget = tester.widget<Text>(title);
+    final subtitleWidget = tester.widget<Text>(
+      find.textContaining('Verificamos tu compra para activar Paga Aquí'),
+    );
+    expect(
+      titleWidget.style?.fontSize,
+      theme.textTheme.headlineMedium?.fontSize,
+    );
+    expect(
+      titleWidget.style?.fontSize,
+      greaterThan(theme.textTheme.headlineSmall?.fontSize ?? 0),
+    );
+    expect(subtitleWidget.style?.color, AppColorScheme.light.inputLabel);
+    expect(subtitleWidget.style?.color, isNot(AppColorScheme.light.inputHint));
   });
 
   testWidgets('shows localized AppError instead of raw Apklis JSON', (
@@ -179,13 +242,14 @@ void main() {
     await bloc.stream.firstWhere((s) => s.showPaywall);
     addTearDown(bloc.close);
 
-    await tester.pumpWidget(_licenseTestApp(bloc: bloc));
+    await _pumpLicensePage(tester, bloc);
     await tester.pump();
 
     expect(find.textContaining('{"detail"'), findsNothing);
+    expect(find.textContaining('Aún no se activa la licencia'), findsOneWidget);
     expect(
       find.textContaining('Aún no aparece el pago de la licencia'),
-      findsOneWidget,
+      findsNothing,
     );
   });
 
@@ -201,9 +265,111 @@ void main() {
     await bloc.stream.firstWhere((s) => s.showPaywall);
     addTearDown(bloc.close);
 
-    await tester.pumpWidget(_licenseTestApp(bloc: bloc));
+    await _pumpLicensePage(tester, bloc);
     await tester.pump();
     final popScope = tester.widget<PopScope>(find.byType(PopScope));
     expect(popScope.canPop, isFalse);
+  });
+
+  testWidgets('opens Transfermóvil tips in a bottom sheet and closes them', (
+    tester,
+  ) async {
+    final repo = _FakePaywallRepository();
+    final bloc = LicenseBloc(
+      licenseRepository: repo,
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: _UrlLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.retryPressed());
+
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc);
+    await tester.pump();
+
+    await _openTipsSheet(tester);
+
+    expect(find.text('Entendido'), findsOneWidget);
+    expect(find.textContaining('¿La verificación falla?'), findsOneWidget);
+    expect(find.textContaining('¿El pago tarda?'), findsNothing);
+    expect(find.textContaining('Transfermóvil puede demorar'), findsOneWidget);
+    expect(find.textContaining('Mantén Apklis abierta'), findsOneWidget);
+    expect(find.textContaining('cierra sesión en Apklis'), findsOneWidget);
+    expect(find.textContaining('espera una hora'), findsOneWidget);
+    expect(find.text('•'), findsNWidgets(3));
+    expect(find.text('1.'), findsNothing);
+    expect(find.text('2.'), findsNothing);
+    expect(find.text('3.'), findsNothing);
+
+    await tester.tap(find.text('Entendido'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Entendido'), findsNothing);
+    expect(find.textContaining('Transfermóvil puede demorar'), findsNothing);
+    expect(find.text('Verificación de licencia'), findsOneWidget);
+    expect(tester.widget<PopScope>(find.byType(PopScope)).canPop, isFalse);
+  });
+
+  testWidgets('keeps tips sheet available while remote verify is in flight', (
+    tester,
+  ) async {
+    final repo = _StuckVerifyRepository();
+    final bloc = LicenseBloc(
+      licenseRepository: repo,
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: _UrlLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.started());
+
+    addTearDown(() {
+      if (!repo.verifyGate.isCompleted) {
+        repo.verifyGate.complete(
+          const ApklisLicenseResult(paid: false, statusCode: 402),
+        );
+      }
+      bloc.close();
+    });
+
+    await _pumpLicensePage(tester, bloc);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await _openTipsSheet(tester);
+    expect(find.text('Entendido'), findsOneWidget);
+    expect(find.textContaining('Transfermóvil puede demorar'), findsOneWidget);
+  });
+
+  testWidgets('barrier tap dismisses tips sheet instead of stacking another', (
+    tester,
+  ) async {
+    final repo = _FakePaywallRepository();
+    final bloc = LicenseBloc(
+      licenseRepository: repo,
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: _UrlLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.retryPressed());
+
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc);
+    await tester.pump();
+
+    await _openTipsSheet(tester);
+    expect(find.text('Entendido'), findsOneWidget);
+
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Entendido'), findsNothing);
+    expect(find.textContaining('Transfermóvil puede demorar'), findsNothing);
+    expect(
+      find.text('¿No se activa la licencia? Ver consejos'),
+      findsOneWidget,
+    );
   });
 }
