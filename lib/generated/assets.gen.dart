@@ -201,7 +201,11 @@ class $AssetsOnboardingGen {
 abstract final class Assets {
   static const $AssetsIconsGen icons = $AssetsIconsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
+  static const LottieGenImage license = LottieGenImage('assets/license.lottie');
   static const $AssetsOnboardingGen onboarding = $AssetsOnboardingGen();
+
+  /// List of all assets
+  static List<LottieGenImage> get values => [license];
 }
 
 class SvgGenImage {
