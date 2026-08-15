@@ -4,8 +4,9 @@ import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
+import 'package:paga_aqui/features/onboarding/presentation/dotlottie_decoder.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/generated/fonts.gen.dart';
-import 'package:paga_aqui/l10n/app_localizations.dart';
 
 /// Paywall after onboarding: verify or purchase an Apklis license.
 class LicenseGatePage extends StatelessWidget {
@@ -26,10 +27,10 @@ class LicenseGatePage extends StatelessWidget {
         child: Scaffold(
           body: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
               child: BlocBuilder<LicenseBloc, LicenseState>(
                 builder: (context, state) {
-                  final titleStyle = theme.textTheme.headlineSmall?.copyWith(
+                  final titleStyle = theme.textTheme.headlineMedium?.copyWith(
                     fontFamily: FontFamily.fraunces,
                     fontWeight: FontWeight.w600,
                     height: 1.15,
@@ -39,102 +40,93 @@ class LicenseGatePage extends StatelessWidget {
                     fontFamily: FontFamily.fraunces,
                     fontWeight: FontWeight.w400,
                     height: 1.35,
-                    color: colors.inputHint,
+                    color: colors.inputLabel,
                   );
-
-                  if (state.isBusy) {
-                    return Column(
+                  return SingleChildScrollView(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(l10n.licenseTitle, style: titleStyle),
-                        const SizedBox(height: 24),
-                        const Center(child: CircularProgressIndicator()),
-                        const SizedBox(height: 24),
+                        const _LicenseAnimation(),
+                        const SizedBox(height: 12),
                         Text(
-                          l10n.licenseChecking,
-                          style: bodyStyle,
+                          l10n.licenseVerificationTitle,
                           textAlign: TextAlign.center,
+                          style: titleStyle,
                         ),
-                        const SizedBox(height: 24),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            child: _LicenseTipsCard(
-                              l10n: l10n,
-                              bodyStyle: bodyStyle,
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.licenseVerificationSubtitle,
+                          textAlign: TextAlign.center,
+                          style: bodyStyle,
+                        ),
+                        if (state.isChecking) ...[
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(l10n.licenseChecking, style: bodyStyle),
+                            ],
+                          ),
+                        ],
+                        if (state.errorCode != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            context.localizeError(code: state.errorCode!),
+                            textAlign: TextAlign.center,
+                            style: bodyStyle?.copyWith(
+                              color: theme.colorScheme.error,
                             ),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        PrimaryButton(
+                          label: l10n.licensePurchase,
+                          isLoading: state.isPurchasing,
+                          isDisabled: state.isBusy,
+                          onPressed: () => context.read<LicenseBloc>().add(
+                            const LicenseEvent.purchasePressed(),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        PrimaryButton(
+                          label: l10n.licenseRetry,
+                          isDisabled: state.isBusy,
+                          infiniteWidth: true,
+                          onPressed: () => context.read<LicenseBloc>().add(
+                            const LicenseEvent.retryPressed(),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        TextButton(
+                          onPressed: state.isBusy
+                              ? null
+                              : () => context.read<LicenseBloc>().add(
+                                  const LicenseEvent.openApklisPressed(),
+                                ),
+                          child: Text(l10n.licenseOpenApklis),
+                        ),
+                        TextButton.icon(
+                          key: const Key('license-tips-help'),
+                          onPressed: () =>
+                              _LicenseTipsBottomSheet.show(context),
+                          icon: const Icon(
+                            Icons.help_outline_rounded,
+                            size: 18,
+                          ),
+                          label: Text(
+                            l10n.licenseTipsHelpLink,
+                            textAlign: TextAlign.center,
                           ),
                         ),
                       ],
-                    );
-                  }
-
-                  final (title, body) = _copyForPaywall(l10n, state.paywallKind);
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(l10n.licenseTitle, style: titleStyle),
-                              const SizedBox(height: 12),
-                              Text(
-                                title,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontFamily: FontFamily.fraunces,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(body, style: bodyStyle),
-                              if (state.errorCode != null) ...[
-                                const SizedBox(height: 16),
-                                Text(
-                                  context.localizeError(code: state.errorCode!),
-                                  style: bodyStyle?.copyWith(
-                                    color: theme.colorScheme.error,
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 20),
-                              _LicenseTipsCard(
-                                l10n: l10n,
-                                bodyStyle: bodyStyle,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      PrimaryButton(
-                        label: l10n.licensePurchase,
-                        isLoading: state.isPurchasing,
-                        isDisabled: state.isBusy,
-                        onPressed: () => context.read<LicenseBloc>().add(
-                          const LicenseEvent.purchasePressed(),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      PrimaryButton(
-                        label: l10n.licenseRetry,
-                        isDisabled: state.isBusy,
-                        infiniteWidth: true,
-                        onPressed: () => context.read<LicenseBloc>().add(
-                          const LicenseEvent.retryPressed(),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextButton(
-                        onPressed: state.isBusy
-                            ? null
-                            : () => context.read<LicenseBloc>().add(
-                                const LicenseEvent.openApklisPressed(),
-                              ),
-                        child: Text(l10n.licenseOpenApklis),
-                      ),
-                    ],
+                    ),
                   );
                 },
               ),
@@ -144,44 +136,56 @@ class LicenseGatePage extends StatelessWidget {
       ),
     );
   }
-
-  (String title, String body) _copyForPaywall(
-    AppLocalizations l10n,
-    LicensePaywallKind? kind,
-  ) {
-    return switch (kind) {
-      LicensePaywallKind.unpaid => (l10n.licenseUnpaidTitle, l10n.licenseUnpaidBody),
-      LicensePaywallKind.needsApklisAuth => (
-        l10n.licenseNeedsAuthTitle,
-        l10n.licenseNeedsAuthBody,
-      ),
-      LicensePaywallKind.unpublished => (
-        l10n.licenseUnpublishedTitle,
-        l10n.licenseUnpublishedBody,
-      ),
-      LicensePaywallKind.purchaseTimeout => (
-        l10n.licensePluginErrorTitle,
-        l10n.licensePurchaseTimeoutBody,
-      ),
-      LicensePaywallKind.pluginError || null => (
-        l10n.licensePluginErrorTitle,
-        l10n.licensePluginErrorBody,
-      ),
-    };
-  }
 }
 
-class _LicenseTipsCard extends StatelessWidget {
-  const _LicenseTipsCard({
-    required this.l10n,
-    required this.bodyStyle,
-  });
-
-  final AppLocalizations l10n;
-  final TextStyle? bodyStyle;
+class _LicenseAnimation extends StatelessWidget {
+  const _LicenseAnimation();
 
   @override
   Widget build(BuildContext context) {
+    return Semantics(
+      label: context.l10n.licenseHeroSemantics,
+      image: true,
+      child: SizedBox(
+        height: 190,
+        child: Assets.license.lottie(
+          key: const Key('license-animation'),
+          decoder: decodeDotLottie,
+          repeat: true,
+          fit: BoxFit.contain,
+          frameBuilder: (context, child, composition) {
+            if (composition != null) return child;
+            return const SizedBox.shrink();
+          },
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+}
+
+class _LicenseTipsBottomSheet extends StatelessWidget {
+  const _LicenseTipsBottomSheet();
+
+  static Future<void> show(BuildContext context) {
+    final colors = context.colorScheme;
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      barrierColor: colors.modalBarrier,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => const _LicenseTipsBottomSheet(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = context.colorScheme;
     final tipStyle = theme.textTheme.bodyMedium?.copyWith(
@@ -191,39 +195,32 @@ class _LicenseTipsCard extends StatelessWidget {
     final titleStyle = theme.textTheme.titleSmall?.copyWith(
       fontWeight: FontWeight.w600,
       color: colors.inputLabel,
+      height: 1.35,
     );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.inputFill,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.inputBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l10n.licenseTipsTitle, style: titleStyle),
             const SizedBox(height: 8),
-            Text(l10n.licenseTipsWhy, style: bodyStyle),
+            Text(l10n.licenseTipsWhy, style: tipStyle),
             const SizedBox(height: 12),
             _LicenseTipRow(
-              number: '1',
               text: l10n.licenseTipKeepApklisOpen,
               style: tipStyle,
             ),
             const SizedBox(height: 8),
-            _LicenseTipRow(
-              number: '2',
-              text: l10n.licenseTipRelogin,
-              style: tipStyle,
-            ),
+            _LicenseTipRow(text: l10n.licenseTipRelogin, style: tipStyle),
             const SizedBox(height: 8),
-            _LicenseTipRow(
-              number: '3',
-              text: l10n.licenseTipWaitHour,
-              style: tipStyle,
+            _LicenseTipRow(text: l10n.licenseTipWaitHour, style: tipStyle),
+            const SizedBox(height: 20),
+            PrimaryButton(
+              label: l10n.licenseTipsGotIt,
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
         ),
@@ -233,13 +230,8 @@ class _LicenseTipsCard extends StatelessWidget {
 }
 
 class _LicenseTipRow extends StatelessWidget {
-  const _LicenseTipRow({
-    required this.number,
-    required this.text,
-    required this.style,
-  });
+  const _LicenseTipRow({required this.text, required this.style});
 
-  final String number;
   final String text;
   final TextStyle? style;
 
@@ -247,16 +239,19 @@ class _LicenseTipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
-        Text(
-          '$number.',
-          style: style?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.inputLabel,
+        ExcludeSemantics(
+          child: Text(
+            '•',
+            style: style?.copyWith(
+              color: colors.navBarSelected,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(child: Text(text, style: style)),
       ],
     );
