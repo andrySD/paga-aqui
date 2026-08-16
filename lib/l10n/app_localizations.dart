@@ -911,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseRetry.
   ///
   /// In es, this message translates to:
-  /// **'Reintentar'**
+  /// **'Verificar licencia'**
   String get licenseRetry;
 
   /// No description provided for @licenseOpenApklis.

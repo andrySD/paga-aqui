@@ -449,7 +449,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensePurchase => 'Buy license';
 
   @override
-  String get licenseRetry => 'Retry';
+  String get licenseRetry => 'Verify license';
 
   @override
   String get licenseOpenApklis => 'Open Apklis';

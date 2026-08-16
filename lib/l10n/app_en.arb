@@ -142,7 +142,7 @@
   "licenseVerificationTitle": "License verification",
   "licenseVerificationSubtitle": "We verify your purchase to activate Paga Aquí. If you do not have a license yet, you can buy one here.",
   "licensePurchase": "Buy license",
-  "licenseRetry": "Retry",
+  "licenseRetry": "Verify license",
   "licenseOpenApklis": "Open Apklis",
   "licenseUnpaidTitle": "License required",
   "licenseUnpaidBody": "You need Apklis installed and a signed-in session.",

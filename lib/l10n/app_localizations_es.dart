@@ -457,7 +457,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get licensePurchase => 'Comprar licencia';
 
   @override
-  String get licenseRetry => 'Reintentar';
+  String get licenseRetry => 'Verificar licencia';
 
   @override
   String get licenseOpenApklis => 'Abrir Apklis';
