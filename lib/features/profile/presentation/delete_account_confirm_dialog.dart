@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/dialogs/show_app_dialog.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/profile/bloc/delete_account_dialog_cubit.dart';
 
@@ -9,10 +10,9 @@ class DeleteAccountConfirmDialog {
   const DeleteAccountConfirmDialog._();
 
   static Future<void> show(BuildContext context) {
-    return showDialog<void>(
+    return showAppDialog<void>(
       context: context,
       useRootNavigator: true,
-      barrierColor: context.colorScheme.modalBarrier,
       builder: (_) {
         return BlocProvider(
           create: (_) => DeleteAccountDialogCubit(),

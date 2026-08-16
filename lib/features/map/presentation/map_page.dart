@@ -11,6 +11,7 @@ import 'package:paga_aqui/data/providers/map/map_viewport_local_cache.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
+import 'package:paga_aqui/features/app/dialogs/show_app_dialog.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/refresh_floating_button.dart';
@@ -368,9 +369,8 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
   }) async {
     if (!mounted) return;
     final l10n = context.l10n;
-    final open = await showDialog<bool>(
+    final open = await showAppDialog<bool>(
       context: context,
-      barrierColor: context.colorScheme.modalBarrier,
       builder: (dialogContext) => AlertDialog(
         icon: AppSvgIcon(
           asset: Assets.icons.locationOff,

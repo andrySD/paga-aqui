@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/dialogs/show_app_dialog.dart';
 
 /// Confirms that the user intends to end the session before sign-out runs.
 ///
@@ -9,10 +10,9 @@ class SignOutConfirmDialog {
 
   static Future<bool?> show(BuildContext context) {
     final l10n = context.l10n;
-    return showDialog<bool>(
+    return showAppDialog<bool>(
       context: context,
       useRootNavigator: true,
-      barrierColor: context.colorScheme.modalBarrier,
       builder: (dialogContext) {
         return AlertDialog(
           title: Text(

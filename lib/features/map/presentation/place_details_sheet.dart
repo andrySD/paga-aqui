@@ -5,6 +5,7 @@ import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
+import 'package:paga_aqui/features/app/dialogs/show_app_dialog.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
@@ -114,7 +115,7 @@ class PlaceDetailsSheet extends StatelessWidget {
 
   Future<bool?> _confirmReport(BuildContext context) {
     final l10n = context.l10n;
-    return showDialog<bool>(
+    return showAppDialog<bool>(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) {
@@ -140,7 +141,7 @@ class PlaceDetailsSheet extends StatelessWidget {
 
   Future<void> _showReportInfo(BuildContext context) {
     final l10n = context.l10n;
-    return showDialog<void>(
+    return showAppDialog<void>(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) {

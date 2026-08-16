@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/dialogs/show_app_dialog.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/map/presentation/place_form_sheet.dart';
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
@@ -162,7 +163,7 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
 
   Future<void> _showReportInfo(BuildContext context) async {
     final l10n = context.l10n;
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) {
@@ -188,7 +189,7 @@ class _MyPlacesPageState extends State<MyPlacesPage> {
     final materialColors = Theme.of(context).colorScheme;
     final bloc = context.read<MyPlacesBloc>();
 
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
       useRootNavigator: true,
       barrierDismissible: false,
