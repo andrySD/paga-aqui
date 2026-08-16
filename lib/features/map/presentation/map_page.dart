@@ -22,7 +22,7 @@ import 'package:paga_aqui/features/map/data/cuba_map_framing.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_view.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
-import 'package:paga_aqui/features/map/presentation/place_details_dialog.dart';
+import 'package:paga_aqui/features/map/presentation/place_details_sheet.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Full-screen interactive map centered on Cuba (native Mapsforge basemap).
@@ -444,7 +444,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       return;
     }
     if (!mounted) return;
-    await PlaceDetailsDialog.show(context, place: place);
+    await PlaceDetailsSheet.show(context, place: place);
     if (!mounted) return;
     context.read<MapBloc>().add(const MapEvent.markerSelectionCleared());
   }
