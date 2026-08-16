@@ -54,6 +54,14 @@ class $AssetsIconsGen {
   /// File path: assets/icons/info.svg
   SvgGenImage get info => const SvgGenImage('assets/icons/info.svg');
 
+  /// File path: assets/icons/license_purchase.svg
+  SvgGenImage get licensePurchase =>
+      const SvgGenImage('assets/icons/license_purchase.svg');
+
+  /// File path: assets/icons/license_verify.svg
+  SvgGenImage get licenseVerify =>
+      const SvgGenImage('assets/icons/license_verify.svg');
+
   /// File path: assets/icons/location_off.svg
   SvgGenImage get locationOff =>
       const SvgGenImage('assets/icons/location_off.svg');
@@ -84,6 +92,10 @@ class $AssetsIconsGen {
   /// File path: assets/icons/nav_person_filled.svg
   SvgGenImage get navPersonFilled =>
       const SvgGenImage('assets/icons/nav_person_filled.svg');
+
+  /// File path: assets/icons/open_external.svg
+  SvgGenImage get openExternal =>
+      const SvgGenImage('assets/icons/open_external.svg');
 
   /// File path: assets/icons/profile_chevron_down.svg
   SvgGenImage get profileChevronDown =>
@@ -135,6 +147,8 @@ class $AssetsIconsGen {
     flag,
     flagFilled,
     info,
+    licensePurchase,
+    licenseVerify,
     locationOff,
     locationPin,
     myLocation,
@@ -143,6 +157,7 @@ class $AssetsIconsGen {
     navMap,
     navMapFilled,
     navPersonFilled,
+    openExternal,
     profileChevronDown,
     profileChevronRight,
     profileDeleteAccount,
