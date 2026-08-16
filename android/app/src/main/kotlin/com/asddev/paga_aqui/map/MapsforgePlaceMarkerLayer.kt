@@ -1,5 +1,6 @@
 package com.asddev.paga_aqui.map
 
+import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,12 +9,17 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
+import android.view.animation.LinearInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import com.asddev.paga_aqui.R
 import org.mapsforge.core.graphics.Bitmap as MfBitmap
+import org.mapsforge.core.graphics.Canvas as MfCanvas
+import org.mapsforge.core.model.BoundingBox
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.model.Point
+import org.mapsforge.core.model.Rotation
+import org.mapsforge.core.util.MercatorProjection
 import org.mapsforge.map.android.graphics.AndroidBitmap
 import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.layer.overlay.Marker
@@ -65,11 +71,17 @@ class MapsforgePlaceMarkerLayer(
         val gapDp: Float,
     )
 
-    private val markersById = linkedMapOf<String, Marker>()
+    private val markersById = linkedMapOf<String, PlaceMarkerOverlay>()
     private val placesById = linkedMapOf<String, PlaceMarker>()
     private var markerStyle = MarkerStyle()
     private var currentBand: Int = bandForZoom(mapView.model.mapViewPosition.zoom)
     private var disposed = false
+    private var bounceAnimator: ValueAnimator? = null
+    private val bounceSession = MarkerBounceSession()
+    /** Place that should keep hopping until Dart deselects or switches. */
+    private var loopingPlaceId: String? = null
+    private var shadowOval: MfBitmap? = null
+    private var shadowOvalRgb: Int? = null
 
     private val zoomObserver = Observer {
         if (disposed) return@Observer
@@ -100,10 +112,14 @@ class MapsforgePlaceMarkerLayer(
         for (place in places) {
             upsertPlace(place, redraw = false)
         }
+        resumeLoopIfNeeded()
         mapView.layerManager.redrawLayers()
     }
 
     fun removePlace(placeId: String, redraw: Boolean = true) {
+        if (loopingPlaceId == placeId || bounceSession.isBouncing(placeId)) {
+            stopBounce(redraw = false)
+        }
         val layers = mapView.layerManager.layers
         markersById.remove(placeId)?.let { marker ->
             layers.remove(marker)
@@ -113,6 +129,72 @@ class MapsforgePlaceMarkerLayer(
         if (redraw) {
             mapView.layerManager.redrawLayers()
         }
+    }
+
+    /**
+     * Loops a slow in-place hop on [placeId] until [stopBounce] or another id.
+     * Empty / unknown ids stop the loop (or no-op if nothing is hopping).
+     */
+    fun bounce(placeId: String) {
+        if (disposed) return
+        if (placeId.isEmpty()) {
+            stopBounce()
+            return
+        }
+        loopingPlaceId = placeId
+        startLoop(placeId)
+    }
+
+    fun stopBounce(redraw: Boolean = true) {
+        loopingPlaceId = null
+        val id = bounceSession.bouncingPlaceId
+        cancelBounceAnimator()
+        if (id != null) {
+            resetBounceVisual(id)
+        }
+        bounceSession.stop()
+        if (redraw && !disposed) {
+            mapView.layerManager.redrawLayers()
+        }
+    }
+
+    private fun startLoop(placeId: String) {
+        val target = markersById[placeId] ?: return
+        if (bounceSession.isBouncing(placeId) && bounceAnimator != null) {
+            bringToFront(target)
+            return
+        }
+
+        val previous = bounceAnimator
+        bounceAnimator = null
+        previous?.cancel()
+        bounceSession.start(placeId)?.let { previousId ->
+            resetBounceVisual(previousId)
+        }
+        bringToFront(target)
+
+        val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = MarkerBounceMotion.DURATION_MS
+            interpolator = LinearInterpolator()
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { animation ->
+                if (disposed || bounceAnimator !== animation) return@addUpdateListener
+                val t = animation.animatedValue as Float
+                bounceSession.tick(t)
+                applyBounceFrame(placeId, bounceSession.liftFraction())
+            }
+        }
+        bounceAnimator = animator
+        animator.start()
+    }
+
+    private fun resumeLoopIfNeeded() {
+        val id = loopingPlaceId ?: return
+        if (id !in markersById) {
+            stopBounce(redraw = false)
+            return
+        }
+        startLoop(id)
     }
 
     fun upsertPlace(place: PlaceMarker, redraw: Boolean = true) {
@@ -144,8 +226,34 @@ class MapsforgePlaceMarkerLayer(
         }
 
         existing?.let {
+            val resume = loopingPlaceId == place.id
+            if (resume) {
+                cancelBounceAnimator()
+                bounceSession.stop()
+            }
             layers.remove(it)
             it.onDestroy()
+            layers.add(
+                PlaceMarkerOverlay(
+                    latLong = LatLong(place.lat, place.lng),
+                    bitmap = createMarkerBitmap(
+                        place.title,
+                        styleForBand(currentBand),
+                        place.needsAttention,
+                    ),
+                    placeId = place.id,
+                ).also { marker ->
+                    markersById[place.id] = marker
+                    placesById[place.id] = place
+                },
+            )
+            if (resume) {
+                startLoop(place.id)
+            }
+            if (redraw) {
+                mapView.layerManager.redrawLayers()
+            }
+            return
         }
 
         val bitmap = createMarkerBitmap(
@@ -154,23 +262,11 @@ class MapsforgePlaceMarkerLayer(
             place.needsAttention,
         )
         val placeId = place.id
-        val marker = object : Marker(
-            LatLong(place.lat, place.lng),
-            bitmap,
-            0,
-            -bitmap.height / 2,
-        ) {
-            override fun onTap(tapLatLong: LatLong?, layerXY: Point?, tapXY: Point?): Boolean {
-                // TouchGestureHandler supplies layerXY from getPosition();
-                // never call contains with a null center.
-                if (layerXY == null || tapXY == null) return false
-                if (contains(layerXY, tapXY, mapView)) {
-                    onMarkerTapped?.invoke(placeId)
-                    return true
-                }
-                return false
-            }
-        }
+        val marker = PlaceMarkerOverlay(
+            latLong = LatLong(place.lat, place.lng),
+            bitmap = bitmap,
+            placeId = placeId,
+        )
         // Layers.add assigns DisplayModel and enables correct tap layerXY.
         layers.add(marker)
         markersById[place.id] = marker
@@ -181,6 +277,9 @@ class MapsforgePlaceMarkerLayer(
     }
 
     fun clear() {
+        loopingPlaceId = null
+        cancelBounceAnimator()
+        bounceSession.stop()
         val layers = mapView.layerManager.layers
         for ((_, marker) in markersById) {
             layers.remove(marker)
@@ -188,12 +287,15 @@ class MapsforgePlaceMarkerLayer(
         }
         markersById.clear()
         placesById.clear()
+        releaseShadowOval()
     }
 
     /** Unregisters the zoom observer; safe to call more than once. */
     fun dispose() {
         if (disposed) return
         disposed = true
+        cancelBounceAnimator()
+        bounceSession.stop()
         mapView.model.mapViewPosition.removeObserver(zoomObserver)
         clear()
     }
@@ -218,7 +320,153 @@ class MapsforgePlaceMarkerLayer(
         val bitmap = createMarkerBitmap(title, style, needsAttention)
         // Marker.setBitmap decrements the previous bitmap's refCount.
         marker.setBitmap(bitmap)
-        marker.setVerticalOffset(-bitmap.height / 2)
+        val overlay = marker as? PlaceMarkerOverlay
+        if (overlay != null) {
+            overlay.applyLift()
+        } else {
+            marker.setVerticalOffset(-bitmap.height / 2)
+        }
+    }
+
+    private fun applyBounceFrame(placeId: String, liftFraction: Float) {
+        val marker = markersById[placeId] ?: return
+        val density = mapView.model.displayModel.scaleFactor
+        marker.liftPx = MarkerBounceMotion.liftPx(liftFraction, density)
+        marker.shadowLiftFraction = liftFraction
+        marker.applyLift()
+        mapView.layerManager.redrawLayers()
+    }
+
+    private fun resetBounceVisual(placeId: String) {
+        val marker = markersById[placeId] ?: return
+        marker.liftPx = 0
+        marker.shadowLiftFraction = 0f
+        marker.applyLift()
+    }
+
+    private fun bringToFront(marker: Marker) {
+        val layers = mapView.layerManager.layers
+        layers.remove(marker)
+        layers.add(marker)
+    }
+
+    private fun cancelBounceAnimator() {
+        val previous = bounceAnimator
+        bounceAnimator = null
+        previous?.cancel()
+    }
+
+    private fun releaseShadowOval() {
+        shadowOval?.decrementRefCount()
+        shadowOval = null
+        shadowOvalRgb = null
+    }
+
+    private fun ensureShadowOval(): MfBitmap {
+        val rgb = Color.argb(
+            255,
+            Color.red(markerStyle.shadowColor),
+            Color.green(markerStyle.shadowColor),
+            Color.blue(markerStyle.shadowColor),
+        )
+        val existing = shadowOval
+        if (existing != null && !existing.isDestroyed && shadowOvalRgb == rgb) {
+            return existing
+        }
+        existing?.decrementRefCount()
+        val width = 64
+        val height = 24
+        val androidBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        Canvas(androidBitmap).drawOval(
+            RectF(1f, 1f, width - 1f, height - 1f),
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = rgb
+                style = Paint.Style.FILL
+            },
+        )
+        val bitmap = AndroidBitmap(androidBitmap)
+        shadowOval = bitmap
+        shadowOvalRgb = rgb
+        return bitmap
+    }
+
+    /**
+     * Pin + label as one Mapsforge marker. Bounce lifts [verticalOffset]; the
+     * ground shadow is drawn at the geographic hotspot (not lifted).
+     */
+    private inner class PlaceMarkerOverlay(
+        latLong: LatLong,
+        bitmap: MfBitmap,
+        private val placeId: String,
+    ) : Marker(latLong, bitmap, 0, -bitmap.height / 2) {
+        var liftPx: Int = 0
+        var shadowLiftFraction: Float = 0f
+
+        fun applyLift() {
+            val bmp = getBitmap() ?: return
+            setVerticalOffset(MarkerBounceMotion.verticalOffset(bmp.height, liftPx))
+        }
+
+        override fun draw(
+            boundingBox: BoundingBox,
+            zoomLevel: Byte,
+            canvas: MfCanvas,
+            topLeftPoint: Point,
+            rotation: Rotation,
+        ) {
+            drawGroundShadow(zoomLevel, canvas, topLeftPoint)
+            super.draw(boundingBox, zoomLevel, canvas, topLeftPoint, rotation)
+        }
+
+        override fun onTap(tapLatLong: LatLong?, layerXY: Point?, tapXY: Point?): Boolean {
+            // TouchGestureHandler supplies layerXY from getPosition();
+            // never call contains with a null center.
+            if (layerXY == null || tapXY == null) return false
+            if (contains(layerXY, tapXY, mapView)) {
+                onMarkerTapped?.invoke(placeId)
+                return true
+            }
+            return false
+        }
+
+        private fun drawGroundShadow(
+            zoomLevel: Byte,
+            canvas: MfCanvas,
+            topLeftPoint: Point,
+        ) {
+            if (shadowLiftFraction <= 0f) return
+            val latLong = getLatLong() ?: return
+            val oval = ensureShadowOval()
+            if (oval.isDestroyed) return
+            val mapSize = MercatorProjection.getMapSize(zoomLevel, displayModel.tileSize)
+            val pixelX = MercatorProjection.longitudeToPixelX(latLong.longitude, mapSize)
+            val pixelY = MercatorProjection.latitudeToPixelY(latLong.latitude, mapSize)
+            val density = displayModel.scaleFactor
+            val pinPx = styleForBand(currentBand).pinSizeDp * density
+            val scale = MarkerBounceMotion.shadowScale(shadowLiftFraction)
+            val dstW = (pinPx * MarkerBounceMotion.SHADOW_WIDTH_PIN_RATIO * scale)
+                .toInt()
+                .coerceAtLeast(2)
+            val dstH = (pinPx * MarkerBounceMotion.SHADOW_HEIGHT_PIN_RATIO * scale)
+                .toInt()
+                .coerceAtLeast(1)
+            val cx = (pixelX - topLeftPoint.x).toInt()
+            val cy = (pixelY - topLeftPoint.y).toInt()
+            val opacity = MarkerBounceMotion.shadowOpacity(shadowLiftFraction) *
+                (Color.alpha(markerStyle.shadowColor) / 255f)
+            canvas.drawBitmap(
+                oval,
+                0,
+                0,
+                oval.width,
+                oval.height,
+                cx - dstW / 2,
+                cy - dstH / 2,
+                cx + dstW / 2,
+                cy + dstH / 2,
+                opacity,
+            )
+        }
     }
 
     private fun createMarkerBitmap(
