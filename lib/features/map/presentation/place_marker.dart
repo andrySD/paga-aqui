@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
-import 'package:paga_aqui/features/map/presentation/place_details_dialog.dart';
+import 'package:paga_aqui/features/map/presentation/place_details_sheet.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
-/// Compact map marker: title label above a pin; tap opens [PlaceDetailsDialog].
+/// Compact map marker: title label above a pin; tap opens [PlaceDetailsSheet].
 class PlaceMarker extends StatelessWidget {
   const PlaceMarker({
     required this.place,
@@ -28,7 +28,7 @@ class PlaceMarker extends StatelessWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => PlaceDetailsDialog.show(context, place: place),
+      onTap: () => PlaceDetailsSheet.show(context, place: place),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [

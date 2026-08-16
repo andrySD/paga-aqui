@@ -15,7 +15,7 @@ import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
-import 'package:paga_aqui/features/map/presentation/place_details_dialog.dart';
+import 'package:paga_aqui/features/map/presentation/place_details_sheet.dart';
 import 'package:paga_aqui/features/map/presentation/place_marker.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
@@ -159,11 +159,10 @@ Widget _wrap(
   return MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (_) =>
-            AuthBloc(
-              authRepo ?? _FakeAuthRepository(),
-              placesRepository: places,
-            )..add(const AuthEvent.started()),
+        create: (_) => AuthBloc(
+          authRepo ?? _FakeAuthRepository(),
+          placesRepository: places,
+        )..add(const AuthEvent.started()),
       ),
       BlocProvider(
         create: (_) {
@@ -230,7 +229,7 @@ void main() {
       expect(find.byIcon(Icons.location_on), findsNothing);
     });
 
-    testWidgets('tap opens place details dialog via show with repository', (
+    testWidgets('tap opens place details sheet via show with repository', (
       tester,
     ) async {
       final placesRepo = _FakePlacesRepository();
@@ -254,7 +253,7 @@ void main() {
           Builder(
             builder: (context) {
               return TextButton(
-                onPressed: () => PlaceDetailsDialog.show(
+                onPressed: () => PlaceDetailsSheet.show(
                   context,
                   place: _samplePlace(),
                   repository: placesRepo,
@@ -270,7 +269,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(PlaceDetailsDialog), findsOneWidget);
+      expect(find.byType(PlaceDetailsSheet), findsOneWidget);
       expect(find.text('Accepts transfers until 8pm'), findsOneWidget);
       expect(find.text('Close'), findsOneWidget);
       expect(findAppSvg(Assets.icons.navFavorite), findsOneWidget);
@@ -280,14 +279,11 @@ void main() {
     });
   });
 
-  group('PlaceDetailsDialog', () {
+  group('PlaceDetailsSheet', () {
     testWidgets('shows title description report and closes', (tester) async {
       final placesRepo = _FakePlacesRepository();
       await tester.pumpWidget(
-        _wrap(
-          PlaceDetailsDialog(place: _samplePlace()),
-          placesRepo: placesRepo,
-        ),
+        _wrap(PlaceDetailsSheet(place: _samplePlace()), placesRepo: placesRepo),
       );
 
       expect(find.text('Cafe La Habana'), findsOneWidget);
@@ -297,12 +293,12 @@ void main() {
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(PlaceDetailsDialog), findsNothing);
+      expect(find.byType(PlaceDetailsSheet), findsNothing);
     });
 
     testWidgets('omits empty description', (tester) async {
       await tester.pumpWidget(
-        _wrap(PlaceDetailsDialog(place: _samplePlace(description: '   '))),
+        _wrap(PlaceDetailsSheet(place: _samplePlace(description: '   '))),
       );
 
       expect(find.text('Cafe La Habana'), findsOneWidget);
@@ -314,10 +310,7 @@ void main() {
     ) async {
       final placesRepo = _FakePlacesRepository();
       await tester.pumpWidget(
-        _wrap(
-          PlaceDetailsDialog(place: _samplePlace()),
-          placesRepo: placesRepo,
-        ),
+        _wrap(PlaceDetailsSheet(place: _samplePlace()), placesRepo: placesRepo),
       );
 
       await tester.tap(findAppSvg(Assets.icons.flag));
@@ -334,7 +327,7 @@ void main() {
           Builder(
             builder: (context) {
               return TextButton(
-                onPressed: () => PlaceDetailsDialog.show(
+                onPressed: () => PlaceDetailsSheet.show(
                   context,
                   place: _samplePlace(createdBy: 'owner-1'),
                   repository: placesRepo,
@@ -358,6 +351,8 @@ void main() {
       // Confirmation is required before the report is sent.
       expect(placesRepo.reportCalls, 0);
       expect(find.text('Report this place?'), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(PlaceDetailsSheet), findsOneWidget);
       expect(
         tester.widget<Text>(find.text('Report this place?')).textAlign,
         TextAlign.center,
@@ -367,7 +362,7 @@ void main() {
 
       expect(placesRepo.reportCalls, 1);
       expect(find.text('Thanks. We received your report.'), findsOneWidget);
-      expect(find.byType(PlaceDetailsDialog), findsNothing);
+      expect(find.byType(PlaceDetailsSheet), findsNothing);
     });
 
     testWidgets('report confirmation cancel does not call repo', (
@@ -379,7 +374,7 @@ void main() {
           Builder(
             builder: (context) {
               return TextButton(
-                onPressed: () => PlaceDetailsDialog.show(
+                onPressed: () => PlaceDetailsSheet.show(
                   context,
                   place: _samplePlace(createdBy: 'owner-1'),
                   repository: placesRepo,
@@ -405,9 +400,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(placesRepo.reportCalls, 0);
-      // Confirmation dismissed but the details dialog stays open.
+      // Confirmation dismissed but the details sheet stays open.
       expect(find.text('Report this place?'), findsNothing);
-      expect(find.byType(PlaceDetailsDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.byType(PlaceDetailsSheet), findsOneWidget);
     });
 
     testWidgets('duplicate report shows already-reported snackbar', (
@@ -424,7 +420,7 @@ void main() {
           Builder(
             builder: (context) {
               return TextButton(
-                onPressed: () => PlaceDetailsDialog.show(
+                onPressed: () => PlaceDetailsSheet.show(
                   context,
                   place: _samplePlace(createdBy: 'owner-1'),
                   repository: placesRepo,
@@ -456,7 +452,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _wrap(
-          PlaceDetailsDialog(place: _samplePlace()),
+          PlaceDetailsSheet(place: _samplePlace()),
           authRepo: _FakeAuthRepository(user: _user('reporter-1')),
           favoritesUserId: 'reporter-1',
           favoriteIds: const ['p1'],
@@ -473,7 +469,7 @@ void main() {
     testWidgets('hides report action for own place', (tester) async {
       await tester.pumpWidget(
         _wrap(
-          PlaceDetailsDialog(place: _samplePlace(createdBy: 'owner-1')),
+          PlaceDetailsSheet(place: _samplePlace(createdBy: 'owner-1')),
           authRepo: _FakeAuthRepository(user: _user('owner-1')),
         ),
       );
@@ -484,7 +480,7 @@ void main() {
     });
 
     testWidgets('shows description label above description', (tester) async {
-      await tester.pumpWidget(_wrap(PlaceDetailsDialog(place: _samplePlace())));
+      await tester.pumpWidget(_wrap(PlaceDetailsSheet(place: _samplePlace())));
       await tester.pump();
 
       expect(find.text('Description'), findsOneWidget);
@@ -495,7 +491,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(PlaceDetailsDialog(place: _samplePlace(description: '   '))),
+        _wrap(PlaceDetailsSheet(place: _samplePlace(description: '   '))),
       );
       await tester.pump();
 
@@ -506,7 +502,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(PlaceDetailsDialog(place: _samplePlace(reportCount: 11))),
+        _wrap(PlaceDetailsSheet(place: _samplePlace(reportCount: 11))),
       );
       await tester.pump();
 
@@ -528,7 +524,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(PlaceDetailsDialog(place: _samplePlace(reportCount: 10))),
+        _wrap(PlaceDetailsSheet(place: _samplePlace(reportCount: 10))),
       );
       await tester.pump();
 
@@ -539,7 +535,7 @@ void main() {
       expect(findAppSvg(Assets.icons.info), findsNothing);
     });
 
-    testWidgets('keeps symmetric side margins on narrow screens', (
+    testWidgets('show presents a full-width bottom sheet with drag handle', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(320, 800);
@@ -547,23 +543,104 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(_wrap(PlaceDetailsDialog(place: _samplePlace())));
-      await tester.pump();
+      final placesRepo = _FakePlacesRepository();
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) {
+              return TextButton(
+                onPressed: () => PlaceDetailsSheet.show(
+                  context,
+                  place: _samplePlace(),
+                  repository: placesRepo,
+                ),
+                child: const Text('open'),
+              );
+            },
+          ),
+          placesRepo: placesRepo,
+        ),
+      );
 
-      // The card is wrapped in a symmetric horizontal inset so it never
-      // touches the screen edges on narrow devices.
-      final cardWidth = tester
-          .getSize(
-            find
-                .descendant(
-                  of: find.byType(PlaceDetailsDialog),
-                  matching: find.byType(ConstrainedBox),
-                )
-                .first,
-          )
-          .width;
-      // 320 screen minus 24px margin per side leaves at most 272px.
-      expect(cardWidth, lessThanOrEqualTo(320 - 48 + 0.5));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlaceDetailsSheet), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.byKey(PlaceDetailsSheet.dragHandleKey), findsOneWidget);
+
+      final sheetWidth = tester.getSize(find.byType(PlaceDetailsSheet)).width;
+      expect(sheetWidth, closeTo(320, 0.5));
+    });
+
+    testWidgets('barrier tap dismisses the sheet', (tester) async {
+      final placesRepo = _FakePlacesRepository();
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) {
+              return TextButton(
+                onPressed: () => PlaceDetailsSheet.show(
+                  context,
+                  place: _samplePlace(),
+                  repository: placesRepo,
+                ),
+                child: const Text('open'),
+              );
+            },
+          ),
+          placesRepo: placesRepo,
+        ),
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlaceDetailsSheet), findsOneWidget);
+
+      final sheetTop = tester.getTopLeft(find.byType(PlaceDetailsSheet)).dy;
+      expect(sheetTop, greaterThan(40));
+      final logicalSize =
+          tester.view.physicalSize / tester.view.devicePixelRatio;
+      await tester.tapAt(Offset(logicalSize.width / 2, 20));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlaceDetailsSheet), findsNothing);
+    });
+
+    testWidgets('long description stays scrollable instead of overflowing', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final placesRepo = _FakePlacesRepository();
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) {
+              return TextButton(
+                onPressed: () => PlaceDetailsSheet.show(
+                  context,
+                  place: _samplePlace(description: 'A' * 2000),
+                  repository: placesRepo,
+                ),
+                child: const Text('open'),
+              );
+            },
+          ),
+          placesRepo: placesRepo,
+        ),
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(PlaceDetailsSheet), findsOneWidget);
+      expect(find.byType(SingleChildScrollView), findsWidgets);
+      expect(find.text('Close'), findsOneWidget);
     });
   });
 }
