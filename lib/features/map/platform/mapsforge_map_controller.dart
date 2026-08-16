@@ -8,10 +8,10 @@ class MapsforgeMapController {
     required int viewId,
     BinaryMessenger? binaryMessenger,
   }) : _channel = MethodChannel(
-          'com.asddev.paga_aqui/mapsforge_map_$viewId',
-          const StandardMethodCodec(),
-          binaryMessenger,
-        ) {
+         'com.asddev.paga_aqui/mapsforge_map_$viewId',
+         const StandardMethodCodec(),
+         binaryMessenger,
+       ) {
     _channel.setMethodCallHandler(_onMethodCall);
   }
 
@@ -23,10 +23,9 @@ class MapsforgeMapController {
   void Function(String placeId)? onMarkerTap;
 
   Future<void> setPlaces(List<Place> places) {
-    return _channel.invokeMethod<void>(
-      'setPlaces',
-      [for (final place in places) _placePayload(place)],
-    );
+    return _channel.invokeMethod<void>('setPlaces', [
+      for (final place in places) _placePayload(place),
+    ]);
   }
 
   Future<void> removePlace(String placeId) {
@@ -37,13 +36,19 @@ class MapsforgeMapController {
     return _channel.invokeMethod<void>('upsertPlace', _placePayload(place));
   }
 
+  /// Loops the native hop on [placeId] until empty/stop or another id.
+  /// An empty [placeId] stops the current loop (deselect).
+  Future<void> bounceMarker(String placeId) {
+    return _channel.invokeMethod<void>('bounceMarker', placeId);
+  }
+
   Map<String, Object?> _placePayload(Place place) => <String, Object?>{
-        'id': place.id,
-        'title': place.title,
-        'lat': place.lat,
-        'lng': place.lng,
-        'needsAttention': place.needsCreatorAttention,
-      };
+    'id': place.id,
+    'title': place.title,
+    'lat': place.lat,
+    'lng': place.lng,
+    'needsAttention': place.needsCreatorAttention,
+  };
 
   Future<void> zoomBy(double delta) {
     return _channel.invokeMethod<void>('zoomBy', <String, Object?>{
