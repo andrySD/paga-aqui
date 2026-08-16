@@ -5,7 +5,8 @@
     <application
         android:label="Paga Aquí"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -60,6 +61,15 @@
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="http"/>
+        </intent>
+        <!-- Apklis license validator -->
+        <package android:name="cu.uci.android.apklis" />
+        <intent>
+            <action android:name="android.accounts.AccountAuthenticator" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="apklis" />
         </intent>
     </queries>
 </manifest>

@@ -782,6 +782,36 @@ abstract class AppLocalizations {
   /// **'Tus lugares se eliminaron del mapa, pero no se pudo borrar la cuenta. Inténtalo de nuevo.'**
   String get errorDeleteAccountPlacesHidden;
 
+  /// No description provided for @errorLicenseUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no se activa la licencia.'**
+  String get errorLicenseUnpaid;
+
+  /// No description provided for @errorLicenseNeedsApklisAuth.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión en Apklis y vuelve a intentarlo.'**
+  String get errorLicenseNeedsApklisAuth;
+
+  /// No description provided for @errorLicenseUnpublished.
+  ///
+  /// In es, this message translates to:
+  /// **'La licencia todavía no está disponible.'**
+  String get errorLicenseUnpublished;
+
+  /// No description provided for @errorLicensePurchaseTimeout.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago tardó demasiado.'**
+  String get errorLicensePurchaseTimeout;
+
+  /// No description provided for @errorLicensePluginError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo comprobar la licencia.'**
+  String get errorLicensePluginError;
+
   /// No description provided for @onboardingSkip.
   ///
   /// In es, this message translates to:
@@ -847,6 +877,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Navega cientos de lugares y marca los que te importan.'**
   String get onboardingPage4Subtitle;
+
+  /// No description provided for @licenseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia'**
+  String get licenseTitle;
+
+  /// No description provided for @licenseChecking.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando tu licencia…'**
+  String get licenseChecking;
+
+  /// No description provided for @licenseVerificationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificación de licencia'**
+  String get licenseVerificationTitle;
+
+  /// No description provided for @licenseVerificationSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificamos tu compra para activar Paga Aquí. Si aún no tienes licencia, puedes comprarla aquí.'**
+  String get licenseVerificationSubtitle;
+
+  /// No description provided for @licensePurchase.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar licencia'**
+  String get licensePurchase;
+
+  /// No description provided for @licenseRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificar licencia'**
+  String get licenseRetry;
+
+  /// No description provided for @licenseOpenApklis.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir Apklis'**
+  String get licenseOpenApklis;
+
+  /// No description provided for @licenseUnpaidTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se requiere licencia'**
+  String get licenseUnpaidTitle;
+
+  /// No description provided for @licenseUnpaidBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitas Apklis instalada y una sesión iniciada.'**
+  String get licenseUnpaidBody;
+
+  /// No description provided for @licenseNeedsAuthTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión en Apklis'**
+  String get licenseNeedsAuthTitle;
+
+  /// No description provided for @licenseNeedsAuthBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre Apklis, entra y vuelve a comprobar.'**
+  String get licenseNeedsAuthBody;
+
+  /// No description provided for @licenseUnpublishedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias no publicadas'**
+  String get licenseUnpublishedTitle;
+
+  /// No description provided for @licenseUnpublishedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El grupo de licencias aún no está publicado en la consola de Apklis. Inténtalo más tarde.'**
+  String get licenseUnpublishedBody;
+
+  /// No description provided for @licensePluginErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo verificar'**
+  String get licensePluginErrorTitle;
+
+  /// No description provided for @licensePluginErrorBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa la conexión y que Apklis esté instalada.'**
+  String get licensePluginErrorBody;
+
+  /// No description provided for @licensePurchaseTimeoutBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago tardó demasiado. Inténtalo de nuevo.'**
+  String get licensePurchaseTimeoutBody;
+
+  /// No description provided for @licenseTipsHelpLink.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No se activa la licencia? Ver consejos'**
+  String get licenseTipsHelpLink;
+
+  /// No description provided for @licenseTipsGotIt.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get licenseTipsGotIt;
+
+  /// No description provided for @licenseTipsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿La verificación falla? Transfermóvil puede demorar en avisar a Apklis.'**
+  String get licenseTipsTitle;
+
+  /// No description provided for @licenseTipsWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Algunos consejos útiles:'**
+  String get licenseTipsWhy;
+
+  /// No description provided for @licenseTipKeepApklisOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén Apklis abierta en segundo plano con la cuenta que hizo la compra.'**
+  String get licenseTipKeepApklisOpen;
+
+  /// No description provided for @licenseTipRelogin.
+  ///
+  /// In es, this message translates to:
+  /// **'Si aún no aparece, cierra sesión en Apklis y vuelve a entrar.'**
+  String get licenseTipRelogin;
+
+  /// No description provided for @licenseTipWaitHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Si continúa igual, espera una hora y vuelve a verificar.'**
+  String get licenseTipWaitHour;
+
+  /// No description provided for @licenseHeroSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia'**
+  String get licenseHeroSemantics;
 }
 
 class _AppLocalizationsDelegate

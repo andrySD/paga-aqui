@@ -4,9 +4,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
+import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
+import 'package:paga_aqui/features/license/license_gate_notifier.dart';
 import 'package:paga_aqui/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:paga_aqui/features/onboarding/presentation/onboarding_page.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
@@ -27,6 +32,29 @@ class _FakeOnboardingRepository implements OnboardingRepository {
   }
 }
 
+class _FakeLicenseRepository implements LicenseRepository {
+  @override
+  bool get isGateBypassed => false;
+
+  @override
+  Future<ApklisLicenseResult> purchaseWithApklis() async {
+    return const ApklisLicenseResult(paid: false);
+  }
+
+  @override
+  Future<ApklisLicenseResult> verifyWithApklis() async {
+    return const ApklisLicenseResult(paid: false, statusCode: 402);
+  }
+}
+
+class _FakeUrlLauncher implements AppUrlLauncher {
+  @override
+  Future<bool> canLaunch(Uri uri) async => true;
+
+  @override
+  Future<bool> launch(Uri uri) async => true;
+}
+
 Widget _wrap({
   required OnboardingRepository repo,
   Locale locale = const Locale('en'),
@@ -34,17 +62,31 @@ Widget _wrap({
 }) {
   final onboardingBloc =
       bloc ?? (OnboardingBloc(repo)..add(const OnboardingEvent.started()));
+  final licenseBloc = LicenseBloc(
+    licenseRepository: _FakeLicenseRepository(),
+    onboardingRepository: repo,
+    urlLauncher: _FakeUrlLauncher(),
+    gateNotifier: LicenseGateNotifier(),
+  );
   final router = GoRouter(
     initialLocation: OnboardingRoute.path,
     routes: [
       GoRoute(
         path: OnboardingRoute.path,
         pageBuilder: (_, _) => NoTransitionPage<void>(
-          child: BlocProvider.value(
-            value: onboardingBloc,
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: onboardingBloc),
+              BlocProvider.value(value: licenseBloc),
+            ],
             child: const OnboardingPage(),
           ),
         ),
+      ),
+      GoRoute(
+        path: LicenseRoute.path,
+        pageBuilder: (_, _) =>
+            const NoTransitionPage<void>(child: Text('license-shell')),
       ),
       GoRoute(
         path: MapRoute.path,
@@ -135,7 +177,7 @@ void main() {
     expect(find.text(l10n.onboardingNext), findsNothing);
   });
 
-  testWidgets('skip persists and navigates to the map', (tester) async {
+  testWidgets('skip persists and navigates to license', (tester) async {
     final l10n = await _l10n(const Locale('en'));
     final repo = _FakeOnboardingRepository();
     await tester.pumpWidget(_wrap(repo: repo));
@@ -147,11 +189,11 @@ void main() {
 
     expect(repo.markCalls, 1);
     expect(repo.isCompleted, isTrue);
-    expect(find.text('map-shell'), findsOneWidget);
+    expect(find.text('license-shell'), findsOneWidget);
     expect(find.byType(OnboardingPage), findsNothing);
   });
 
-  testWidgets('get started from last page navigates to the map', (
+  testWidgets('get started from last page navigates to license', (
     tester,
   ) async {
     final l10n = await _l10n(const Locale('en'));
@@ -168,7 +210,7 @@ void main() {
     await tester.pump(AppPageTransitions.duration);
 
     expect(repo.markCalls, 1);
-    expect(find.text('map-shell'), findsOneWidget);
+    expect(find.text('license-shell'), findsOneWidget);
     expect(find.byType(OnboardingPage), findsNothing);
   });
 

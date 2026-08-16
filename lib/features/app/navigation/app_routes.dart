@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
@@ -10,6 +11,8 @@ import 'package:paga_aqui/features/app/shell/app_shell.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
+import 'package:paga_aqui/features/license/license_gate_notifier.dart';
+import 'package:paga_aqui/features/license/presentation/license_page.dart';
 import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
@@ -28,15 +31,28 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
 );
 
-/// First-run gate: incomplete users stay on `/onboarding`; completed users
-/// cannot return there.
-String? resolveOnboardingRedirect({
-  required bool isCompleted,
+/// App entry gate: onboarding first, then license, then the map shell.
+String? resolveAppGateRedirect({
+  required bool isOnboardingCompleted,
+  required bool isLicenseUnlocked,
   required String matchedLocation,
 }) {
   final onOnboarding = matchedLocation == OnboardingRoute.path;
-  if (!isCompleted && !onOnboarding) return OnboardingRoute.path;
-  if (isCompleted && onOnboarding) return MapRoute.path;
+  final onLicense = matchedLocation == LicenseRoute.path;
+
+  if (!isOnboardingCompleted) {
+    if (onOnboarding) return null;
+    return OnboardingRoute.path;
+  }
+
+  if (onOnboarding) return LicenseRoute.path;
+
+  if (!isLicenseUnlocked) {
+    if (onLicense) return null;
+    return LicenseRoute.path;
+  }
+
+  if (onLicense) return MapRoute.path;
   return null;
 }
 
@@ -45,18 +61,33 @@ GoRouter buildAppRouter({
   String? initialLocation,
   bool debugLogDiagnostics = false,
   bool Function()? isOnboardingCompleted,
+  bool Function()? isLicenseUnlocked,
+  Listenable? refreshListenable,
 }) {
-  bool completed() =>
+  bool onboardingDone() =>
       isOnboardingCompleted?.call() ?? di<OnboardingRepository>().isCompleted;
+
+  bool licenseUnlocked() {
+    if (isLicenseUnlocked != null) return isLicenseUnlocked();
+    return di<LicenseGateNotifier>().isUnlocked ||
+        di<LicenseRepository>().isGateBypassed;
+  }
+
+  String defaultInitialLocation() {
+    if (!onboardingDone()) return OnboardingRoute.path;
+    if (licenseUnlocked()) return MapRoute.path;
+    return LicenseRoute.path;
+  }
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     routes: $appRoutes,
-    initialLocation:
-        initialLocation ?? (completed() ? MapRoute.path : OnboardingRoute.path),
+    initialLocation: initialLocation ?? defaultInitialLocation(),
     debugLogDiagnostics: debugLogDiagnostics,
-    redirect: (context, state) => resolveOnboardingRedirect(
-      isCompleted: completed(),
+    refreshListenable: refreshListenable,
+    redirect: (context, state) => resolveAppGateRedirect(
+      isOnboardingCompleted: onboardingDone(),
+      isLicenseUnlocked: licenseUnlocked(),
       matchedLocation: state.matchedLocation,
     ),
   );
@@ -83,6 +114,22 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
         )..add(const OnboardingEvent.started()),
         child: const OnboardingPage(),
       ),
+    );
+  }
+}
+
+@TypedGoRoute<LicenseRoute>(path: LicenseRoute.path, name: LicenseRoute.name)
+class LicenseRoute extends GoRouteData with $LicenseRoute {
+  const LicenseRoute();
+
+  static const String path = '/license';
+  static const String name = 'license';
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: const LicenseGatePage(),
     );
   }
 }

@@ -388,6 +388,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus lugares se eliminaron del mapa, pero no se pudo borrar la cuenta. Inténtalo de nuevo.';
 
   @override
+  String get errorLicenseUnpaid => 'Aún no se activa la licencia.';
+
+  @override
+  String get errorLicenseNeedsApklisAuth =>
+      'Inicia sesión en Apklis y vuelve a intentarlo.';
+
+  @override
+  String get errorLicenseUnpublished =>
+      'La licencia todavía no está disponible.';
+
+  @override
+  String get errorLicensePurchaseTimeout => 'El pago tardó demasiado.';
+
+  @override
+  String get errorLicensePluginError => 'No se pudo comprobar la licencia.';
+
+  @override
   String get onboardingSkip => 'Saltar';
 
   @override
@@ -422,4 +439,85 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onboardingPage4Subtitle =>
       'Navega cientos de lugares y marca los que te importan.';
+
+  @override
+  String get licenseTitle => 'Licencia';
+
+  @override
+  String get licenseChecking => 'Comprobando tu licencia…';
+
+  @override
+  String get licenseVerificationTitle => 'Verificación de licencia';
+
+  @override
+  String get licenseVerificationSubtitle =>
+      'Verificamos tu compra para activar Paga Aquí. Si aún no tienes licencia, puedes comprarla aquí.';
+
+  @override
+  String get licensePurchase => 'Comprar licencia';
+
+  @override
+  String get licenseRetry => 'Verificar licencia';
+
+  @override
+  String get licenseOpenApklis => 'Abrir Apklis';
+
+  @override
+  String get licenseUnpaidTitle => 'Se requiere licencia';
+
+  @override
+  String get licenseUnpaidBody =>
+      'Necesitas Apklis instalada y una sesión iniciada.';
+
+  @override
+  String get licenseNeedsAuthTitle => 'Inicia sesión en Apklis';
+
+  @override
+  String get licenseNeedsAuthBody => 'Abre Apklis, entra y vuelve a comprobar.';
+
+  @override
+  String get licenseUnpublishedTitle => 'Licencias no publicadas';
+
+  @override
+  String get licenseUnpublishedBody =>
+      'El grupo de licencias aún no está publicado en la consola de Apklis. Inténtalo más tarde.';
+
+  @override
+  String get licensePluginErrorTitle => 'No se pudo verificar';
+
+  @override
+  String get licensePluginErrorBody =>
+      'Revisa la conexión y que Apklis esté instalada.';
+
+  @override
+  String get licensePurchaseTimeoutBody =>
+      'El pago tardó demasiado. Inténtalo de nuevo.';
+
+  @override
+  String get licenseTipsHelpLink => '¿No se activa la licencia? Ver consejos';
+
+  @override
+  String get licenseTipsGotIt => 'Entendido';
+
+  @override
+  String get licenseTipsTitle =>
+      '¿La verificación falla? Transfermóvil puede demorar en avisar a Apklis.';
+
+  @override
+  String get licenseTipsWhy => 'Algunos consejos útiles:';
+
+  @override
+  String get licenseTipKeepApklisOpen =>
+      'Mantén Apklis abierta en segundo plano con la cuenta que hizo la compra.';
+
+  @override
+  String get licenseTipRelogin =>
+      'Si aún no aparece, cierra sesión en Apklis y vuelve a entrar.';
+
+  @override
+  String get licenseTipWaitHour =>
+      'Si continúa igual, espera una hora y vuelve a verificar.';
+
+  @override
+  String get licenseHeroSemantics => 'Licencia';
 }

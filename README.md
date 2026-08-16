@@ -77,6 +77,30 @@ Use the `SHA1` / `SHA256` under the `debug` variant while developing.
 - **Adding a place** requires a signed-in session; otherwise the app opens the auth screen.
 - Auth screen: Google Sign-In only; session persists across restarts via `supabase_flutter`.
 
+### Apklis license (monetization gate)
+
+Paid access uses [Apklis](https://www.apklis.cu) + the [`apklis_license_validator`](https://github.com/z17-cuba/apklis_license_validator) plugin (Android only).
+
+**Flow:** onboarding → `/license` → `verifyUserLicense` on every app open (and when returning to the foreground). `paid: true` unlocks the map **in memory only**. No local 30-day ticket. No Internet / plugin error / 402 / 403 / 404 stays on `/license`. Google auth is unrelated.
+
+| Item | Value |
+|------|--------|
+| Package id | `com.asddev.paga_aqui` |
+| License id | `91072004-3696-4c4c-b39b-afcd5b16b903` |
+| Public key file | `android/app/src/main/assets/license_private_key.pub` |
+
+**Console:** publish the license group at [console.apklis.cu](https://console.apklis.cu) before production (`verifyUserLicense` returns **404** until published). Publishing is **irreversible**.
+
+**Device requirements:** Apklis app installed and signed in, plus a working connection. Status codes: **402** unpaid, **403** open Apklis and sign in, **404** group not published.
+
+**Debug bypass (compile-time only):** skip the gate while developing UI without payment:
+
+```bash
+fvm flutter run --dart-define=SKIP_APKLIS_LICENSE=true
+```
+
+Only works in debug builds (`kDebugMode`); release APKs cannot enable it. Never ship a debug APK.
+
 ## Offline map
 
 Android ships a bundled **Mapsforge** Cuba basemap

@@ -6,6 +6,7 @@ import 'package:paga_aqui/data/providers/auth/auth_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_local_cache.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_provider.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_supabase_provider.dart';
+import 'package:paga_aqui/data/providers/license/apklis_license_client.dart';
 import 'package:paga_aqui/data/providers/locale/locale_local_cache.dart';
 import 'package:paga_aqui/data/providers/map/map_viewport_local_cache.dart';
 import 'package:paga_aqui/data/providers/onboarding/onboarding_local_cache.dart';
@@ -17,10 +18,13 @@ import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository_impl.dart';
+import 'package:paga_aqui/data/repositories/license/license_repository.dart';
+import 'package:paga_aqui/data/repositories/license/license_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository_impl.dart';
+import 'package:paga_aqui/features/license/license_gate_notifier.dart';
 import 'package:paga_aqui/features/onboarding/onboarding_animation_preloader.dart';
 import 'package:paga_aqui/features/onboarding/presentation/asset_onboarding_lottie_preloader.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
@@ -69,6 +73,14 @@ Future<void> initInjection() async {
 
   di.registerLazySingleton<LocationRepository>(LocationRepositoryImpl.new);
   di.registerLazySingleton<AppUrlLauncher>(UrlLauncherImpl.new);
+
+  di.registerLazySingleton<LicenseGateNotifier>(LicenseGateNotifier.new);
+
+  di.registerLazySingleton<ApklisLicenseClient>(createApklisLicenseClient);
+
+  di.registerLazySingleton<LicenseRepository>(
+    () => LicenseRepositoryImpl(client: di<ApklisLicenseClient>()),
+  );
 
   di.registerLazySingleton<OnboardingRepository>(
     () => OnboardingRepositoryImpl(di<OnboardingLocalCache>()),
