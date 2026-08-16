@@ -148,8 +148,12 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     };
     controller.onMapTap = (lat, lng) {
       if (!mounted) return;
-      final state = context.read<MapBloc>().state;
+      final bloc = context.read<MapBloc>();
+      final state = bloc.state;
       if (state.placeSave.isLoading) return;
+      if (state.selectedPlaceId != null) {
+        bloc.add(const MapEvent.markerSelectionCleared());
+      }
       final isAuthenticated = context.read<AuthBloc>().state.isAuthenticated;
       if (!isAuthenticated) {
         const AuthRoute().push(context);
@@ -159,7 +163,15 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     };
     controller.onMarkerTap = (placeId) {
       if (!mounted) return;
-      context.read<MapBloc>().add(MapEvent.markerSelected(placeId: placeId));
+      final bloc = context.read<MapBloc>();
+      final alreadySelected = bloc.state.selectedPlaceId == placeId;
+      final selected = alreadySelected ? bloc.state.selectedPlace : null;
+      bloc.add(MapEvent.markerSelected(placeId: placeId));
+      // Same pin does not re-emit MapState; still open details (e.g. after
+      // a favorites focus that left the hop running).
+      if (selected != null) {
+        unawaited(_openSelectedPlace(selected, center: false));
+      }
     };
   }
 
@@ -178,7 +190,10 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       await controller.setPlaces(places);
     } catch (error, stackTrace) {
       debugPrint('Mapsforge setPlaces failed: $error\n$stackTrace');
+      return;
     }
+    if (!mounted) return;
+    await _bounceSelected(context.read<MapBloc>().state.selectedPlaceId);
   }
 
   Future<void> _applyMapPatch(PlaceMapPatch patch) async {
@@ -209,7 +224,10 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       );
     } catch (error, stackTrace) {
       debugPrint('Mapsforge place patch failed: $error\n$stackTrace');
+      return;
     }
+    if (!mounted) return;
+    await _bounceSelected(context.read<MapBloc>().state.selectedPlaceId);
   }
 
   Future<void> _sendMarkerStyle({bool force = false}) async {
@@ -241,6 +259,14 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       await _mapController?.zoomBy(delta);
     } catch (error, stackTrace) {
       debugPrint('Mapsforge zoomBy failed: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> _bounceSelected(String? placeId) async {
+    try {
+      await _mapController?.bounceMarker(placeId ?? '');
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge bounceMarker failed: $error\n$stackTrace');
     }
   }
 
@@ -413,10 +439,8 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       }
       if (!mounted) return;
       // Drop placeId query so re-opening the map tab does not re-focus.
+      // Keep selection so the hop loops until another pin or deselect.
       const MapRoute().replace(context);
-      if (!mounted) return;
-      // Favorites already showed place info — only fly the camera.
-      context.read<MapBloc>().add(const MapEvent.markerSelectionCleared());
       return;
     }
     if (!mounted) return;
@@ -475,6 +499,13 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
             if (patch != null) {
               _applyMapPatch(patch);
             }
+          },
+        ),
+        BlocListener<MapBloc, MapState>(
+          listenWhen: (previous, current) =>
+              previous.selectedPlaceId != current.selectedPlaceId,
+          listener: (context, state) {
+            unawaited(_bounceSelected(state.selectedPlaceId));
           },
         ),
         BlocListener<MapBloc, MapState>(

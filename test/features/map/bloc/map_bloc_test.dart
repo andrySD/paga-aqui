@@ -29,17 +29,16 @@ class _FakePlacesRepository implements PlacesRepository {
     String title = 'Cafe',
     String? createdBy,
     bool isHidden = false,
-  }) =>
-      Place(
-        id: id,
-        title: title,
-        description: 'x',
-        lat: 23.1,
-        lng: -82.4,
-        createdAt: DateTime.utc(2026, 1, 1),
-        createdBy: createdBy,
-        isHidden: isHidden,
-      );
+  }) => Place(
+    id: id,
+    title: title,
+    description: 'x',
+    lat: 23.1,
+    lng: -82.4,
+    createdAt: DateTime.utc(2026, 1, 1),
+    createdBy: createdBy,
+    isHidden: isHidden,
+  );
 
   @override
   Stream<PlacesChange> get changes => _changes.stream;
@@ -200,34 +199,61 @@ void main() {
     bloc.add(const MapEvent.markerSelected(placeId: 'new'));
     await expectLater(
       bloc.stream,
-      emits(
-        isA<MapState>().having((s) => s.selectedPlaceId, 'id', 'new'),
-      ),
+      emits(isA<MapState>().having((s) => s.selectedPlaceId, 'id', 'new')),
     );
 
     bloc.add(const MapEvent.markerSelectionCleared());
     await expectLater(
       bloc.stream,
-      emits(
-        isA<MapState>().having((s) => s.selectedPlaceId, 'id', isNull),
-      ),
+      emits(isA<MapState>().having((s) => s.selectedPlaceId, 'id', isNull)),
     );
     await bloc.close();
   });
 
-  test('focusPlaceRequested selects place and requests camera center', () async {
+  test('markerSelected with the same placeId does not re-emit', () async {
     final bloc = MapBloc(_FakePlacesRepository());
-    bloc.add(const MapEvent.focusPlaceRequested(placeId: 'fav-1'));
-    await expectLater(
-      bloc.stream,
-      emits(
-        isA<MapState>()
-            .having((s) => s.selectedPlaceId, 'id', 'fav-1')
-            .having((s) => s.centerOnSelection, 'center', isTrue),
+    bloc.add(
+      const MapEvent.savePlaceRequested(
+        title: 'Cafe',
+        description: 'x',
+        lat: 23.1,
+        lng: -82.4,
       ),
     );
+    await bloc.stream.firstWhere((s) => s.places.isNotEmpty);
+
+    bloc.add(const MapEvent.markerSelected(placeId: 'new'));
+    await bloc.stream.firstWhere((s) => s.selectedPlaceId == 'new');
+
+    final extra = <MapState>[];
+    final sub = bloc.stream.listen(extra.add);
+    bloc.add(const MapEvent.markerSelected(placeId: 'new'));
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      extra,
+      isEmpty,
+      reason: 're-tap must bounce in onMarkerTap, not via a new MapState',
+    );
+    await sub.cancel();
     await bloc.close();
   });
+
+  test(
+    'focusPlaceRequested selects place and requests camera center',
+    () async {
+      final bloc = MapBloc(_FakePlacesRepository());
+      bloc.add(const MapEvent.focusPlaceRequested(placeId: 'fav-1'));
+      await expectLater(
+        bloc.stream,
+        emits(
+          isA<MapState>()
+              .having((s) => s.selectedPlaceId, 'id', 'fav-1')
+              .having((s) => s.centerOnSelection, 'center', isTrue),
+        ),
+      );
+      await bloc.close();
+    },
+  );
 
   test('started hydrates from cache without remote fetch', () async {
     final repo = _FakePlacesRepository(
@@ -251,9 +277,7 @@ void main() {
 
   test('started with empty cache bootstraps remote fetch', () async {
     final remote = [_FakePlacesRepository.sample(id: 'remote')];
-    final repo = _FakePlacesRepository(
-      fetchResult: UnionState.data(remote),
-    );
+    final repo = _FakePlacesRepository(fetchResult: UnionState.data(remote));
     final bloc = MapBloc(repo);
     bloc.add(const MapEvent.started());
 
@@ -267,9 +291,7 @@ void main() {
 
   test('placesRefreshRequested updates places on success', () async {
     final initial = [_FakePlacesRepository.sample()];
-    final refreshed = [
-      _FakePlacesRepository.sample(id: 'p2', title: 'New'),
-    ];
+    final refreshed = [_FakePlacesRepository.sample(id: 'p2', title: 'New')];
     final repo = _FakePlacesRepository(
       cached: initial,
       fetchResult: UnionState.data(refreshed),
@@ -319,39 +341,41 @@ void main() {
     await expectLater(
       bloc.stream,
       emits(
-        isA<MapState>()
-            .having((s) => s.showPlacesRefreshHint, 'hint', isFalse),
+        isA<MapState>().having((s) => s.showPlacesRefreshHint, 'hint', isFalse),
       ),
     );
     expect(repo.hintSeen, isTrue);
     await bloc.close();
   });
 
-  test('placesChanged removed drops place without full replace patch', () async {
-    final repo = _FakePlacesRepository(
-      cached: [
-        _FakePlacesRepository.sample(id: 'a'),
-        _FakePlacesRepository.sample(id: 'b', title: 'B'),
-      ],
-    );
-    final bloc = MapBloc(repo);
-    bloc.add(const MapEvent.started());
-    await bloc.stream.firstWhere((s) => s.places.length == 2);
+  test(
+    'placesChanged removed drops place without full replace patch',
+    () async {
+      final repo = _FakePlacesRepository(
+        cached: [
+          _FakePlacesRepository.sample(id: 'a'),
+          _FakePlacesRepository.sample(id: 'b', title: 'B'),
+        ],
+      );
+      final bloc = MapBloc(repo);
+      bloc.add(const MapEvent.started());
+      await bloc.stream.firstWhere((s) => s.places.length == 2);
 
-    bloc.add(
-      const MapEvent.placesChanged(
-        change: PlacesChange.removed(placeId: 'a'),
-      ),
-    );
-    await bloc.stream.firstWhere((s) => s.places.length == 1);
+      bloc.add(
+        const MapEvent.placesChanged(
+          change: PlacesChange.removed(placeId: 'a'),
+        ),
+      );
+      await bloc.stream.firstWhere((s) => s.places.length == 1);
 
-    expect(bloc.state.places.single.id, 'b');
-    expect(
-      bloc.state.lastPatch,
-      isA<PlaceMapPatchRemoved>().having((p) => p.placeId, 'id', 'a'),
-    );
-    await bloc.close();
-  });
+      expect(bloc.state.places.single.id, 'b');
+      expect(
+        bloc.state.lastPatch,
+        isA<PlaceMapPatchRemoved>().having((p) => p.placeId, 'id', 'a'),
+      );
+      await bloc.close();
+    },
+  );
 
   test('started ignores hidden places from cache', () async {
     final repo = _FakePlacesRepository(

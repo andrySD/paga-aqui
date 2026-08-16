@@ -34,7 +34,7 @@ import org.mapsforge.map.reader.MapFile
  *
  * Flutter → Android: `setPlaces`, `zoomBy`, `moveTo`, `getCamera`, `reload`,
  *   `setMarkerStyle`, `setRenderTheme`, `setUserLocation`, `setUserHeading`,
- *   `clearUserLocation`
+ *   `clearUserLocation`, `bounceMarker` (empty placeId stops the hop loop)
  * Android → Flutter: `mapReady`, `mapError`, `mapTap`, `markerTap`
  *
  * `getCamera` returns `{lat, lng, zoom}` using the current Mapsforge camera
@@ -128,6 +128,12 @@ class MapsforgeMapPlatformView(
                 if (place != null) {
                     markerLayer?.upsertPlace(place)
                 }
+                result.success(null)
+            }
+
+            BOUNCE_MARKER_METHOD -> {
+                val placeId = call.arguments as? String ?: ""
+                markerLayer?.bounce(placeId)
                 result.success(null)
             }
 
@@ -451,5 +457,6 @@ class MapsforgeMapPlatformView(
 
     companion object {
         const val GET_CAMERA_METHOD = "getCamera"
+        const val BOUNCE_MARKER_METHOD = "bounceMarker"
     }
 }
