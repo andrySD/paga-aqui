@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
 import 'package:paga_aqui/features/onboarding/presentation/dotlottie_decoder.dart';
@@ -88,6 +89,8 @@ class LicenseGatePage extends StatelessWidget {
                         const SizedBox(height: 24),
                         PrimaryButton(
                           label: l10n.licensePurchase,
+                          icon: Assets.icons.licensePurchase,
+                          iconKey: const Key('license-purchase-icon'),
                           isLoading: state.isPurchasing,
                           isDisabled: state.isBusy,
                           onPressed: () => context.read<LicenseBloc>().add(
@@ -97,6 +100,8 @@ class LicenseGatePage extends StatelessWidget {
                         const SizedBox(height: 12),
                         PrimaryButton(
                           label: l10n.licenseRetry,
+                          icon: Assets.icons.licenseVerify,
+                          iconKey: const Key('license-verify-icon'),
                           isDisabled: state.isBusy,
                           infiniteWidth: true,
                           onPressed: () => context.read<LicenseBloc>().add(
@@ -104,13 +109,22 @@ class LicenseGatePage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        TextButton(
+                        TextButton.icon(
                           onPressed: state.isBusy
                               ? null
                               : () => context.read<LicenseBloc>().add(
                                   const LicenseEvent.openApklisPressed(),
                                 ),
-                          child: Text(l10n.licenseOpenApklis),
+                          icon: AppSvgIcon(
+                            key: const Key('license-open-apklis-icon'),
+                            asset: Assets.icons.openExternal,
+                            color: state.isBusy
+                                ? Theme.of(context).colorScheme.onSurface
+                                      .withValues(alpha: 0.38)
+                                : Theme.of(context).colorScheme.primary,
+                            size: 18,
+                          ),
+                          label: Text(l10n.licenseOpenApklis),
                         ),
                         TextButton.icon(
                           key: const Key('license-tips-help'),
