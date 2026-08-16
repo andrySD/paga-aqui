@@ -480,7 +480,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get licenseUnpublishedBody =>
-      'Aún no están publicadas. Inténtalo más tarde.';
+      'El grupo de licencias aún no está publicado en la consola de Apklis. Inténtalo más tarde.';
 
   @override
   String get licensePluginErrorTitle => 'No se pudo verificar';

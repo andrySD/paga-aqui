@@ -149,7 +149,7 @@
   "licenseNeedsAuthTitle": "Sign in to Apklis",
   "licenseNeedsAuthBody": "Open Apklis, sign in, then check again.",
   "licenseUnpublishedTitle": "Licenses not published",
-  "licenseUnpublishedBody": "They are not published yet. Try again later.",
+  "licenseUnpublishedBody": "The license group is not yet published in the Apklis console. Try again later.",
   "licensePluginErrorTitle": "Could not verify",
   "licensePluginErrorBody": "Check your connection and that Apklis is installed.",
   "licensePurchaseTimeoutBody": "The payment timed out. Please try again.",

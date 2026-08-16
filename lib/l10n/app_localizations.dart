@@ -953,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseUnpublishedBody.
   ///
   /// In es, this message translates to:
-  /// **'Aún no están publicadas. Inténtalo más tarde.'**
+  /// **'El grupo de licencias aún no está publicado en la consola de Apklis. Inténtalo más tarde.'**
   String get licenseUnpublishedBody;
 
   /// No description provided for @licensePluginErrorTitle.

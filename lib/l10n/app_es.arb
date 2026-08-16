@@ -149,7 +149,7 @@
   "licenseNeedsAuthTitle": "Inicia sesión en Apklis",
   "licenseNeedsAuthBody": "Abre Apklis, entra y vuelve a comprobar.",
   "licenseUnpublishedTitle": "Licencias no publicadas",
-  "licenseUnpublishedBody": "Aún no están publicadas. Inténtalo más tarde.",
+  "licenseUnpublishedBody": "El grupo de licencias aún no está publicado en la consola de Apklis. Inténtalo más tarde.",
   "licensePluginErrorTitle": "No se pudo verificar",
   "licensePluginErrorBody": "Revisa la conexión y que Apklis esté instalada.",
   "licensePurchaseTimeoutBody": "El pago tardó demasiado. Inténtalo de nuevo.",
