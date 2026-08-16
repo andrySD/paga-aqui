@@ -33,6 +33,11 @@ class MapsforgeBridgeContractTest {
     }
 
     @Test
+    fun bounceMarkerMethodMatchesFlutterContract() {
+        assertEquals("bounceMarker", MapsforgeMapPlatformView.BOUNCE_MARKER_METHOD)
+    }
+
+    @Test
     fun placeMarkerPayloadKeepsLatLngOrder() {
         val place = MapsforgePlaceMarkerLayer.PlaceMarker(
             id = "p1",
