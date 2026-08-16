@@ -22,6 +22,7 @@ import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
 import 'package:paga_aqui/features/license/license_gate_notifier.dart';
+import 'package:paga_aqui/features/license/license_resume_gate.dart';
 import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
@@ -56,6 +57,7 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
+  final LicenseResumeGate _licenseResumeGate = LicenseResumeGate();
   late final LicenseGateNotifier _gateNotifier = di<LicenseGateNotifier>();
 
   late final LicenseBloc _licenseBloc = LicenseBloc(
@@ -86,7 +88,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    if (_licenseResumeGate.consume(state)) {
       _licenseBloc.add(const LicenseEvent.appResumed());
     }
   }
@@ -117,7 +119,8 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
             previous.isUnlocked && !current.isUnlocked,
         listener: (context, state) {
           final location = _router.state.matchedLocation;
-          if (location == LicenseRoute.path || location == OnboardingRoute.path) {
+          if (location == LicenseRoute.path ||
+              location == OnboardingRoute.path) {
             return;
           }
           const LicenseRoute().go(context);
@@ -142,38 +145,38 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
                     previous.overrideMode != current.overrideMode,
                 builder: (context, themeState) {
                   return MaterialApp.router(
-                      onGenerateTitle: (context) => context.l10n.appTitle,
-                      debugShowCheckedModeBanner: false,
-                      locale: localeState.overrideLocale,
-                      localizationsDelegates: const [
-                        AppLocalizations.delegate,
-                        GlobalMaterialLocalizations.delegate,
-                        GlobalWidgetsLocalizations.delegate,
-                        GlobalCupertinoLocalizations.delegate,
-                      ],
-                      localeListResolutionCallback: resolveAppLocale,
-                      localeResolutionCallback: (locale, supportedLocales) =>
-                          resolveAppLocale(
-                            locale != null ? [locale] : null,
-                            supportedLocales,
-                          ),
-                      supportedLocales: AppLocalizations.supportedLocales,
-                      theme: ThemeData(
-                        colorScheme: ColorScheme.fromSeed(
-                          seedColor: AppColorScheme.light.markerColor,
+                    onGenerateTitle: (context) => context.l10n.appTitle,
+                    debugShowCheckedModeBanner: false,
+                    locale: localeState.overrideLocale,
+                    localizationsDelegates: const [
+                      AppLocalizations.delegate,
+                      GlobalMaterialLocalizations.delegate,
+                      GlobalWidgetsLocalizations.delegate,
+                      GlobalCupertinoLocalizations.delegate,
+                    ],
+                    localeListResolutionCallback: resolveAppLocale,
+                    localeResolutionCallback: (locale, supportedLocales) =>
+                        resolveAppLocale(
+                          locale != null ? [locale] : null,
+                          supportedLocales,
                         ),
-                        extensions: const [AppColorScheme.light],
-                        scrollbarTheme: AppColorScheme.light.scrollbarTheme,
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    theme: ThemeData(
+                      colorScheme: ColorScheme.fromSeed(
+                        seedColor: AppColorScheme.light.markerColor,
                       ),
-                      darkTheme: ThemeData(
-                        colorScheme: ColorScheme.fromSeed(
-                          seedColor: AppColorScheme.dark.markerColor,
-                          brightness: Brightness.dark,
-                        ),
-                        extensions: const [AppColorScheme.dark],
-                        scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
+                      extensions: const [AppColorScheme.light],
+                      scrollbarTheme: AppColorScheme.light.scrollbarTheme,
+                    ),
+                    darkTheme: ThemeData(
+                      colorScheme: ColorScheme.fromSeed(
+                        seedColor: AppColorScheme.dark.markerColor,
+                        brightness: Brightness.dark,
                       ),
-                      themeMode: themeState.overrideMode ?? ThemeMode.system,
+                      extensions: const [AppColorScheme.dark],
+                      scrollbarTheme: AppColorScheme.dark.scrollbarTheme,
+                    ),
+                    themeMode: themeState.overrideMode ?? ThemeMode.system,
                     routerConfig: _router,
                   );
                 },
