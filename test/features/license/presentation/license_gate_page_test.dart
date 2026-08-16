@@ -47,6 +47,23 @@ class _UrlLauncher implements AppUrlLauncher {
   Future<bool> launch(Uri uri) async => true;
 }
 
+class _StuckPurchaseRepository implements LicenseRepository {
+  _StuckPurchaseRepository();
+
+  final purchaseGate = Completer<ApklisLicenseResult>();
+
+  @override
+  bool get isGateBypassed => false;
+
+  @override
+  Future<ApklisLicenseResult> purchaseWithApklis() => purchaseGate.future;
+
+  @override
+  Future<ApklisLicenseResult> verifyWithApklis() async {
+    return const ApklisLicenseResult(paid: false, statusCode: 402);
+  }
+}
+
 class _FakePaywallRepository implements LicenseRepository {
   @override
   bool get isGateBypassed => false;
@@ -165,6 +182,11 @@ void main() {
     expect(find.textContaining('Transfermóvil puede demorar'), findsNothing);
     expect(find.textContaining('Mantén Apklis abierta'), findsNothing);
     expect(find.text('Comprar licencia'), findsOneWidget);
+    expect(find.text('Verificar licencia'), findsOneWidget);
+    expect(find.text('Reintentar'), findsNothing);
+    expect(find.byKey(const Key('license-purchase-icon')), findsOneWidget);
+    expect(find.byKey(const Key('license-verify-icon')), findsOneWidget);
+    expect(find.byKey(const Key('license-open-apklis-icon')), findsOneWidget);
     expect(find.text('1.'), findsNothing);
     expect(find.text('2.'), findsNothing);
     expect(find.text('3.'), findsNothing);
@@ -188,7 +210,11 @@ void main() {
     final animation = find.byKey(const Key('license-animation'));
     final title = find.text('Verificación de licencia');
     final purchase = find.text('Comprar licencia');
+    final verify = find.text('Verificar licencia');
     final tipsHelp = find.byKey(const Key('license-tips-help'));
+    final purchaseIcon = find.byKey(const Key('license-purchase-icon'));
+    final verifyIcon = find.byKey(const Key('license-verify-icon'));
+    final openApklisIcon = find.byKey(const Key('license-open-apklis-icon'));
 
     expect(animation, findsOneWidget);
     expect(find.text('Licencia'), findsNothing);
@@ -208,7 +234,22 @@ void main() {
     );
     expect(
       tester.getTopLeft(purchase).dy,
+      lessThan(tester.getTopLeft(verify).dy),
+    );
+    expect(
+      tester.getTopLeft(verify).dy,
       lessThan(tester.getTopLeft(tipsHelp).dy),
+    );
+    expect(purchaseIcon, findsOneWidget);
+    expect(verifyIcon, findsOneWidget);
+    expect(openApklisIcon, findsOneWidget);
+    expect(
+      tester.getTopLeft(purchaseIcon).dx,
+      lessThan(tester.getTopLeft(purchase).dx),
+    );
+    expect(
+      tester.getTopLeft(verifyIcon).dx,
+      lessThan(tester.getTopLeft(verify).dx),
     );
 
     final theme = Theme.of(tester.element(find.byType(LicenseGatePage)));
@@ -370,6 +411,45 @@ void main() {
     expect(
       find.text('¿No se activa la licencia? Ver consejos'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('hides purchase icon while purchase is in flight', (
+    tester,
+  ) async {
+    final repo = _StuckPurchaseRepository();
+    final bloc = LicenseBloc(
+      licenseRepository: repo,
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: _UrlLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.retryPressed());
+
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(() {
+      if (!repo.purchaseGate.isCompleted) {
+        repo.purchaseGate.complete(const ApklisLicenseResult(paid: false));
+      }
+      bloc.close();
+    });
+
+    await _pumpLicensePage(tester, bloc);
+    await tester.pump();
+
+    await tester.tap(find.text('Comprar licencia'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(
+      find.byKey(const Key('license-purchase-icon')).hitTestable(),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('license-verify-icon')), findsOneWidget);
+    expect(
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Abrir Apklis'))
+          .onPressed,
+      isNull,
     );
   });
 }
