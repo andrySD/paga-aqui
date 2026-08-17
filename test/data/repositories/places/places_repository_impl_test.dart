@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
+import 'package:paga_aqui/data/models/place/place_type.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
 import 'package:paga_aqui/data/models/place/places_sync_result.dart';
 import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
@@ -55,6 +56,7 @@ class _FakeProvider implements PlacesProvider {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   }) async {
     final row = {
       'id': 'p1',
@@ -66,6 +68,7 @@ class _FakeProvider implements PlacesProvider {
       'created_by': 'u1',
       'is_hidden': false,
       'report_count': 0,
+      'types': placeTypesToJson(types),
     };
     rows['p1'] = row;
     return row;
@@ -78,12 +81,14 @@ class _FakeProvider implements PlacesProvider {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   }) async {
     final row = Map<String, dynamic>.from(rows[id]!);
     row['title'] = title;
     row['description'] = description;
     row['lat'] = lat;
     row['lng'] = lng;
+    row['types'] = placeTypesToJson(types);
     // Simulate creator-update reset trigger.
     row['report_count'] = 0;
     row['report_threshold_at'] = null;
@@ -147,6 +152,22 @@ void main() {
     if (await tempDir.exists()) {
       await tempDir.delete(recursive: true);
     }
+  });
+
+  test('insert persists types on remote row and cache', () async {
+    final result = await repo.insert(
+      title: 'A',
+      description: 'd',
+      lat: 1,
+      lng: 2,
+      types: const [PlaceType.cafe, PlaceType.fastFood],
+    );
+
+    expect(result.isData, isTrue);
+    expect(result.data.types, [PlaceType.cafe, PlaceType.fastFood]);
+    expect(provider.rows['p1']!['types'], ['cafe', 'fast_food']);
+    final cached = await cache.read();
+    expect(cached.single.types, [PlaceType.cafe, PlaceType.fastFood]);
   });
 
   test(
