@@ -19,6 +19,9 @@ class MapTypeFilterSheet extends StatelessWidget {
   @visibleForTesting
   static const clearButtonKey = Key('mapTypeFilterClear');
 
+  @visibleForTesting
+  static const footerKey = Key('mapTypeFilterFooter');
+
   static Future<void> show(BuildContext context) {
     final bloc = context.read<MapBloc>();
     final colors = context.colorScheme;
@@ -66,16 +69,16 @@ class MapTypeFilterSheet extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final materialColors = Theme.of(context).colorScheme;
     final media = MediaQuery.of(context);
     final maxBodyHeight = (media.size.height - media.viewInsets.bottom - 36)
         .clamp(200.0, double.infinity);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(28, 12, 16, 24 + media.viewInsets.bottom),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxBodyHeight),
+      child: SizedBox(
+        height: maxBodyHeight,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(
@@ -101,14 +104,13 @@ class MapTypeFilterSheet extends StatelessWidget {
               style: textTheme.bodySmall?.copyWith(color: colors.inputHint),
             ),
             const SizedBox(height: 16),
-            Flexible(
+            Expanded(
               child: BlocBuilder<MapBloc, MapState>(
                 buildWhen: (previous, current) =>
                     previous.typeFilter != current.typeFilter,
                 builder: (context, state) {
                   final selected = state.typeFilter;
                   return SingleChildScrollView(
-                    clipBehavior: Clip.none,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -144,26 +146,39 @@ class MapTypeFilterSheet extends StatelessWidget {
                 },
               ),
             ),
-            PrimaryButton(
-              key: doneButtonKey,
-              label: l10n.placeTypesPickerDone,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            const SizedBox(height: 8),
-            BlocBuilder<MapBloc, MapState>(
-              buildWhen: (previous, current) =>
-                  previous.isTypeFilterActive != current.isTypeFilterActive,
-              builder: (context, state) {
-                return TextButton(
-                  key: clearButtonKey,
-                  onPressed: state.isTypeFilterActive
-                      ? () => context.read<MapBloc>().add(
-                          const MapEvent.typeFilterCleared(),
-                        )
-                      : null,
-                  child: Text(l10n.mapTypeFilterClear),
-                );
-              },
+            ColoredBox(
+              key: footerKey,
+              color: materialColors.surface,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PrimaryButton(
+                      key: doneButtonKey,
+                      label: l10n.placeTypesPickerDone,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(height: 8),
+                    BlocBuilder<MapBloc, MapState>(
+                      buildWhen: (previous, current) =>
+                          previous.isTypeFilterActive !=
+                          current.isTypeFilterActive,
+                      builder: (context, state) {
+                        return TextButton(
+                          key: clearButtonKey,
+                          onPressed: state.isTypeFilterActive
+                              ? () => context.read<MapBloc>().add(
+                                  const MapEvent.typeFilterCleared(),
+                                )
+                              : null,
+                          child: Text(l10n.mapTypeFilterClear),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
