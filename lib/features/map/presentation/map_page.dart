@@ -23,6 +23,7 @@ import 'package:paga_aqui/features/map/data/cuba_map_framing.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_view.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
+import 'package:paga_aqui/features/map/presentation/map_type_filter_button.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_sheet.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
@@ -127,7 +128,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     // Style before places so bitmaps use the correct light/dark chrome.
     await _sendMarkerStyle(force: true);
     if (!mounted) return;
-    await _syncPlaces(context.read<MapBloc>().state.places);
+    await _syncPlaces(context.read<MapBloc>().state.placesForMap);
   }
 
   void _onControllerCreated(MapsforgeMapController controller) {
@@ -179,7 +180,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
   Future<void> _restyleAndSyncPlaces() async {
     await _sendMarkerStyle(force: true);
     if (!mounted) return;
-    await _syncPlaces(context.read<MapBloc>().state.places);
+    await _syncPlaces(context.read<MapBloc>().state.placesForMap);
   }
 
   Future<void> _syncPlaces(List<Place> places) async {
@@ -621,6 +622,15 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
+                  ),
+                if (isAndroid)
+                  Positioned(
+                    right: 16,
+                    top:
+                        MediaQuery.paddingOf(context).top +
+                        16 +
+                        (state.basemapError ? 72 : 0),
+                    child: const MapTypeFilterButton(),
                   ),
                 Positioned(
                   left: 16,
