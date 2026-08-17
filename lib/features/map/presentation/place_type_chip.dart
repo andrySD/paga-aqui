@@ -120,60 +120,70 @@ class _PlaceTypeChipState extends State<PlaceTypeChip>
                   borderRadius: radius,
                   border: Border.all(color: borderColor),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: PlaceTypeChip.checkSlotSize,
-                        height: PlaceTypeChip.checkSlotSize,
-                        child: CustomPaint(
-                          painter: _ChipCheckmarkPainter(
-                            progress: _checkmarkAnimation.value,
-                            color: foreground,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        widget.label,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: foreground,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (widget.onDeleted != null) ...[
-                        const SizedBox(width: 4),
-                        SizedBox(
-                          width: PlaceTypeChip.checkSlotSize,
-                          height: PlaceTypeChip.checkSlotSize,
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            visualDensity: VisualDensity.compact,
-                            constraints: const BoxConstraints.tightFor(
-                              width: PlaceTypeChip.checkSlotSize,
-                              height: PlaceTypeChip.checkSlotSize,
-                            ),
-                            iconSize: 14,
-                            tooltip: widget.deleteSemanticsLabel,
-                            onPressed: widget.onDeleted,
-                            icon: AppSvgIcon(
-                              asset: Assets.icons.close,
-                              color: foreground,
-                              size: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                child: _chipBody(
+                  textTheme: textTheme,
+                  foreground: foreground,
                 ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _chipBody({
+    required TextTheme textTheme,
+    required Color foreground,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: PlaceTypeChip.checkSlotSize,
+            height: PlaceTypeChip.checkSlotSize,
+            child: CustomPaint(
+              painter: _ChipCheckmarkPainter(
+                progress: _checkmarkAnimation.value,
+                color: foreground,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            widget.label,
+            style: textTheme.labelMedium?.copyWith(
+              color: foreground,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (widget.onDeleted != null) ...[
+            const SizedBox(width: 4),
+            SizedBox(
+              width: PlaceTypeChip.checkSlotSize,
+              height: PlaceTypeChip.checkSlotSize,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(
+                  width: PlaceTypeChip.checkSlotSize,
+                  height: PlaceTypeChip.checkSlotSize,
+                ),
+                iconSize: 14,
+                tooltip: widget.deleteSemanticsLabel,
+                onPressed: widget.onDeleted,
+                icon: AppSvgIcon(
+                  asset: Assets.icons.close,
+                  color: foreground,
+                  size: 14,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -108,6 +108,7 @@ class MapTypeFilterSheet extends StatelessWidget {
                 builder: (context, state) {
                   final selected = state.typeFilter;
                   return SingleChildScrollView(
+                    clipBehavior: Clip.none,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
