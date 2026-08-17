@@ -25,6 +25,7 @@ abstract class PlacesRepository {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   });
 
   Future<UnionState<Place>> update({
@@ -33,6 +34,7 @@ abstract class PlacesRepository {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   });
 
   /// Soft-hide: remote `is_hidden = true`, upsert cache, emit [PlacesChange.removed].
