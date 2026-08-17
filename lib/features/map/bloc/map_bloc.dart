@@ -23,6 +23,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     on<_MapEventMarkerSelected>(_onMarkerSelected);
     on<_MapEventMarkerSelectionCleared>(_onMarkerSelectionCleared);
     on<_MapEventFocusPlaceRequested>(_onFocusPlaceRequested);
+    on<_MapEventTypeFilterChanged>(_onTypeFilterChanged);
     on<_MapEventRetryPressed>(_onRetryPressed);
     on<_MapEventMapReady>(_onMapReady);
     on<_MapEventPlacesChanged>(_onPlacesChanged);
@@ -38,15 +39,49 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   static List<Place> _visible(List<Place> places) =>
       places.where((p) => !p.isHidden).toList(growable: false);
 
+  static List<Place> _forMap(List<Place> places, PlaceType? filter) {
+    if (filter == null) return places;
+    return [
+      for (final place in places)
+        if (place.types.contains(filter)) place,
+    ];
+  }
+
+  static bool _matchesFilter(Place place, PlaceType? filter) {
+    if (filter == null) return true;
+    return place.types.contains(filter);
+  }
+
+  static String? _selectedIfVisible({
+    required String? selectedPlaceId,
+    required List<Place> places,
+    required PlaceType? filter,
+  }) {
+    if (selectedPlaceId == null) return null;
+    for (final place in places) {
+      if (place.id == selectedPlaceId) {
+        return _matchesFilter(place, filter) ? selectedPlaceId : null;
+      }
+    }
+    return selectedPlaceId;
+  }
+
+  static PlaceMapPatch _upsertPatch(Place place, PlaceType? filter) {
+    return _matchesFilter(place, filter)
+        ? PlaceMapPatch.upserted(place: place)
+        : PlaceMapPatch.removed(placeId: place.id);
+  }
+
   Future<void> _onStarted(
     _MapEventStarted event,
     Emitter<MapState> emit,
   ) async {
     final cached = _visible(await _repository.loadCached());
+    final filter = state.typeFilter;
     emit(
       state.copyWith(
         places: cached,
-        lastPatch: PlaceMapPatch.replaced(places: cached),
+        lastPatch: PlaceMapPatch.replaced(places: _forMap(cached, filter)),
         showPlacesRefreshHint: !_repository.isRefreshHintSeen,
         placesLoad: cached.isEmpty
             ? const UnionState.loading()
@@ -94,12 +129,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       await _repository.markRefreshHintSeen();
     }
 
-    emit(
-      state.copyWith(
-        placesRefresh: result,
-        showPlacesRefreshHint: false,
-      ),
-    );
+    emit(state.copyWith(placesRefresh: result, showPlacesRefreshHint: false));
   }
 
   Future<void> _onPlacesRefreshHintDismissed(
@@ -120,6 +150,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       description: event.description,
       lat: event.lat,
       lng: event.lng,
+      types: event.types,
     );
     // Visible list update comes from [PlacesChange.upserted].
     emit(state.copyWith(placeSave: result));
@@ -132,10 +163,28 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     emit(state.copyWith(placeSave: const UnionState.initial()));
   }
 
-  void _onPlacesChanged(
-    _MapEventPlacesChanged event,
+  void _onTypeFilterChanged(
+    _MapEventTypeFilterChanged event,
     Emitter<MapState> emit,
   ) {
+    if (state.typeFilter == event.type) return;
+    final selectedPlaceId = _selectedIfVisible(
+      selectedPlaceId: state.selectedPlaceId,
+      places: state.places,
+      filter: event.type,
+    );
+    emit(
+      state.copyWith(
+        typeFilter: event.type,
+        selectedPlaceId: selectedPlaceId,
+        lastPatch: PlaceMapPatch.replaced(
+          places: _forMap(state.places, event.type),
+        ),
+      ),
+    );
+  }
+
+  void _onPlacesChanged(_MapEventPlacesChanged event, Emitter<MapState> emit) {
     event.change.when(
       removed: (placeId) {
         final next = [
@@ -146,8 +195,9 @@ class MapBloc extends Bloc<MapEvent, MapState> {
           state.copyWith(
             places: next,
             lastPatch: PlaceMapPatch.removed(placeId: placeId),
-            selectedPlaceId:
-                state.selectedPlaceId == placeId ? null : state.selectedPlaceId,
+            selectedPlaceId: state.selectedPlaceId == placeId
+                ? null
+                : state.selectedPlaceId,
           ),
         );
       },
@@ -173,19 +223,46 @@ class MapBloc extends Bloc<MapEvent, MapState> {
             if (p.id != place.id) p,
         ];
         final next = [...without, place];
+        var filter = state.typeFilter;
+        var selectedPlaceId = state.selectedPlaceId;
+        if (selectedPlaceId == place.id && !_matchesFilter(place, filter)) {
+          // Late favorites focus: keep selection, show the pin.
+          filter = null;
+        } else if (selectedPlaceId != place.id) {
+          selectedPlaceId = _selectedIfVisible(
+            selectedPlaceId: selectedPlaceId,
+            places: next,
+            filter: filter,
+          );
+        }
         emit(
           state.copyWith(
             places: next,
-            lastPatch: PlaceMapPatch.upserted(place: place),
+            typeFilter: filter,
+            selectedPlaceId: selectedPlaceId,
+            lastPatch: filter != state.typeFilter
+                ? PlaceMapPatch.replaced(places: _forMap(next, filter))
+                : _upsertPatch(place, filter),
           ),
         );
       },
       replaced: (places) {
         final visible = _visible(places);
+        var filter = state.typeFilter;
+        final selected = state.selectedPlaceId;
+        if (selected != null) {
+          for (final place in visible) {
+            if (place.id == selected && !_matchesFilter(place, filter)) {
+              filter = null;
+              break;
+            }
+          }
+        }
         emit(
           state.copyWith(
             places: visible,
-            lastPatch: PlaceMapPatch.replaced(places: visible),
+            typeFilter: filter,
+            lastPatch: PlaceMapPatch.replaced(places: _forMap(visible, filter)),
           ),
         );
       },
@@ -211,10 +288,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     Emitter<MapState> emit,
   ) {
     emit(
-      state.copyWith(
-        selectedPlaceId: event.placeId,
-        centerOnSelection: false,
-      ),
+      state.copyWith(selectedPlaceId: event.placeId, centerOnSelection: false),
     );
   }
 
@@ -222,30 +296,35 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     _MapEventMarkerSelectionCleared event,
     Emitter<MapState> emit,
   ) {
-    emit(
-      state.copyWith(
-        selectedPlaceId: null,
-        centerOnSelection: false,
-      ),
-    );
+    emit(state.copyWith(selectedPlaceId: null, centerOnSelection: false));
   }
 
   void _onFocusPlaceRequested(
     _MapEventFocusPlaceRequested event,
     Emitter<MapState> emit,
   ) {
+    var filter = state.typeFilter;
+    PlaceMapPatch? lastPatch = state.lastPatch;
+    for (final place in state.places) {
+      if (place.id == event.placeId && !_matchesFilter(place, filter)) {
+        filter = null;
+        lastPatch = PlaceMapPatch.replaced(
+          places: _forMap(state.places, filter),
+        );
+        break;
+      }
+    }
     emit(
       state.copyWith(
         selectedPlaceId: event.placeId,
         centerOnSelection: true,
+        typeFilter: filter,
+        lastPatch: lastPatch,
       ),
     );
   }
 
-  void _onRetryPressed(
-    _MapEventRetryPressed event,
-    Emitter<MapState> emit,
-  ) {
+  void _onRetryPressed(_MapEventRetryPressed event, Emitter<MapState> emit) {
     emit(
       state.copyWith(
         basemapLoading: true,
@@ -262,10 +341,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     add(const MapEvent.started());
   }
 
-  void _onMapReady(
-    _MapEventMapReady event,
-    Emitter<MapState> emit,
-  ) {
+  void _onMapReady(_MapEventMapReady event, Emitter<MapState> emit) {
     emit(
       state.copyWith(
         mapReady: true,

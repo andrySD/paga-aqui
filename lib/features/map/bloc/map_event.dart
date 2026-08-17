@@ -17,7 +17,10 @@ class MapEvent with _$MapEvent {
     required String description,
     required double lat,
     required double lng,
+    @Default([]) List<PlaceType> types,
   }) = _MapEventSavePlaceRequested;
+  const factory MapEvent.typeFilterChanged({PlaceType? type}) =
+      _MapEventTypeFilterChanged;
   const factory MapEvent.savePlaceHandled() = _MapEventSavePlaceHandled;
   const factory MapEvent.placesChanged({required PlacesChange change}) =
       _MapEventPlacesChanged;
