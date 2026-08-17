@@ -14,13 +14,13 @@ void main() {
   late PlacesLocalCache cache;
 
   Place place(int i) => Place(
-        id: 'id-$i',
-        title: 'Place $i',
-        description: 'Description for place $i with some extra text.',
-        lat: 23.0 + (i * 0.001),
-        lng: -82.0 - (i * 0.001),
-        createdAt: DateTime.utc(2026, 1, 1).add(Duration(minutes: i)),
-      );
+    id: 'id-$i',
+    title: 'Place $i',
+    description: 'Description for place $i with some extra text.',
+    lat: 23.0 + (i * 0.001),
+    lng: -82.0 - (i * 0.001),
+    createdAt: DateTime.utc(2026, 1, 1).add(Duration(minutes: i)),
+  );
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -30,6 +30,7 @@ void main() {
     cache = PlacesLocalCache(
       secureStorage: const FlutterSecureStorage(),
       prefs: prefs,
+      backendId: 'https://places.dev.example',
       documentsDirectory: () async => tempDir,
       secureRead: (key) async => secureStore[key],
       secureWrite: (key, value) async {
@@ -86,8 +87,9 @@ void main() {
   });
 
   test('corrupt blob yields empty list', () async {
-    await File('${tempDir.path}/places_cache.enc')
-        .writeAsBytes(List<int>.filled(32, 7));
+    await File(
+      '${tempDir.path}/places_cache.enc',
+    ).writeAsBytes(List<int>.filled(32, 7));
     expect(await cache.read(), isEmpty);
   });
 
@@ -111,12 +113,53 @@ void main() {
     await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
 
     final merged = await cache.applySyncDelta(
-      upserts: [place(1).copyWith(title: 'Updated'), place(3)],
+      upserts: [
+        place(1).copyWith(title: 'Updated'),
+        place(3),
+      ],
       deletedIds: const ['id-2'],
     );
 
     expect(merged.map((p) => p.id), ['id-1', 'id-3']);
     expect(merged.first.title, 'Updated');
     expect((await cache.read()).map((p) => p.id), ['id-1', 'id-3']);
+  });
+
+  test(
+    'bindBackend wipes places and cursor when backend URL changes',
+    () async {
+      await cache.bindBackend();
+      await cache.write([place(1), place(2)]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+
+      final prefs = await SharedPreferences.getInstance();
+      final other = PlacesLocalCache(
+        secureStorage: const FlutterSecureStorage(),
+        prefs: prefs,
+        backendId: 'https://places.prod.example',
+        documentsDirectory: () async => tempDir,
+        secureRead: (key) async => secureStore[key],
+        secureWrite: (key, value) async {
+          secureStore[key] = value;
+        },
+      );
+
+      await other.bindBackend();
+
+      expect(await other.read(), isEmpty);
+      expect(other.readLastSyncedAt(), isNull);
+      expect(await File('${tempDir.path}/places_cache.enc').exists(), isFalse);
+    },
+  );
+
+  test('bindBackend keeps cache when backend URL is unchanged', () async {
+    await cache.bindBackend();
+    await cache.write([place(1)]);
+    await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+
+    await cache.bindBackend();
+
+    expect(await cache.read(), [place(1)]);
+    expect(cache.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
   });
 }
