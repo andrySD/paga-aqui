@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
-import 'package:paga_aqui/data/models/place/place_type.dart';
 
 Map<String, dynamic> _placeJson({Object? types}) => {
   'id': 'p1',
@@ -9,7 +8,7 @@ Map<String, dynamic> _placeJson({Object? types}) => {
   'lat': 23.1,
   'lng': -82.4,
   'created_at': '2026-01-01T00:00:00.000Z',
-  if (types != null) 'types': types,
+  'types': ?types,
 };
 
 void main() {

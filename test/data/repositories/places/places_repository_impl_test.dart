@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
-import 'package:paga_aqui/data/models/place/place_type.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
 import 'package:paga_aqui/data/models/place/places_sync_result.dart';
 import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
