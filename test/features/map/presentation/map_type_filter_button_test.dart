@@ -142,7 +142,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MapTypeFilterSheet), findsNothing);
     expect(find.byType(AttentionBadge), findsOneWidget);
-    expect(find.bySemanticsLabel('Type filter active'), findsOneWidget);
+    expect(find.bySemanticsLabel('Category filter active'), findsOneWidget);
 
     await _openSheet(tester);
     await tester.tap(find.byKey(MapTypeFilterSheet.clearButtonKey));
@@ -220,7 +220,7 @@ void main() {
 
       final title = tester.getRect(find.text('Filter map'));
       final subtitle = tester.getRect(
-        find.text('Pick one or more types. Tap again to remove one.'),
+        find.text('Pick one or more categories. Tap again to remove one.'),
       );
       final food = tester.getRect(find.text('🍽️ Food'));
       final done = tester.getRect(find.byKey(MapTypeFilterSheet.doneButtonKey));

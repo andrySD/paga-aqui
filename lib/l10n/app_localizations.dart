@@ -275,7 +275,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeTypesLabel.
   ///
   /// In es, this message translates to:
-  /// **'Tipos'**
+  /// **'Categoría'**
   String get placeTypesLabel;
 
   /// No description provided for @placeTypesSubtitle.
@@ -287,25 +287,25 @@ abstract class AppLocalizations {
   /// No description provided for @placeTypesSelect.
   ///
   /// In es, this message translates to:
-  /// **'Seleccionar tipos'**
+  /// **'Seleccionar categorías'**
   String get placeTypesSelect;
 
   /// No description provided for @placeTypesEdit.
   ///
   /// In es, this message translates to:
-  /// **'Editar tipos'**
+  /// **'Editar categorías'**
   String get placeTypesEdit;
 
   /// No description provided for @placeTypesPickerTitle.
   ///
   /// In es, this message translates to:
-  /// **'Tipos'**
+  /// **'Categoría'**
   String get placeTypesPickerTitle;
 
   /// No description provided for @placeTypesPickerSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Puedes marcar más de uno.'**
+  /// **'Puedes marcar más de una.'**
   String get placeTypesPickerSubtitle;
 
   /// No description provided for @placeTypesPickerDone.
@@ -503,7 +503,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapTypeFilterTooltip.
   ///
   /// In es, this message translates to:
-  /// **'Filtrar lugares por tipo'**
+  /// **'Filtrar lugares por categoría'**
   String get mapTypeFilterTooltip;
 
   /// No description provided for @mapTypeFilterClear.
@@ -515,7 +515,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapTypeFilterActiveSemantics.
   ///
   /// In es, this message translates to:
-  /// **'Filtro de tipo activo'**
+  /// **'Filtro de categoría activo'**
   String get mapTypeFilterActiveSemantics;
 
   /// No description provided for @mapTypeFilterSheetTitle.
@@ -527,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapTypeFilterSheetSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Elige uno o más tipos. Toca de nuevo para quitar uno.'**
+  /// **'Elige una o más categorías. Toca de nuevo para quitar una.'**
   String get mapTypeFilterSheetSubtitle;
 
   /// No description provided for @save.

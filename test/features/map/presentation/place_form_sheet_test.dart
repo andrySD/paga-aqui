@@ -205,7 +205,7 @@ void main() {
     );
 
     await _openCreate(tester);
-    expect(find.text('Select types'), findsOneWidget);
+    expect(find.text('Select categories'), findsOneWidget);
     expect(
       find.text('Optional. Helps others find this place.'),
       findsOneWidget,
@@ -250,7 +250,7 @@ void main() {
     await _tapPickerType(tester, 'market');
     await _tapPickerDone(tester);
 
-    expect(find.text('Edit types'), findsOneWidget);
+    expect(find.text('Edit categories'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('place-type-preview-cafe')),
       findsOneWidget,
@@ -304,7 +304,7 @@ void main() {
     await tester.tap(find.byTooltip('Remove Café'));
     await tester.pumpAndSettle();
     expect(find.byType(PlaceTypeChip), findsNothing);
-    expect(find.text('Select types'), findsOneWidget);
+    expect(find.text('Select categories'), findsOneWidget);
 
     await _tapSave(tester);
 

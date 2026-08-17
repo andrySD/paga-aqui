@@ -102,19 +102,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTitleRequired => 'Enter a title.';
 
   @override
-  String get placeTypesLabel => 'Types';
+  String get placeTypesLabel => 'Category';
 
   @override
   String get placeTypesSubtitle => 'Optional. Helps others find this place.';
 
   @override
-  String get placeTypesSelect => 'Select types';
+  String get placeTypesSelect => 'Select categories';
 
   @override
-  String get placeTypesEdit => 'Edit types';
+  String get placeTypesEdit => 'Edit categories';
 
   @override
-  String get placeTypesPickerTitle => 'Types';
+  String get placeTypesPickerTitle => 'Category';
 
   @override
   String get placeTypesPickerSubtitle => 'You can pick more than one.';
@@ -218,20 +218,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTypeLodging => 'Lodging';
 
   @override
-  String get mapTypeFilterTooltip => 'Filter places by type';
+  String get mapTypeFilterTooltip => 'Filter places by category';
 
   @override
   String get mapTypeFilterClear => 'Clear selection';
 
   @override
-  String get mapTypeFilterActiveSemantics => 'Type filter active';
+  String get mapTypeFilterActiveSemantics => 'Category filter active';
 
   @override
   String get mapTypeFilterSheetTitle => 'Filter map';
 
   @override
   String get mapTypeFilterSheetSubtitle =>
-      'Pick one or more types. Tap again to remove one.';
+      'Pick one or more categories. Tap again to remove one.';
 
   @override
   String get save => 'Save';

@@ -517,7 +517,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Types'), findsOneWidget);
+      expect(find.text('Category'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('place-details-type-cafe')),
         findsOneWidget,
@@ -530,14 +530,14 @@ void main() {
         find.byKey(const ValueKey('place-details-type-restaurant')),
         findsNothing,
       );
-      expect(find.text('Select types'), findsNothing);
+      expect(find.text('Select categories'), findsNothing);
     });
 
     testWidgets('omits types section when place has no types', (tester) async {
       await tester.pumpWidget(_wrap(PlaceDetailsSheet(place: _samplePlace())));
       await tester.pump();
 
-      expect(find.text('Types'), findsNothing);
+      expect(find.text('Category'), findsNothing);
       expect(find.byType(PlaceTypeChip), findsNothing);
     });
 
@@ -555,7 +555,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Description'), findsNothing);
-      expect(find.text('Types'), findsOneWidget);
+      expect(find.text('Category'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('place-details-type-lodging')),
         findsOneWidget,
