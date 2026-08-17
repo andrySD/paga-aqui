@@ -17,6 +17,7 @@ class PlacesLocalCache {
   PlacesLocalCache({
     required FlutterSecureStorage secureStorage,
     required SharedPreferences prefs,
+    required this.backendId,
     Future<Directory> Function()? documentsDirectory,
     Future<String?> Function(String key)? secureRead,
     Future<void> Function(String key, String value)? secureWrite,
@@ -31,6 +32,10 @@ class PlacesLocalCache {
   static const _cacheFileName = 'places_cache.enc';
   static const _hintSeenPrefsKey = 'places_refresh_hint_seen';
   static const _lastSyncedAtPrefsKey = 'places_last_synced_at';
+  static const _backendIdPrefsKey = 'places_cache_backend_id';
+
+  /// Supabase project URL. Cache from another backend must not be reused.
+  final String backendId;
 
   final FlutterSecureStorage _secureStorage;
   final SharedPreferences _prefs;
@@ -119,6 +124,20 @@ class PlacesLocalCache {
       await file.delete();
     }
     await temp.rename(file.path);
+  }
+
+  /// Drops on-disk places and the sync cursor when [backendId] changed.
+  ///
+  /// Incremental `sync_places` only reports `is_hidden` rows as deletions.
+  /// A TRUNCATE or a flavor switch (same Android id, other Supabase URL)
+  /// leaves `deleted_ids` empty, so a stale cache would otherwise survive.
+  Future<void> bindBackend() async {
+    if (backendId.isEmpty) return;
+    final stored = _prefs.getString(_backendIdPrefsKey);
+    if (stored == backendId) return;
+    await write(const []);
+    await writeLastSyncedAt(null);
+    await _prefs.setString(_backendIdPrefsKey, backendId);
   }
 
   /// Inserts or replaces a place by id, then persists the full list.
