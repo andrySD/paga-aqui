@@ -1,3 +1,4 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
@@ -43,6 +44,7 @@ Future<void> initInjection() async {
     () => PlacesLocalCache(
       secureStorage: di<FlutterSecureStorage>(),
       prefs: di<SharedPreferences>(),
+      backendId: dotenv.env['SUPABASE_URL'] ?? '',
     ),
   );
   di.registerLazySingleton<FavoritesLocalCache>(
