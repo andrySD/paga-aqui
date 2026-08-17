@@ -1,3 +1,4 @@
+import 'package:paga_aqui/data/models/place/place_type.dart';
 import 'package:paga_aqui/data/models/place/places_sync_result.dart';
 
 abstract class PlacesProvider {
@@ -11,6 +12,7 @@ abstract class PlacesProvider {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   });
 
   Future<Map<String, dynamic>> update({
@@ -19,6 +21,7 @@ abstract class PlacesProvider {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   });
 
   /// Soft-hide: sets `is_hidden = true` (no hard DELETE).
