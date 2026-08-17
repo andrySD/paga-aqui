@@ -117,6 +117,14 @@ void main() {
     expect(find.byType(MapTypeFilterSheet), findsOneWidget);
     expect(find.text('🍽️ Food'), findsOneWidget);
     expect(find.text('All'), findsNothing);
+    final cafeChip = find.byKey(const ValueKey('map-filter-type-cafe'));
+    final chipShadow = tester
+        .widget<DecoratedBox>(
+          find.descendant(of: cafeChip, matching: find.byType(DecoratedBox)),
+        )
+        .decoration;
+    expect(chipShadow, isA<BoxDecoration>());
+    expect((chipShadow as BoxDecoration).boxShadow, isNotEmpty);
     expect(
       tester
           .widget<TextButton>(

@@ -5,7 +5,11 @@ import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 
-Widget _app({required bool selected}) {
+Widget _app({
+  required bool selected,
+  VoidCallback? onDeleted,
+  String? deleteSemanticsLabel,
+}) {
   return MaterialApp(
     locale: const Locale('en'),
     localizationsDelegates: const [
@@ -26,6 +30,8 @@ Widget _app({required bool selected}) {
           label: 'Café',
           selected: selected,
           onPressed: () {},
+          onDeleted: onDeleted,
+          deleteSemanticsLabel: deleteSemanticsLabel,
         ),
       ),
     ),
@@ -80,4 +86,51 @@ void main() {
     expect(find.byType(FilterChip), findsNothing);
     expect(find.byType(CircleAvatar), findsNothing);
   });
+
+  testWidgets('paints the same box shadow selected, unselected, and with delete', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(selected: false));
+    _expectCreatePlaceShadow();
+
+    await tester.pumpWidget(_app(selected: true));
+    await tester.pumpAndSettle();
+    _expectCreatePlaceShadow();
+
+    await tester.pumpWidget(
+      _app(selected: true, onDeleted: () {}, deleteSemanticsLabel: 'Remove'),
+    );
+    await tester.pumpAndSettle();
+    _expectCreatePlaceShadow();
+  });
+
+  testWidgets('does not use an elevated PhysicalShape instead of BoxShadow', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(selected: false));
+    final elevated = [
+      for (final element
+          in find
+              .descendant(
+                of: find.byKey(const Key('chip')),
+                matching: find.byType(PhysicalShape),
+              )
+              .evaluate())
+        if ((element.widget as PhysicalShape).elevation > 0)
+          element.widget as PhysicalShape,
+    ];
+    expect(elevated, isEmpty);
+    _expectCreatePlaceShadow();
+  });
+}
+
+void _expectCreatePlaceShadow() {
+  final box = find.descendant(
+    of: find.byKey(const Key('chip')),
+    matching: find.byType(DecoratedBox),
+  );
+  expect(box, findsOneWidget);
+  final decoration = (box.evaluate().single.widget as DecoratedBox).decoration;
+  expect(decoration, isA<BoxDecoration>());
+  expect((decoration as BoxDecoration).boxShadow, isNotEmpty);
 }
