@@ -70,6 +70,9 @@ class $AssetsIconsGen {
   SvgGenImage get locationPin =>
       const SvgGenImage('assets/icons/location_pin.svg');
 
+  /// File path: assets/icons/map_filter.svg
+  SvgGenImage get mapFilter => const SvgGenImage('assets/icons/map_filter.svg');
+
   /// File path: assets/icons/my_location.svg
   SvgGenImage get myLocation =>
       const SvgGenImage('assets/icons/my_location.svg');
@@ -151,6 +154,7 @@ class $AssetsIconsGen {
     licenseVerify,
     locationOff,
     locationPin,
+    mapFilter,
     myLocation,
     navFavorite,
     navFavoriteFilled,

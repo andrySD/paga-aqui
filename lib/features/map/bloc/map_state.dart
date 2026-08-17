@@ -15,13 +15,26 @@ abstract class MapState with _$MapState {
     @Default('mapTileLoadError') String basemapErrorCode,
     @Default(false) bool showPlacesRefreshHint,
     String? selectedPlaceId,
+
     /// When true, MapPage should center the camera on [selectedPlace] without
     /// opening the details dialog (e.g. favorite → map navigation).
     @Default(false) bool centerOnSelection,
+    @Default([]) List<PlaceType> typeFilter,
     PlaceMapPatch? lastPatch,
   }) = _MapState;
 
   const MapState._();
+
+  bool get isTypeFilterActive => typeFilter.isNotEmpty;
+
+  List<Place> get placesForMap {
+    final filter = typeFilter;
+    if (filter.isEmpty) return places;
+    return [
+      for (final place in places)
+        if (place.types.any(filter.contains)) place,
+    ];
+  }
 
   Place? get selectedPlace {
     final id = selectedPlaceId;

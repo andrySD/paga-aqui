@@ -3,24 +3,25 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
+import 'package:paga_aqui/features/map/components/place_form_types/bloc/place_form_types_cubit.dart';
+import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
+import 'package:paga_aqui/features/map/presentation/place_type_l10n.dart';
+import 'package:paga_aqui/features/map/presentation/place_type_picker_sheet.dart';
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
-/// Bottom sheet to create or edit a place (title + description).
+/// Bottom sheet to create or edit a place (title, description, types).
 class PlaceFormSheet extends StatefulWidget {
-  const PlaceFormSheet.create({
-    required this.lat,
-    required this.lng,
-    super.key,
-  }) : place = null;
+  const PlaceFormSheet.create({required this.lat, required this.lng, super.key})
+    : place = null;
 
-  PlaceFormSheet.edit({
-    required Place place,
-    super.key,
-  })  : place = place,
-        lat = place.lat,
-        lng = place.lng;
+  PlaceFormSheet.edit({required Place place, super.key})
+    : place = place,
+      lat = place.lat,
+      lng = place.lng;
 
   final Place? place;
   final double lat;
@@ -100,6 +101,7 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late final ScrollController _scrollController;
+  late final PlaceFormTypesCubit _typesCubit;
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -107,9 +109,11 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
     super.initState();
     final place = widget.place;
     _titleController = TextEditingController(text: place?.title ?? '');
-    _descriptionController =
-        TextEditingController(text: place?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: place?.description ?? '',
+    );
     _scrollController = ScrollController();
+    _typesCubit = PlaceFormTypesCubit(initial: place?.types ?? const []);
   }
 
   @override
@@ -117,6 +121,7 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
     _titleController.dispose();
     _descriptionController.dispose();
     _scrollController.dispose();
+    _typesCubit.close();
     super.dispose();
   }
 
@@ -124,27 +129,30 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
+    final types = _typesCubit.state.types;
     final place = widget.place;
     if (place != null) {
       context.read<MyPlacesBloc>().add(
-            MyPlacesEvent.updatePlaceRequested(
-              id: place.id,
-              title: title,
-              description: description,
-              lat: place.lat,
-              lng: place.lng,
-            ),
-          );
+        MyPlacesEvent.updatePlaceRequested(
+          id: place.id,
+          title: title,
+          description: description,
+          lat: place.lat,
+          lng: place.lng,
+          types: types,
+        ),
+      );
       return;
     }
     context.read<MapBloc>().add(
-          MapEvent.savePlaceRequested(
-            title: title,
-            description: description,
-            lat: widget.lat,
-            lng: widget.lng,
-          ),
-        );
+      MapEvent.savePlaceRequested(
+        title: title,
+        description: description,
+        lat: widget.lat,
+        lng: widget.lng,
+        types: types,
+      ),
+    );
   }
 
   InputDecoration _fieldDecoration({
@@ -182,16 +190,117 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
     );
   }
 
-  Widget _fieldLabel(String text, AppColorScheme colors, TextTheme textTheme) {
+  Widget _fieldLabel(
+    String text,
+    AppColorScheme colors,
+    TextTheme textTheme, {
+    String? subtitle,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        text,
-        style: textTheme.labelLarge?.copyWith(
-          color: colors.inputLabel,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            text,
+            style: textTheme.labelLarge?.copyWith(
+              color: colors.inputLabel,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: textTheme.bodySmall?.copyWith(color: colors.inputHint),
+            ),
+          ],
+        ],
       ),
+    );
+  }
+
+  Widget _typesField({required bool isSaving}) {
+    final l10n = context.l10n;
+    final colors = context.colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return BlocBuilder<PlaceFormTypesCubit, PlaceFormTypesState>(
+      builder: (context, typesState) {
+        final hasTypes = typesState.types.isNotEmpty;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Material(
+              color: colors.inputFill.withValues(alpha: isSaving ? 0.5 : 1),
+              borderRadius: BorderRadius.circular(_fieldRadius),
+              child: InkWell(
+                key: const Key('placeTypesSelectField'),
+                onTap: isSaving
+                    ? null
+                    : () => PlaceTypePickerSheet.show(context),
+                borderRadius: BorderRadius.circular(_fieldRadius),
+                child: Ink(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(_fieldRadius),
+                    border: Border.all(color: colors.inputBorder),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            hasTypes
+                                ? l10n.placeTypesEdit
+                                : l10n.placeTypesSelect,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: hasTypes
+                                  ? colors.inputLabel
+                                  : colors.inputHint,
+                            ),
+                          ),
+                        ),
+                        AppSvgIcon(
+                          asset: Assets.icons.profileChevronRight,
+                          color: colors.inputHint,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (hasTypes) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final type in typesState.types)
+                    PlaceTypeChip(
+                      key: ValueKey('place-type-preview-${type.wireValue}'),
+                      label: placeTypeLabel(l10n, type),
+                      selected: true,
+                      onDeleted: isSaving
+                          ? null
+                          : () => context.read<PlaceFormTypesCubit>().toggled(
+                              type,
+                            ),
+                      deleteSemanticsLabel: l10n.placeTypeRemoveSemantics(
+                        placeTypeLabel(l10n, type),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 
@@ -199,92 +308,121 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
     final l10n = context.l10n;
     final colors = context.colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final media = MediaQuery.of(context);
+    final bottomInset = media.viewInsets.bottom;
+    // Outer padding is 12+24; keep the sheet inside the visible area so the
+    // inner list can scroll and Save/Cancel stay pinned.
+    final maxBodyHeight = (media.size.height - bottomInset - 36).clamp(
+      200.0,
+      double.infinity,
+    );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(28, 12, 12, 24 + bottomInset),
       child: Form(
         key: _formKey,
-        child: Scrollbar(
-          controller: _scrollController,
-          thumbVisibility: true,
-          trackVisibility: true,
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            padding: const EdgeInsets.only(right: 14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: colors.inputHint.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(2),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxBodyHeight),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: colors.inputHint.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Text(
+                widget.isEditing
+                    ? l10n.editPlaceSheetTitle
+                    : l10n.createPlaceSheetTitle,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Flexible(
+                child: Scrollbar(
+                  controller: _scrollController,
+                  thumbVisibility: true,
+                  trackVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.only(right: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _fieldLabel(l10n.placeTitleLabel, colors, textTheme),
+                        TextFormField(
+                          controller: _titleController,
+                          enabled: !isSaving,
+                          textInputAction: TextInputAction.next,
+                          textAlignVertical: TextAlignVertical.center,
+                          style: textTheme.bodyLarge,
+                          decoration: _fieldDecoration(
+                            colors: colors,
+                            hint: l10n.placeTitleHint,
+                            textTheme: textTheme,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return l10n.placeTitleRequired;
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        _fieldLabel(
+                          l10n.placeDescriptionLabel,
+                          colors,
+                          textTheme,
+                        ),
+                        TextFormField(
+                          controller: _descriptionController,
+                          enabled: !isSaving,
+                          maxLines: 4,
+                          minLines: 3,
+                          textInputAction: TextInputAction.newline,
+                          textAlignVertical: TextAlignVertical.top,
+                          style: textTheme.bodyLarge,
+                          decoration: _fieldDecoration(
+                            colors: colors,
+                            hint: l10n.placeDescriptionHint,
+                            textTheme: textTheme,
+                            maxLines: 4,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _fieldLabel(
+                          l10n.placeTypesLabel,
+                          colors,
+                          textTheme,
+                          subtitle: l10n.placeTypesSubtitle,
+                        ),
+                        _typesField(isSaving: isSaving),
+                      ],
                     ),
                   ),
                 ),
-                Text(
-                  widget.isEditing
-                      ? l10n.editPlaceSheetTitle
-                      : l10n.createPlaceSheetTitle,
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                _fieldLabel(l10n.placeTitleLabel, colors, textTheme),
-                TextFormField(
-                  controller: _titleController,
-                  enabled: !isSaving,
-                  textInputAction: TextInputAction.next,
-                  textAlignVertical: TextAlignVertical.center,
-                  style: textTheme.bodyLarge,
-                  decoration: _fieldDecoration(
-                    colors: colors,
-                    hint: l10n.placeTitleHint,
-                    textTheme: textTheme,
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return l10n.placeTitleRequired;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                _fieldLabel(l10n.placeDescriptionLabel, colors, textTheme),
-                TextFormField(
-                  controller: _descriptionController,
-                  enabled: !isSaving,
-                  maxLines: 4,
-                  minLines: 3,
-                  textInputAction: TextInputAction.newline,
-                  textAlignVertical: TextAlignVertical.top,
-                  style: textTheme.bodyLarge,
-                  decoration: _fieldDecoration(
-                    colors: colors,
-                    hint: l10n.placeDescriptionHint,
-                    textTheme: textTheme,
-                    maxLines: 4,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                PrimaryButton(
-                  label: l10n.save,
-                  isLoading: isSaving,
-                  onPressed: _onSave,
-                ),
-                const SizedBox(height: 8),
-                TextButton(
-                  onPressed: isSaving ? null : () => Navigator.of(context).pop(),
-                  child: Text(l10n.cancel),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 16),
+              PrimaryButton(
+                label: l10n.save,
+                isLoading: isSaving,
+                onPressed: _onSave,
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: isSaving ? null : () => Navigator.of(context).pop(),
+                child: Text(l10n.cancel),
+              ),
+            ],
           ),
         ),
       ),
@@ -293,64 +431,69 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.isEditing) {
-      return BlocConsumer<MyPlacesBloc, MyPlacesState>(
-        listenWhen: (previous, current) =>
-            previous.placeSave != current.placeSave,
-        listener: (context, state) {
-          final save = state.placeSave;
-          final l10n = context.l10n;
-          if (save.isError) {
-            final code = save.errorCode;
-            final message = code.isNotEmpty
-                ? context.localizeError(code: code)
-                : l10n.placeUpdateError;
-            context.showSnackbar(message, isError: true);
-            context
-                .read<MyPlacesBloc>()
-                .add(const MyPlacesEvent.updatePlaceHandled());
-            return;
-          }
-          if (save.isData) {
-            context.showSnackbar(l10n.placeUpdateSuccess);
-            context
-                .read<MyPlacesBloc>()
-                .add(const MyPlacesEvent.updatePlaceHandled());
-            Navigator.of(context).pop();
-          }
-        },
-        buildWhen: (previous, current) =>
-            previous.placeSave.isLoading != current.placeSave.isLoading,
-        builder: (context, state) =>
-            _formBody(isSaving: state.placeSave.isLoading),
-      );
-    }
-
-    return BlocConsumer<MapBloc, MapState>(
-      listenWhen: (previous, current) =>
-          previous.placeSave != current.placeSave,
-      listener: (context, state) {
-        final save = state.placeSave;
-        final l10n = context.l10n;
-        if (save.isError) {
-          final code = save.errorCode;
-          final message = code.isNotEmpty
-              ? context.localizeError(code: code)
-              : l10n.mapPlaceSaveError;
-          context.showSnackbar(message, isError: true);
-          context.read<MapBloc>().add(const MapEvent.savePlaceHandled());
-          return;
-        }
-        if (save.isData) {
-          context.showSnackbar(l10n.mapPlaceSaveSuccess);
-          context.read<MapBloc>().add(const MapEvent.savePlaceHandled());
-          Navigator.of(context).pop();
-        }
-      },
-      buildWhen: (previous, current) =>
-          previous.placeSave.isLoading != current.placeSave.isLoading,
-      builder: (context, state) =>
-          _formBody(isSaving: state.placeSave.isLoading),
+    return BlocProvider.value(
+      value: _typesCubit,
+      child: widget.isEditing
+          ? BlocConsumer<MyPlacesBloc, MyPlacesState>(
+              listenWhen: (previous, current) =>
+                  previous.placeSave != current.placeSave,
+              listener: (context, state) {
+                final save = state.placeSave;
+                final l10n = context.l10n;
+                if (save.isError) {
+                  final code = save.errorCode;
+                  final message = code.isNotEmpty
+                      ? context.localizeError(code: code)
+                      : l10n.placeUpdateError;
+                  context.showSnackbar(message, isError: true);
+                  context.read<MyPlacesBloc>().add(
+                    const MyPlacesEvent.updatePlaceHandled(),
+                  );
+                  return;
+                }
+                if (save.isData) {
+                  context.showSnackbar(l10n.placeUpdateSuccess);
+                  context.read<MyPlacesBloc>().add(
+                    const MyPlacesEvent.updatePlaceHandled(),
+                  );
+                  Navigator.of(context).pop();
+                }
+              },
+              buildWhen: (previous, current) =>
+                  previous.placeSave.isLoading != current.placeSave.isLoading,
+              builder: (context, state) =>
+                  _formBody(isSaving: state.placeSave.isLoading),
+            )
+          : BlocConsumer<MapBloc, MapState>(
+              listenWhen: (previous, current) =>
+                  previous.placeSave != current.placeSave,
+              listener: (context, state) {
+                final save = state.placeSave;
+                final l10n = context.l10n;
+                if (save.isError) {
+                  final code = save.errorCode;
+                  final message = code.isNotEmpty
+                      ? context.localizeError(code: code)
+                      : l10n.mapPlaceSaveError;
+                  context.showSnackbar(message, isError: true);
+                  context.read<MapBloc>().add(
+                    const MapEvent.savePlaceHandled(),
+                  );
+                  return;
+                }
+                if (save.isData) {
+                  context.showSnackbar(l10n.mapPlaceSaveSuccess);
+                  context.read<MapBloc>().add(
+                    const MapEvent.savePlaceHandled(),
+                  );
+                  Navigator.of(context).pop();
+                }
+              },
+              buildWhen: (previous, current) =>
+                  previous.placeSave.isLoading != current.placeSave.isLoading,
+              builder: (context, state) =>
+                  _formBody(isSaving: state.placeSave.isLoading),
+            ),
     );
   }
 }

@@ -22,6 +22,7 @@ _Place _$PlaceFromJson(Map<String, dynamic> json) => _Place(
   reportThresholdAt: json['report_threshold_at'] == null
       ? null
       : DateTime.parse(json['report_threshold_at'] as String),
+  types: json['types'] == null ? const [] : placeTypesFromJson(json['types']),
 );
 
 Map<String, dynamic> _$PlaceToJson(_Place instance) => <String, dynamic>{
@@ -36,4 +37,5 @@ Map<String, dynamic> _$PlaceToJson(_Place instance) => <String, dynamic>{
   'is_hidden': instance.isHidden,
   'report_count': instance.reportCount,
   'report_threshold_at': instance.reportThresholdAt?.toIso8601String(),
+  'types': placeTypesToJson(instance.types),
 };

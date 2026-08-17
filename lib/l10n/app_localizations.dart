@@ -272,6 +272,264 @@ abstract class AppLocalizations {
   /// **'Escribe un título.'**
   String get placeTitleRequired;
 
+  /// No description provided for @placeTypesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get placeTypesLabel;
+
+  /// No description provided for @placeTypesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Ayuda a encontrar este lugar.'**
+  String get placeTypesSubtitle;
+
+  /// No description provided for @placeTypesSelect.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar categorías'**
+  String get placeTypesSelect;
+
+  /// No description provided for @placeTypesEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar categorías'**
+  String get placeTypesEdit;
+
+  /// No description provided for @placeTypesPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get placeTypesPickerTitle;
+
+  /// No description provided for @placeTypesPickerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes marcar más de una.'**
+  String get placeTypesPickerSubtitle;
+
+  /// No description provided for @placeTypesPickerDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get placeTypesPickerDone;
+
+  /// No description provided for @placeTypeRemoveSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {type}'**
+  String placeTypeRemoveSemantics(String type);
+
+  /// No description provided for @placeCategoryFood.
+  ///
+  /// In es, this message translates to:
+  /// **'🍽️ Comida'**
+  String get placeCategoryFood;
+
+  /// No description provided for @placeCategoryShopping.
+  ///
+  /// In es, this message translates to:
+  /// **'🛒 Compras'**
+  String get placeCategoryShopping;
+
+  /// No description provided for @placeCategoryServices.
+  ///
+  /// In es, this message translates to:
+  /// **'🛠️ Servicios'**
+  String get placeCategoryServices;
+
+  /// No description provided for @placeTypeRestaurant.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurante'**
+  String get placeTypeRestaurant;
+
+  /// No description provided for @placeTypeCafe.
+  ///
+  /// In es, this message translates to:
+  /// **'Cafetería'**
+  String get placeTypeCafe;
+
+  /// No description provided for @placeTypeFastFood.
+  ///
+  /// In es, this message translates to:
+  /// **'Comida rápida'**
+  String get placeTypeFastFood;
+
+  /// No description provided for @placeTypeBakery.
+  ///
+  /// In es, this message translates to:
+  /// **'Panadería y dulcería'**
+  String get placeTypeBakery;
+
+  /// No description provided for @placeTypeIceCream.
+  ///
+  /// In es, this message translates to:
+  /// **'Heladería'**
+  String get placeTypeIceCream;
+
+  /// No description provided for @placeTypeBar.
+  ///
+  /// In es, this message translates to:
+  /// **'Bar'**
+  String get placeTypeBar;
+
+  /// No description provided for @placeTypePreparedFood.
+  ///
+  /// In es, this message translates to:
+  /// **'Comida preparada'**
+  String get placeTypePreparedFood;
+
+  /// No description provided for @placeTypeMarket.
+  ///
+  /// In es, this message translates to:
+  /// **'Mercado'**
+  String get placeTypeMarket;
+
+  /// No description provided for @placeTypeFoodStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda de alimentos'**
+  String get placeTypeFoodStore;
+
+  /// No description provided for @placeTypeButcher.
+  ///
+  /// In es, this message translates to:
+  /// **'Carnicería'**
+  String get placeTypeButcher;
+
+  /// No description provided for @placeTypePersonalCare.
+  ///
+  /// In es, this message translates to:
+  /// **'Aseo y cuidado personal'**
+  String get placeTypePersonalCare;
+
+  /// No description provided for @placeTypePharmacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Farmacia'**
+  String get placeTypePharmacy;
+
+  /// No description provided for @placeTypeClothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Ropa y calzado'**
+  String get placeTypeClothing;
+
+  /// No description provided for @placeTypeElectronics.
+  ///
+  /// In es, this message translates to:
+  /// **'Electrónica'**
+  String get placeTypeElectronics;
+
+  /// No description provided for @placeTypeHardware.
+  ///
+  /// In es, this message translates to:
+  /// **'Ferretería'**
+  String get placeTypeHardware;
+
+  /// No description provided for @placeTypeHomeGoods.
+  ///
+  /// In es, this message translates to:
+  /// **'Hogar'**
+  String get placeTypeHomeGoods;
+
+  /// No description provided for @placeTypeGeneralStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda general'**
+  String get placeTypeGeneralStore;
+
+  /// No description provided for @placeTypeCrafts.
+  ///
+  /// In es, this message translates to:
+  /// **'Artesanía'**
+  String get placeTypeCrafts;
+
+  /// No description provided for @placeTypeBeauty.
+  ///
+  /// In es, this message translates to:
+  /// **'Belleza'**
+  String get placeTypeBeauty;
+
+  /// No description provided for @placeTypeRepairs.
+  ///
+  /// In es, this message translates to:
+  /// **'Reparaciones'**
+  String get placeTypeRepairs;
+
+  /// No description provided for @placeTypeTechServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios tecnológicos'**
+  String get placeTypeTechServices;
+
+  /// No description provided for @placeTypeAutomotive.
+  ///
+  /// In es, this message translates to:
+  /// **'Automotriz'**
+  String get placeTypeAutomotive;
+
+  /// No description provided for @placeTypeLaundry.
+  ///
+  /// In es, this message translates to:
+  /// **'Lavandería'**
+  String get placeTypeLaundry;
+
+  /// No description provided for @placeTypeTransport.
+  ///
+  /// In es, this message translates to:
+  /// **'Transporte'**
+  String get placeTypeTransport;
+
+  /// No description provided for @placeTypeProfessionalServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios profesionales'**
+  String get placeTypeProfessionalServices;
+
+  /// No description provided for @placeTypeOtherServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros servicios'**
+  String get placeTypeOtherServices;
+
+  /// No description provided for @placeTypeLodging.
+  ///
+  /// In es, this message translates to:
+  /// **'Alojamiento'**
+  String get placeTypeLodging;
+
+  /// No description provided for @mapTypeFilterTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar lugares por categoría'**
+  String get mapTypeFilterTooltip;
+
+  /// No description provided for @mapTypeFilterClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar selección'**
+  String get mapTypeFilterClear;
+
+  /// No description provided for @mapTypeFilterActiveSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtro de categoría activo'**
+  String get mapTypeFilterActiveSemantics;
+
+  /// No description provided for @mapTypeFilterSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar mapa'**
+  String get mapTypeFilterSheetTitle;
+
+  /// No description provided for @mapTypeFilterSheetSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una o más categorías. Toca de nuevo para quitar una.'**
+  String get mapTypeFilterSheetSubtitle;
+
   /// No description provided for @save.
   ///
   /// In es, this message translates to:

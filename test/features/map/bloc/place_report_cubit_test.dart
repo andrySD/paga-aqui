@@ -8,18 +8,17 @@ import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
 
 Place _place() => Place(
-      id: 'p1',
-      title: 'A',
-      description: '',
-      lat: 1,
-      lng: 2,
-      createdAt: DateTime.utc(2026, 1, 1),
-    );
+  id: 'p1',
+  title: 'A',
+  description: '',
+  lat: 1,
+  lng: 2,
+  createdAt: DateTime.utc(2026, 1, 1),
+);
 
 class _FakePlacesRepository implements PlacesRepository {
   int reportCalls = 0;
-  UnionState<Place> next =
-      UnionState.data(_place().copyWith(reportCount: 1));
+  UnionState<Place> next = UnionState.data(_place().copyWith(reportCount: 1));
   Completer<void>? gate;
 
   @override
@@ -35,12 +34,10 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<void> markRefreshHintSeen() async {}
 
   @override
-  Future<UnionState<List<Place>>> sync() async =>
-      const UnionState.empty();
+  Future<UnionState<List<Place>>> sync() async => const UnionState.empty();
 
   @override
-  Future<UnionState<List<Place>>> fetchAll() async =>
-      const UnionState.empty();
+  Future<UnionState<List<Place>>> fetchAll() async => const UnionState.empty();
 
   @override
   Future<UnionState<Place>> insert({
@@ -48,8 +45,8 @@ class _FakePlacesRepository implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
-  }) async =>
-      const UnionState.error(code: 'unused', message: '');
+    List<PlaceType> types = const [],
+  }) async => const UnionState.error(code: 'unused', message: '');
 
   @override
   Future<UnionState<Place>> update({
@@ -58,8 +55,8 @@ class _FakePlacesRepository implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
-  }) async =>
-      const UnionState.error(code: 'unused', message: '');
+    List<PlaceType> types = const [],
+  }) async => const UnionState.error(code: 'unused', message: '');
 
   @override
   Future<UnionState<Place>> hide(String id) async =>
@@ -109,10 +106,7 @@ void main() {
 
   test('report error preserves error code', () async {
     final repo = _FakePlacesRepository()
-      ..next = const UnionState.error(
-        code: 'already_reported',
-        message: 'dup',
-      );
+      ..next = const UnionState.error(code: 'already_reported', message: 'dup');
     final cubit = PlaceReportCubit(repo);
 
     await cubit.report('p1');

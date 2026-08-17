@@ -12,12 +12,10 @@ part 'my_places_event.dart';
 part 'my_places_state.dart';
 
 class MyPlacesBloc extends Bloc<MyPlacesEvent, MyPlacesState> {
-  MyPlacesBloc({
-    required PlacesRepository repository,
-    required String userId,
-  })  : _repository = repository,
-        _userId = userId,
-        super(const MyPlacesState()) {
+  MyPlacesBloc({required PlacesRepository repository, required String userId})
+    : _repository = repository,
+      _userId = userId,
+      super(const MyPlacesState()) {
     on<_MyPlacesEventStarted>(_onStarted);
     on<_MyPlacesEventRefreshRequested>(_onRefreshRequested);
     on<_MyPlacesEventSearchQueryChanged>(_onSearchQueryChanged);
@@ -92,7 +90,9 @@ class MyPlacesBloc extends Bloc<MyPlacesEvent, MyPlacesState> {
       state.copyWith(
         refresh: result.isEmpty
             ? const UnionState.empty()
-            : UnionState.data(_mineVisible(result.isData ? result.data : const [])),
+            : UnionState.data(
+                _mineVisible(result.isData ? result.data : const []),
+              ),
       ),
     );
   }
@@ -115,6 +115,7 @@ class MyPlacesBloc extends Bloc<MyPlacesEvent, MyPlacesState> {
       description: event.description,
       lat: event.lat,
       lng: event.lng,
+      types: event.types,
     );
     emit(state.copyWith(placeSave: result));
   }
@@ -180,9 +181,7 @@ class MyPlacesBloc extends Bloc<MyPlacesEvent, MyPlacesState> {
             if (p.id != place.id) p,
         ];
         final next = [...without, place];
-        emit(
-          _withPlaces(next).copyWith(load: UnionState.data(next)),
-        );
+        emit(_withPlaces(next).copyWith(load: UnionState.data(next)));
       },
       replaced: (places) {
         final next = _mineVisible(places);

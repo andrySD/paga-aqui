@@ -9,7 +9,7 @@ import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
 
 class _FakePlacesRepository implements PlacesRepository {
   _FakePlacesRepository({List<Place> cached = const []})
-      : cached = List<Place>.from(cached);
+    : cached = List<Place>.from(cached);
 
   List<Place> cached;
   final _changes = StreamController<PlacesChange>.broadcast();
@@ -46,8 +46,8 @@ class _FakePlacesRepository implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
-  }) async =>
-      const UnionState.error(code: 'unused', message: '');
+    List<PlaceType> types = const [],
+  }) async => const UnionState.error(code: 'unused', message: '');
 
   @override
   Future<UnionState<Place>> update({
@@ -56,6 +56,7 @@ class _FakePlacesRepository implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   }) async {
     if (updateShouldFail) {
       return const UnionState.error(code: 'networkFailed', message: 'x');
@@ -68,6 +69,7 @@ class _FakePlacesRepository implements PlacesRepository {
       lng: lng,
       createdAt: DateTime.utc(2026, 1, 1),
       createdBy: 'user-1',
+      types: types,
     );
     cached = [
       for (final p in cached)
@@ -107,17 +109,16 @@ Place _place({
   String description = '',
   String createdBy = 'user-1',
   bool isHidden = false,
-}) =>
-    Place(
-      id: id,
-      title: title,
-      description: description,
-      lat: 23,
-      lng: -82,
-      createdAt: DateTime.utc(2026, 1, 1),
-      createdBy: createdBy,
-      isHidden: isHidden,
-    );
+}) => Place(
+  id: id,
+  title: title,
+  description: description,
+  lat: 23,
+  lng: -82,
+  createdAt: DateTime.utc(2026, 1, 1),
+  createdBy: createdBy,
+  isHidden: isHidden,
+);
 
 void main() {
   test('started loads only mine and visible places', () async {
@@ -138,28 +139,30 @@ void main() {
     await bloc.close();
   });
 
-  test('searchQueryChanged filters title and description with contains',
-      () async {
-    final repo = _FakePlacesRepository(
-      cached: [
-        _place(id: '1', title: 'Andry Cafe', description: 'coffee'),
-        _place(id: '2', title: 'Other', description: 'dry season notes'),
-      ],
-    );
-    final bloc = MyPlacesBloc(repository: repo, userId: 'user-1')
-      ..add(const MyPlacesEvent.started());
-    await bloc.stream.firstWhere((s) => s.places.length == 2);
+  test(
+    'searchQueryChanged filters title and description with contains',
+    () async {
+      final repo = _FakePlacesRepository(
+        cached: [
+          _place(id: '1', title: 'Andry Cafe', description: 'coffee'),
+          _place(id: '2', title: 'Other', description: 'dry season notes'),
+        ],
+      );
+      final bloc = MyPlacesBloc(repository: repo, userId: 'user-1')
+        ..add(const MyPlacesEvent.started());
+      await bloc.stream.firstWhere((s) => s.places.length == 2);
 
-    bloc.add(const MyPlacesEvent.searchQueryChanged(query: 'dry'));
-    await bloc.stream.firstWhere((s) => s.query == 'dry');
+      bloc.add(const MyPlacesEvent.searchQueryChanged(query: 'dry'));
+      await bloc.stream.firstWhere((s) => s.query == 'dry');
 
-    expect(bloc.state.filteredPlaces.map((p) => p.id), ['1', '2']);
+      expect(bloc.state.filteredPlaces.map((p) => p.id), ['1', '2']);
 
-    bloc.add(const MyPlacesEvent.searchQueryChanged(query: 'Andry'));
-    await bloc.stream.firstWhere((s) => s.query == 'Andry');
-    expect(bloc.state.filteredPlaces.single.id, '1');
-    await bloc.close();
-  });
+      bloc.add(const MyPlacesEvent.searchQueryChanged(query: 'Andry'));
+      await bloc.stream.firstWhere((s) => s.query == 'Andry');
+      expect(bloc.state.filteredPlaces.single.id, '1');
+      await bloc.close();
+    },
+  );
 
   test('hidePlaceRequested soft-hides and removes from list', () async {
     final repo = _FakePlacesRepository(
@@ -197,6 +200,33 @@ void main() {
     await bloc.stream.firstWhere((s) => s.placeSave.isData);
 
     expect(bloc.state.places.single.title, 'New');
+    await bloc.close();
+  });
+
+  test('updatePlaceRequested forwards types onto the saved place', () async {
+    final repo = _FakePlacesRepository(
+      cached: [_place(id: '1', title: 'Old')],
+    );
+    final bloc = MyPlacesBloc(repository: repo, userId: 'user-1')
+      ..add(const MyPlacesEvent.started());
+    await bloc.stream.firstWhere((s) => s.places.length == 1);
+
+    bloc.add(
+      const MyPlacesEvent.updatePlaceRequested(
+        id: '1',
+        title: 'Old',
+        description: 'd',
+        lat: 23,
+        lng: -82,
+        types: [PlaceType.generalStore, PlaceType.cafe],
+      ),
+    );
+    await bloc.stream.firstWhere((s) => s.placeSave.isData);
+
+    expect(bloc.state.places.single.types, [
+      PlaceType.generalStore,
+      PlaceType.cafe,
+    ]);
     await bloc.close();
   });
 }

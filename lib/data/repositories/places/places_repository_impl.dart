@@ -78,6 +78,7 @@ class PlacesRepositoryImpl implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   }) async {
     try {
       final row = await _provider.insert(
@@ -85,6 +86,7 @@ class PlacesRepositoryImpl implements PlacesRepository {
         description: description,
         lat: lat,
         lng: lng,
+        types: types,
       );
       final place = Place.fromJson(row);
       await _localCache.upsert(place);
@@ -105,6 +107,7 @@ class PlacesRepositoryImpl implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   }) async {
     try {
       final row = await _provider.update(
@@ -113,6 +116,7 @@ class PlacesRepositoryImpl implements PlacesRepository {
         description: description,
         lat: lat,
         lng: lng,
+        types: types,
       );
       final place = Place.fromJson(row);
       await _localCache.upsert(place);

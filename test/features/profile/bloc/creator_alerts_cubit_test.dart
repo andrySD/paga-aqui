@@ -59,6 +59,7 @@ class _FakePlacesRepository implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   }) async =>
       const UnionState.error(code: 'unused', message: '');
 
@@ -69,6 +70,7 @@ class _FakePlacesRepository implements PlacesRepository {
     required String description,
     required double lat,
     required double lng,
+    List<PlaceType> types = const [],
   }) async =>
       const UnionState.error(code: 'unused', message: '');
 

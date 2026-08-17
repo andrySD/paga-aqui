@@ -1,4 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:paga_aqui/data/models/place/place_type.dart';
+
+export 'package:paga_aqui/data/models/place/place_type.dart';
 
 part 'place.freezed.dart';
 part 'place.g.dart';
@@ -19,6 +22,13 @@ abstract class Place with _$Place {
     @JsonKey(name: 'is_hidden') @Default(false) bool isHidden,
     @JsonKey(name: 'report_count') @Default(0) int reportCount,
     @JsonKey(name: 'report_threshold_at') DateTime? reportThresholdAt,
+    @JsonKey(
+      name: 'types',
+      fromJson: placeTypesFromJson,
+      toJson: placeTypesToJson,
+    )
+    @Default([])
+    List<PlaceType> types,
   }) = _Place;
 
   factory Place.fromJson(Map<String, dynamic> json) => _$PlaceFromJson(json);

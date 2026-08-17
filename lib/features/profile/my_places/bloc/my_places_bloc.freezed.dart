@@ -141,13 +141,13 @@ return placesChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshRequested,TResult Function( String query)?  searchQueryChanged,TResult Function( String id,  String title,  String description,  double lat,  double lng)?  updatePlaceRequested,TResult Function()?  updatePlaceHandled,TResult Function( String placeId)?  hidePlaceRequested,TResult Function()?  hidePlaceHandled,TResult Function( PlacesChange change)?  placesChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshRequested,TResult Function( String query)?  searchQueryChanged,TResult Function( String id,  String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  updatePlaceRequested,TResult Function()?  updatePlaceHandled,TResult Function( String placeId)?  hidePlaceRequested,TResult Function()?  hidePlaceHandled,TResult Function( PlacesChange change)?  placesChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MyPlacesEventStarted() when started != null:
 return started();case _MyPlacesEventRefreshRequested() when refreshRequested != null:
 return refreshRequested();case _MyPlacesEventSearchQueryChanged() when searchQueryChanged != null:
 return searchQueryChanged(_that.query);case _MyPlacesEventUpdatePlaceRequested() when updatePlaceRequested != null:
-return updatePlaceRequested(_that.id,_that.title,_that.description,_that.lat,_that.lng);case _MyPlacesEventUpdatePlaceHandled() when updatePlaceHandled != null:
+return updatePlaceRequested(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MyPlacesEventUpdatePlaceHandled() when updatePlaceHandled != null:
 return updatePlaceHandled();case _MyPlacesEventHidePlaceRequested() when hidePlaceRequested != null:
 return hidePlaceRequested(_that.placeId);case _MyPlacesEventHidePlaceHandled() when hidePlaceHandled != null:
 return hidePlaceHandled();case _MyPlacesEventPlacesChanged() when placesChanged != null:
@@ -169,13 +169,13 @@ return placesChanged(_that.change);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshRequested,required TResult Function( String query)  searchQueryChanged,required TResult Function( String id,  String title,  String description,  double lat,  double lng)  updatePlaceRequested,required TResult Function()  updatePlaceHandled,required TResult Function( String placeId)  hidePlaceRequested,required TResult Function()  hidePlaceHandled,required TResult Function( PlacesChange change)  placesChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshRequested,required TResult Function( String query)  searchQueryChanged,required TResult Function( String id,  String title,  String description,  double lat,  double lng,  List<PlaceType> types)  updatePlaceRequested,required TResult Function()  updatePlaceHandled,required TResult Function( String placeId)  hidePlaceRequested,required TResult Function()  hidePlaceHandled,required TResult Function( PlacesChange change)  placesChanged,}) {final _that = this;
 switch (_that) {
 case _MyPlacesEventStarted():
 return started();case _MyPlacesEventRefreshRequested():
 return refreshRequested();case _MyPlacesEventSearchQueryChanged():
 return searchQueryChanged(_that.query);case _MyPlacesEventUpdatePlaceRequested():
-return updatePlaceRequested(_that.id,_that.title,_that.description,_that.lat,_that.lng);case _MyPlacesEventUpdatePlaceHandled():
+return updatePlaceRequested(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MyPlacesEventUpdatePlaceHandled():
 return updatePlaceHandled();case _MyPlacesEventHidePlaceRequested():
 return hidePlaceRequested(_that.placeId);case _MyPlacesEventHidePlaceHandled():
 return hidePlaceHandled();case _MyPlacesEventPlacesChanged():
@@ -196,13 +196,13 @@ return placesChanged(_that.change);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshRequested,TResult? Function( String query)?  searchQueryChanged,TResult? Function( String id,  String title,  String description,  double lat,  double lng)?  updatePlaceRequested,TResult? Function()?  updatePlaceHandled,TResult? Function( String placeId)?  hidePlaceRequested,TResult? Function()?  hidePlaceHandled,TResult? Function( PlacesChange change)?  placesChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshRequested,TResult? Function( String query)?  searchQueryChanged,TResult? Function( String id,  String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  updatePlaceRequested,TResult? Function()?  updatePlaceHandled,TResult? Function( String placeId)?  hidePlaceRequested,TResult? Function()?  hidePlaceHandled,TResult? Function( PlacesChange change)?  placesChanged,}) {final _that = this;
 switch (_that) {
 case _MyPlacesEventStarted() when started != null:
 return started();case _MyPlacesEventRefreshRequested() when refreshRequested != null:
 return refreshRequested();case _MyPlacesEventSearchQueryChanged() when searchQueryChanged != null:
 return searchQueryChanged(_that.query);case _MyPlacesEventUpdatePlaceRequested() when updatePlaceRequested != null:
-return updatePlaceRequested(_that.id,_that.title,_that.description,_that.lat,_that.lng);case _MyPlacesEventUpdatePlaceHandled() when updatePlaceHandled != null:
+return updatePlaceRequested(_that.id,_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MyPlacesEventUpdatePlaceHandled() when updatePlaceHandled != null:
 return updatePlaceHandled();case _MyPlacesEventHidePlaceRequested() when hidePlaceRequested != null:
 return hidePlaceRequested(_that.placeId);case _MyPlacesEventHidePlaceHandled() when hidePlaceHandled != null:
 return hidePlaceHandled();case _MyPlacesEventPlacesChanged() when placesChanged != null:
@@ -348,7 +348,7 @@ as String,
 
 
 class _MyPlacesEventUpdatePlaceRequested implements MyPlacesEvent {
-  const _MyPlacesEventUpdatePlaceRequested({required this.id, required this.title, required this.description, required this.lat, required this.lng});
+  const _MyPlacesEventUpdatePlaceRequested({required this.id, required this.title, required this.description, required this.lat, required this.lng,  List<PlaceType> types = const []}): _types = types;
   
 
  final  String id;
@@ -356,6 +356,13 @@ class _MyPlacesEventUpdatePlaceRequested implements MyPlacesEvent {
  final  String description;
  final  double lat;
  final  double lng;
+ final  List<PlaceType> _types;
+@JsonKey() List<PlaceType> get types {
+  if (_types is EqualUnmodifiableListView) return _types;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_types);
+}
+
 
 /// Create a copy of MyPlacesEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -367,16 +374,16 @@ _$MyPlacesEventUpdatePlaceRequestedCopyWith<_MyPlacesEventUpdatePlaceRequested> 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MyPlacesEventUpdatePlaceRequested&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MyPlacesEventUpdatePlaceRequested&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng)&&const DeepCollectionEquality().equals(other._types, _types));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,description,lat,lng);
+int get hashCode => Object.hash(runtimeType,id,title,description,lat,lng,const DeepCollectionEquality().hash(_types));
 
 @override
 String toString() {
-  return 'MyPlacesEvent.updatePlaceRequested(id: $id, title: $title, description: $description, lat: $lat, lng: $lng)';
+  return 'MyPlacesEvent.updatePlaceRequested(id: $id, title: $title, description: $description, lat: $lat, lng: $lng, types: $types)';
 }
 
 
@@ -387,7 +394,7 @@ abstract mixin class _$MyPlacesEventUpdatePlaceRequestedCopyWith<$Res> implement
   factory _$MyPlacesEventUpdatePlaceRequestedCopyWith(_MyPlacesEventUpdatePlaceRequested value, $Res Function(_MyPlacesEventUpdatePlaceRequested) _then) = __$MyPlacesEventUpdatePlaceRequestedCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String description, double lat, double lng
+ String id, String title, String description, double lat, double lng, List<PlaceType> types
 });
 
 
@@ -404,14 +411,15 @@ class __$MyPlacesEventUpdatePlaceRequestedCopyWithImpl<$Res>
 
 /// Create a copy of MyPlacesEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? lat = null,Object? lng = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? lat = null,Object? lng = null,Object? types = null,}) {
   return _then(_MyPlacesEventUpdatePlaceRequested(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String,lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
 as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
-as double,
+as double,types: null == types ? _self._types : types // ignore: cast_nullable_to_non_nullable
+as List<PlaceType>,
   ));
 }
 
