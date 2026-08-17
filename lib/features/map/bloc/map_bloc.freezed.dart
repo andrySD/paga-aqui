@@ -56,7 +56,7 @@ extension MapEventPatterns on MapEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _MapEventStarted value)?  started,TResult Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult Function( _MapEventMapReady value)?  mapReady,TResult Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult Function( _MapEventTypeFilterChanged value)?  typeFilterChanged,TResult Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult Function( _MapEventPlacesChanged value)?  placesChanged,TResult Function( _MapEventMarkerSelected value)?  markerSelected,TResult Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult Function( _MapEventFocusPlaceRequested value)?  focusPlaceRequested,TResult Function( _MapEventRetryPressed value)?  retryPressed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _MapEventStarted value)?  started,TResult Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult Function( _MapEventMapReady value)?  mapReady,TResult Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult Function( _MapEventTypeFilterToggled value)?  typeFilterToggled,TResult Function( _MapEventTypeFilterCleared value)?  typeFilterCleared,TResult Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult Function( _MapEventPlacesChanged value)?  placesChanged,TResult Function( _MapEventMarkerSelected value)?  markerSelected,TResult Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult Function( _MapEventFocusPlaceRequested value)?  focusPlaceRequested,TResult Function( _MapEventRetryPressed value)?  retryPressed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
@@ -65,8 +65,9 @@ return placesRefreshRequested(_that);case _MapEventPlacesRefreshHintDismissed() 
 return placesRefreshHintDismissed(_that);case _MapEventMapReady() when mapReady != null:
 return mapReady(_that);case _MapEventMapErrorReported() when mapErrorReported != null:
 return mapErrorReported(_that);case _MapEventSavePlaceRequested() when savePlaceRequested != null:
-return savePlaceRequested(_that);case _MapEventTypeFilterChanged() when typeFilterChanged != null:
-return typeFilterChanged(_that);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
+return savePlaceRequested(_that);case _MapEventTypeFilterToggled() when typeFilterToggled != null:
+return typeFilterToggled(_that);case _MapEventTypeFilterCleared() when typeFilterCleared != null:
+return typeFilterCleared(_that);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
 return savePlaceHandled(_that);case _MapEventPlacesChanged() when placesChanged != null:
 return placesChanged(_that);case _MapEventMarkerSelected() when markerSelected != null:
 return markerSelected(_that);case _MapEventMarkerSelectionCleared() when markerSelectionCleared != null:
@@ -90,7 +91,7 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _MapEventStarted value)  started,required TResult Function( _MapEventPlacesRefreshRequested value)  placesRefreshRequested,required TResult Function( _MapEventPlacesRefreshHintDismissed value)  placesRefreshHintDismissed,required TResult Function( _MapEventMapReady value)  mapReady,required TResult Function( _MapEventMapErrorReported value)  mapErrorReported,required TResult Function( _MapEventSavePlaceRequested value)  savePlaceRequested,required TResult Function( _MapEventTypeFilterChanged value)  typeFilterChanged,required TResult Function( _MapEventSavePlaceHandled value)  savePlaceHandled,required TResult Function( _MapEventPlacesChanged value)  placesChanged,required TResult Function( _MapEventMarkerSelected value)  markerSelected,required TResult Function( _MapEventMarkerSelectionCleared value)  markerSelectionCleared,required TResult Function( _MapEventFocusPlaceRequested value)  focusPlaceRequested,required TResult Function( _MapEventRetryPressed value)  retryPressed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _MapEventStarted value)  started,required TResult Function( _MapEventPlacesRefreshRequested value)  placesRefreshRequested,required TResult Function( _MapEventPlacesRefreshHintDismissed value)  placesRefreshHintDismissed,required TResult Function( _MapEventMapReady value)  mapReady,required TResult Function( _MapEventMapErrorReported value)  mapErrorReported,required TResult Function( _MapEventSavePlaceRequested value)  savePlaceRequested,required TResult Function( _MapEventTypeFilterToggled value)  typeFilterToggled,required TResult Function( _MapEventTypeFilterCleared value)  typeFilterCleared,required TResult Function( _MapEventSavePlaceHandled value)  savePlaceHandled,required TResult Function( _MapEventPlacesChanged value)  placesChanged,required TResult Function( _MapEventMarkerSelected value)  markerSelected,required TResult Function( _MapEventMarkerSelectionCleared value)  markerSelectionCleared,required TResult Function( _MapEventFocusPlaceRequested value)  focusPlaceRequested,required TResult Function( _MapEventRetryPressed value)  retryPressed,}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted():
@@ -99,8 +100,9 @@ return placesRefreshRequested(_that);case _MapEventPlacesRefreshHintDismissed():
 return placesRefreshHintDismissed(_that);case _MapEventMapReady():
 return mapReady(_that);case _MapEventMapErrorReported():
 return mapErrorReported(_that);case _MapEventSavePlaceRequested():
-return savePlaceRequested(_that);case _MapEventTypeFilterChanged():
-return typeFilterChanged(_that);case _MapEventSavePlaceHandled():
+return savePlaceRequested(_that);case _MapEventTypeFilterToggled():
+return typeFilterToggled(_that);case _MapEventTypeFilterCleared():
+return typeFilterCleared(_that);case _MapEventSavePlaceHandled():
 return savePlaceHandled(_that);case _MapEventPlacesChanged():
 return placesChanged(_that);case _MapEventMarkerSelected():
 return markerSelected(_that);case _MapEventMarkerSelectionCleared():
@@ -123,7 +125,7 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _MapEventStarted value)?  started,TResult? Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult? Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult? Function( _MapEventMapReady value)?  mapReady,TResult? Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult? Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult? Function( _MapEventTypeFilterChanged value)?  typeFilterChanged,TResult? Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult? Function( _MapEventPlacesChanged value)?  placesChanged,TResult? Function( _MapEventMarkerSelected value)?  markerSelected,TResult? Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult? Function( _MapEventFocusPlaceRequested value)?  focusPlaceRequested,TResult? Function( _MapEventRetryPressed value)?  retryPressed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _MapEventStarted value)?  started,TResult? Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult? Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult? Function( _MapEventMapReady value)?  mapReady,TResult? Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult? Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult? Function( _MapEventTypeFilterToggled value)?  typeFilterToggled,TResult? Function( _MapEventTypeFilterCleared value)?  typeFilterCleared,TResult? Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult? Function( _MapEventPlacesChanged value)?  placesChanged,TResult? Function( _MapEventMarkerSelected value)?  markerSelected,TResult? Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult? Function( _MapEventFocusPlaceRequested value)?  focusPlaceRequested,TResult? Function( _MapEventRetryPressed value)?  retryPressed,}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
@@ -132,8 +134,9 @@ return placesRefreshRequested(_that);case _MapEventPlacesRefreshHintDismissed() 
 return placesRefreshHintDismissed(_that);case _MapEventMapReady() when mapReady != null:
 return mapReady(_that);case _MapEventMapErrorReported() when mapErrorReported != null:
 return mapErrorReported(_that);case _MapEventSavePlaceRequested() when savePlaceRequested != null:
-return savePlaceRequested(_that);case _MapEventTypeFilterChanged() when typeFilterChanged != null:
-return typeFilterChanged(_that);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
+return savePlaceRequested(_that);case _MapEventTypeFilterToggled() when typeFilterToggled != null:
+return typeFilterToggled(_that);case _MapEventTypeFilterCleared() when typeFilterCleared != null:
+return typeFilterCleared(_that);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
 return savePlaceHandled(_that);case _MapEventPlacesChanged() when placesChanged != null:
 return placesChanged(_that);case _MapEventMarkerSelected() when markerSelected != null:
 return markerSelected(_that);case _MapEventMarkerSelectionCleared() when markerSelectionCleared != null:
@@ -156,7 +159,7 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  placesRefreshRequested,TResult Function()?  placesRefreshHintDismissed,TResult Function()?  mapReady,TResult Function( String code,  String message)?  mapErrorReported,TResult Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  savePlaceRequested,TResult Function( PlaceType? type)?  typeFilterChanged,TResult Function()?  savePlaceHandled,TResult Function( PlacesChange change)?  placesChanged,TResult Function( String placeId)?  markerSelected,TResult Function()?  markerSelectionCleared,TResult Function( String placeId)?  focusPlaceRequested,TResult Function()?  retryPressed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  placesRefreshRequested,TResult Function()?  placesRefreshHintDismissed,TResult Function()?  mapReady,TResult Function( String code,  String message)?  mapErrorReported,TResult Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  savePlaceRequested,TResult Function( PlaceType type)?  typeFilterToggled,TResult Function()?  typeFilterCleared,TResult Function()?  savePlaceHandled,TResult Function( PlacesChange change)?  placesChanged,TResult Function( String placeId)?  markerSelected,TResult Function()?  markerSelectionCleared,TResult Function( String placeId)?  focusPlaceRequested,TResult Function()?  retryPressed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
 return started();case _MapEventPlacesRefreshRequested() when placesRefreshRequested != null:
@@ -164,8 +167,9 @@ return placesRefreshRequested();case _MapEventPlacesRefreshHintDismissed() when 
 return placesRefreshHintDismissed();case _MapEventMapReady() when mapReady != null:
 return mapReady();case _MapEventMapErrorReported() when mapErrorReported != null:
 return mapErrorReported(_that.code,_that.message);case _MapEventSavePlaceRequested() when savePlaceRequested != null:
-return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MapEventTypeFilterChanged() when typeFilterChanged != null:
-return typeFilterChanged(_that.type);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
+return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MapEventTypeFilterToggled() when typeFilterToggled != null:
+return typeFilterToggled(_that.type);case _MapEventTypeFilterCleared() when typeFilterCleared != null:
+return typeFilterCleared();case _MapEventSavePlaceHandled() when savePlaceHandled != null:
 return savePlaceHandled();case _MapEventPlacesChanged() when placesChanged != null:
 return placesChanged(_that.change);case _MapEventMarkerSelected() when markerSelected != null:
 return markerSelected(_that.placeId);case _MapEventMarkerSelectionCleared() when markerSelectionCleared != null:
@@ -189,7 +193,7 @@ return retryPressed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  placesRefreshRequested,required TResult Function()  placesRefreshHintDismissed,required TResult Function()  mapReady,required TResult Function( String code,  String message)  mapErrorReported,required TResult Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)  savePlaceRequested,required TResult Function( PlaceType? type)  typeFilterChanged,required TResult Function()  savePlaceHandled,required TResult Function( PlacesChange change)  placesChanged,required TResult Function( String placeId)  markerSelected,required TResult Function()  markerSelectionCleared,required TResult Function( String placeId)  focusPlaceRequested,required TResult Function()  retryPressed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  placesRefreshRequested,required TResult Function()  placesRefreshHintDismissed,required TResult Function()  mapReady,required TResult Function( String code,  String message)  mapErrorReported,required TResult Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)  savePlaceRequested,required TResult Function( PlaceType type)  typeFilterToggled,required TResult Function()  typeFilterCleared,required TResult Function()  savePlaceHandled,required TResult Function( PlacesChange change)  placesChanged,required TResult Function( String placeId)  markerSelected,required TResult Function()  markerSelectionCleared,required TResult Function( String placeId)  focusPlaceRequested,required TResult Function()  retryPressed,}) {final _that = this;
 switch (_that) {
 case _MapEventStarted():
 return started();case _MapEventPlacesRefreshRequested():
@@ -197,8 +201,9 @@ return placesRefreshRequested();case _MapEventPlacesRefreshHintDismissed():
 return placesRefreshHintDismissed();case _MapEventMapReady():
 return mapReady();case _MapEventMapErrorReported():
 return mapErrorReported(_that.code,_that.message);case _MapEventSavePlaceRequested():
-return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MapEventTypeFilterChanged():
-return typeFilterChanged(_that.type);case _MapEventSavePlaceHandled():
+return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MapEventTypeFilterToggled():
+return typeFilterToggled(_that.type);case _MapEventTypeFilterCleared():
+return typeFilterCleared();case _MapEventSavePlaceHandled():
 return savePlaceHandled();case _MapEventPlacesChanged():
 return placesChanged(_that.change);case _MapEventMarkerSelected():
 return markerSelected(_that.placeId);case _MapEventMarkerSelectionCleared():
@@ -221,7 +226,7 @@ return retryPressed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  placesRefreshRequested,TResult? Function()?  placesRefreshHintDismissed,TResult? Function()?  mapReady,TResult? Function( String code,  String message)?  mapErrorReported,TResult? Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  savePlaceRequested,TResult? Function( PlaceType? type)?  typeFilterChanged,TResult? Function()?  savePlaceHandled,TResult? Function( PlacesChange change)?  placesChanged,TResult? Function( String placeId)?  markerSelected,TResult? Function()?  markerSelectionCleared,TResult? Function( String placeId)?  focusPlaceRequested,TResult? Function()?  retryPressed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  placesRefreshRequested,TResult? Function()?  placesRefreshHintDismissed,TResult? Function()?  mapReady,TResult? Function( String code,  String message)?  mapErrorReported,TResult? Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  savePlaceRequested,TResult? Function( PlaceType type)?  typeFilterToggled,TResult? Function()?  typeFilterCleared,TResult? Function()?  savePlaceHandled,TResult? Function( PlacesChange change)?  placesChanged,TResult? Function( String placeId)?  markerSelected,TResult? Function()?  markerSelectionCleared,TResult? Function( String placeId)?  focusPlaceRequested,TResult? Function()?  retryPressed,}) {final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
 return started();case _MapEventPlacesRefreshRequested() when placesRefreshRequested != null:
@@ -229,8 +234,9 @@ return placesRefreshRequested();case _MapEventPlacesRefreshHintDismissed() when 
 return placesRefreshHintDismissed();case _MapEventMapReady() when mapReady != null:
 return mapReady();case _MapEventMapErrorReported() when mapErrorReported != null:
 return mapErrorReported(_that.code,_that.message);case _MapEventSavePlaceRequested() when savePlaceRequested != null:
-return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MapEventTypeFilterChanged() when typeFilterChanged != null:
-return typeFilterChanged(_that.type);case _MapEventSavePlaceHandled() when savePlaceHandled != null:
+return savePlaceRequested(_that.title,_that.description,_that.lat,_that.lng,_that.types);case _MapEventTypeFilterToggled() when typeFilterToggled != null:
+return typeFilterToggled(_that.type);case _MapEventTypeFilterCleared() when typeFilterCleared != null:
+return typeFilterCleared();case _MapEventSavePlaceHandled() when savePlaceHandled != null:
 return savePlaceHandled();case _MapEventPlacesChanged() when placesChanged != null:
 return placesChanged(_that.change);case _MapEventMarkerSelected() when markerSelected != null:
 return markerSelected(_that.placeId);case _MapEventMarkerSelectionCleared() when markerSelectionCleared != null:
@@ -523,23 +529,23 @@ as List<PlaceType>,
 /// @nodoc
 
 
-class _MapEventTypeFilterChanged implements MapEvent {
-  const _MapEventTypeFilterChanged({this.type});
+class _MapEventTypeFilterToggled implements MapEvent {
+  const _MapEventTypeFilterToggled({required this.type});
   
 
- final  PlaceType? type;
+ final  PlaceType type;
 
 /// Create a copy of MapEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$MapEventTypeFilterChangedCopyWith<_MapEventTypeFilterChanged> get copyWith => __$MapEventTypeFilterChangedCopyWithImpl<_MapEventTypeFilterChanged>(this, _$identity);
+_$MapEventTypeFilterToggledCopyWith<_MapEventTypeFilterToggled> get copyWith => __$MapEventTypeFilterToggledCopyWithImpl<_MapEventTypeFilterToggled>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapEventTypeFilterChanged&&(identical(other.type, type) || other.type == type));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapEventTypeFilterToggled&&(identical(other.type, type) || other.type == type));
 }
 
 
@@ -548,18 +554,18 @@ int get hashCode => Object.hash(runtimeType,type);
 
 @override
 String toString() {
-  return 'MapEvent.typeFilterChanged(type: $type)';
+  return 'MapEvent.typeFilterToggled(type: $type)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$MapEventTypeFilterChangedCopyWith<$Res> implements $MapEventCopyWith<$Res> {
-  factory _$MapEventTypeFilterChangedCopyWith(_MapEventTypeFilterChanged value, $Res Function(_MapEventTypeFilterChanged) _then) = __$MapEventTypeFilterChangedCopyWithImpl;
+abstract mixin class _$MapEventTypeFilterToggledCopyWith<$Res> implements $MapEventCopyWith<$Res> {
+  factory _$MapEventTypeFilterToggledCopyWith(_MapEventTypeFilterToggled value, $Res Function(_MapEventTypeFilterToggled) _then) = __$MapEventTypeFilterToggledCopyWithImpl;
 @useResult
 $Res call({
- PlaceType? type
+ PlaceType type
 });
 
 
@@ -567,24 +573,56 @@ $Res call({
 
 }
 /// @nodoc
-class __$MapEventTypeFilterChangedCopyWithImpl<$Res>
-    implements _$MapEventTypeFilterChangedCopyWith<$Res> {
-  __$MapEventTypeFilterChangedCopyWithImpl(this._self, this._then);
+class __$MapEventTypeFilterToggledCopyWithImpl<$Res>
+    implements _$MapEventTypeFilterToggledCopyWith<$Res> {
+  __$MapEventTypeFilterToggledCopyWithImpl(this._self, this._then);
 
-  final _MapEventTypeFilterChanged _self;
-  final $Res Function(_MapEventTypeFilterChanged) _then;
+  final _MapEventTypeFilterToggled _self;
+  final $Res Function(_MapEventTypeFilterToggled) _then;
 
 /// Create a copy of MapEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? type = freezed,}) {
-  return _then(_MapEventTypeFilterChanged(
-type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as PlaceType?,
+@pragma('vm:prefer-inline') $Res call({Object? type = null,}) {
+  return _then(_MapEventTypeFilterToggled(
+type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as PlaceType,
   ));
 }
 
 
 }
+
+/// @nodoc
+
+
+class _MapEventTypeFilterCleared implements MapEvent {
+  const _MapEventTypeFilterCleared();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapEventTypeFilterCleared);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'MapEvent.typeFilterCleared()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 
@@ -894,7 +932,7 @@ mixin _$MapState {
 
  List<Place> get places; UnionState<List<Place>> get placesLoad; UnionState<List<Place>> get placesRefresh; UnionState<Place> get placeSave; bool get mapReady; bool get basemapLoading; bool get basemapError; String get basemapErrorCode; bool get showPlacesRefreshHint; String? get selectedPlaceId;/// When true, MapPage should center the camera on [selectedPlace] without
 /// opening the details dialog (e.g. favorite → map navigation).
- bool get centerOnSelection; PlaceType? get typeFilter; PlaceMapPatch? get lastPatch;
+ bool get centerOnSelection; List<PlaceType> get typeFilter; PlaceMapPatch? get lastPatch;
 /// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -905,12 +943,12 @@ $MapStateCopyWith<MapState> get copyWith => _$MapStateCopyWithImpl<MapState>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapState&&const DeepCollectionEquality().equals(other.places, places)&&(identical(other.placesLoad, placesLoad) || other.placesLoad == placesLoad)&&(identical(other.placesRefresh, placesRefresh) || other.placesRefresh == placesRefresh)&&(identical(other.placeSave, placeSave) || other.placeSave == placeSave)&&(identical(other.mapReady, mapReady) || other.mapReady == mapReady)&&(identical(other.basemapLoading, basemapLoading) || other.basemapLoading == basemapLoading)&&(identical(other.basemapError, basemapError) || other.basemapError == basemapError)&&(identical(other.basemapErrorCode, basemapErrorCode) || other.basemapErrorCode == basemapErrorCode)&&(identical(other.showPlacesRefreshHint, showPlacesRefreshHint) || other.showPlacesRefreshHint == showPlacesRefreshHint)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId)&&(identical(other.centerOnSelection, centerOnSelection) || other.centerOnSelection == centerOnSelection)&&(identical(other.typeFilter, typeFilter) || other.typeFilter == typeFilter)&&(identical(other.lastPatch, lastPatch) || other.lastPatch == lastPatch));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapState&&const DeepCollectionEquality().equals(other.places, places)&&(identical(other.placesLoad, placesLoad) || other.placesLoad == placesLoad)&&(identical(other.placesRefresh, placesRefresh) || other.placesRefresh == placesRefresh)&&(identical(other.placeSave, placeSave) || other.placeSave == placeSave)&&(identical(other.mapReady, mapReady) || other.mapReady == mapReady)&&(identical(other.basemapLoading, basemapLoading) || other.basemapLoading == basemapLoading)&&(identical(other.basemapError, basemapError) || other.basemapError == basemapError)&&(identical(other.basemapErrorCode, basemapErrorCode) || other.basemapErrorCode == basemapErrorCode)&&(identical(other.showPlacesRefreshHint, showPlacesRefreshHint) || other.showPlacesRefreshHint == showPlacesRefreshHint)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId)&&(identical(other.centerOnSelection, centerOnSelection) || other.centerOnSelection == centerOnSelection)&&const DeepCollectionEquality().equals(other.typeFilter, typeFilter)&&(identical(other.lastPatch, lastPatch) || other.lastPatch == lastPatch));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(places),placesLoad,placesRefresh,placeSave,mapReady,basemapLoading,basemapError,basemapErrorCode,showPlacesRefreshHint,selectedPlaceId,centerOnSelection,typeFilter,lastPatch);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(places),placesLoad,placesRefresh,placeSave,mapReady,basemapLoading,basemapError,basemapErrorCode,showPlacesRefreshHint,selectedPlaceId,centerOnSelection,const DeepCollectionEquality().hash(typeFilter),lastPatch);
 
 @override
 String toString() {
@@ -925,7 +963,7 @@ abstract mixin class $MapStateCopyWith<$Res>  {
   factory $MapStateCopyWith(MapState value, $Res Function(MapState) _then) = _$MapStateCopyWithImpl;
 @useResult
 $Res call({
- List<Place> places, UnionState<List<Place>> placesLoad, UnionState<List<Place>> placesRefresh, UnionState<Place> placeSave, bool mapReady, bool basemapLoading, bool basemapError, String basemapErrorCode, bool showPlacesRefreshHint, String? selectedPlaceId, bool centerOnSelection, PlaceType? typeFilter, PlaceMapPatch? lastPatch
+ List<Place> places, UnionState<List<Place>> placesLoad, UnionState<List<Place>> placesRefresh, UnionState<Place> placeSave, bool mapReady, bool basemapLoading, bool basemapError, String basemapErrorCode, bool showPlacesRefreshHint, String? selectedPlaceId, bool centerOnSelection, List<PlaceType> typeFilter, PlaceMapPatch? lastPatch
 });
 
 
@@ -942,7 +980,7 @@ class _$MapStateCopyWithImpl<$Res>
 
 /// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? placesLoad = null,Object? placesRefresh = null,Object? placeSave = null,Object? mapReady = null,Object? basemapLoading = null,Object? basemapError = null,Object? basemapErrorCode = null,Object? showPlacesRefreshHint = null,Object? selectedPlaceId = freezed,Object? centerOnSelection = null,Object? typeFilter = freezed,Object? lastPatch = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? placesLoad = null,Object? placesRefresh = null,Object? placeSave = null,Object? mapReady = null,Object? basemapLoading = null,Object? basemapError = null,Object? basemapErrorCode = null,Object? showPlacesRefreshHint = null,Object? selectedPlaceId = freezed,Object? centerOnSelection = null,Object? typeFilter = null,Object? lastPatch = freezed,}) {
   return _then(MapState(
 places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
 as List<Place>,placesLoad: null == placesLoad ? _self.placesLoad : placesLoad // ignore: cast_nullable_to_non_nullable
@@ -955,8 +993,8 @@ as bool,basemapErrorCode: null == basemapErrorCode ? _self.basemapErrorCode : ba
 as String,showPlacesRefreshHint: null == showPlacesRefreshHint ? _self.showPlacesRefreshHint : showPlacesRefreshHint // ignore: cast_nullable_to_non_nullable
 as bool,selectedPlaceId: freezed == selectedPlaceId ? _self.selectedPlaceId : selectedPlaceId // ignore: cast_nullable_to_non_nullable
 as String?,centerOnSelection: null == centerOnSelection ? _self.centerOnSelection : centerOnSelection // ignore: cast_nullable_to_non_nullable
-as bool,typeFilter: freezed == typeFilter ? _self.typeFilter : typeFilter // ignore: cast_nullable_to_non_nullable
-as PlaceType?,lastPatch: freezed == lastPatch ? _self.lastPatch : lastPatch // ignore: cast_nullable_to_non_nullable
+as bool,typeFilter: null == typeFilter ? _self.typeFilter : typeFilter // ignore: cast_nullable_to_non_nullable
+as List<PlaceType>,lastPatch: freezed == lastPatch ? _self.lastPatch : lastPatch // ignore: cast_nullable_to_non_nullable
 as PlaceMapPatch?,
   ));
 }
@@ -1081,7 +1119,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId,  bool centerOnSelection,  PlaceType? typeFilter,  PlaceMapPatch? lastPatch)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId,  bool centerOnSelection,  List<PlaceType> typeFilter,  PlaceMapPatch? lastPatch)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapState() when $default != null:
 return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.showPlacesRefreshHint,_that.selectedPlaceId,_that.centerOnSelection,_that.typeFilter,_that.lastPatch);case _:
@@ -1102,7 +1140,7 @@ return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSav
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId,  bool centerOnSelection,  PlaceType? typeFilter,  PlaceMapPatch? lastPatch)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId,  bool centerOnSelection,  List<PlaceType> typeFilter,  PlaceMapPatch? lastPatch)  $default,) {final _that = this;
 switch (_that) {
 case _MapState():
 return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.showPlacesRefreshHint,_that.selectedPlaceId,_that.centerOnSelection,_that.typeFilter,_that.lastPatch);case _:
@@ -1122,7 +1160,7 @@ return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSav
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId,  bool centerOnSelection,  PlaceType? typeFilter,  PlaceMapPatch? lastPatch)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Place> places,  UnionState<List<Place>> placesLoad,  UnionState<List<Place>> placesRefresh,  UnionState<Place> placeSave,  bool mapReady,  bool basemapLoading,  bool basemapError,  String basemapErrorCode,  bool showPlacesRefreshHint,  String? selectedPlaceId,  bool centerOnSelection,  List<PlaceType> typeFilter,  PlaceMapPatch? lastPatch)?  $default,) {final _that = this;
 switch (_that) {
 case _MapState() when $default != null:
 return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSave,_that.mapReady,_that.basemapLoading,_that.basemapError,_that.basemapErrorCode,_that.showPlacesRefreshHint,_that.selectedPlaceId,_that.centerOnSelection,_that.typeFilter,_that.lastPatch);case _:
@@ -1137,7 +1175,7 @@ return $default(_that.places,_that.placesLoad,_that.placesRefresh,_that.placeSav
 
 
 class _MapState extends MapState {
-  const _MapState({ List<Place> places = const [], this.placesLoad = const UnionState<List<Place>>.initial(), this.placesRefresh = const UnionState<List<Place>>.initial(), this.placeSave = const UnionState<Place>.initial(), this.mapReady = false, this.basemapLoading = false, this.basemapError = false, this.basemapErrorCode = 'mapTileLoadError', this.showPlacesRefreshHint = false, this.selectedPlaceId, this.centerOnSelection = false, this.typeFilter, this.lastPatch}): _places = places,super._();
+  const _MapState({ List<Place> places = const [], this.placesLoad = const UnionState<List<Place>>.initial(), this.placesRefresh = const UnionState<List<Place>>.initial(), this.placeSave = const UnionState<Place>.initial(), this.mapReady = false, this.basemapLoading = false, this.basemapError = false, this.basemapErrorCode = 'mapTileLoadError', this.showPlacesRefreshHint = false, this.selectedPlaceId, this.centerOnSelection = false,  List<PlaceType> typeFilter = const [], this.lastPatch}): _places = places,_typeFilter = typeFilter,super._();
   
 
  final  List<Place> _places;
@@ -1159,7 +1197,13 @@ class _MapState extends MapState {
 /// When true, MapPage should center the camera on [selectedPlace] without
 /// opening the details dialog (e.g. favorite → map navigation).
 @override@JsonKey() final  bool centerOnSelection;
-@override final  PlaceType? typeFilter;
+ final  List<PlaceType> _typeFilter;
+@override@JsonKey() List<PlaceType> get typeFilter {
+  if (_typeFilter is EqualUnmodifiableListView) return _typeFilter;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_typeFilter);
+}
+
 @override final  PlaceMapPatch? lastPatch;
 
 /// Create a copy of MapState
@@ -1172,12 +1216,12 @@ _$MapStateCopyWith<_MapState> get copyWith => __$MapStateCopyWithImpl<_MapState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapState&&const DeepCollectionEquality().equals(other._places, _places)&&(identical(other.placesLoad, placesLoad) || other.placesLoad == placesLoad)&&(identical(other.placesRefresh, placesRefresh) || other.placesRefresh == placesRefresh)&&(identical(other.placeSave, placeSave) || other.placeSave == placeSave)&&(identical(other.mapReady, mapReady) || other.mapReady == mapReady)&&(identical(other.basemapLoading, basemapLoading) || other.basemapLoading == basemapLoading)&&(identical(other.basemapError, basemapError) || other.basemapError == basemapError)&&(identical(other.basemapErrorCode, basemapErrorCode) || other.basemapErrorCode == basemapErrorCode)&&(identical(other.showPlacesRefreshHint, showPlacesRefreshHint) || other.showPlacesRefreshHint == showPlacesRefreshHint)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId)&&(identical(other.centerOnSelection, centerOnSelection) || other.centerOnSelection == centerOnSelection)&&(identical(other.typeFilter, typeFilter) || other.typeFilter == typeFilter)&&(identical(other.lastPatch, lastPatch) || other.lastPatch == lastPatch));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapState&&const DeepCollectionEquality().equals(other._places, _places)&&(identical(other.placesLoad, placesLoad) || other.placesLoad == placesLoad)&&(identical(other.placesRefresh, placesRefresh) || other.placesRefresh == placesRefresh)&&(identical(other.placeSave, placeSave) || other.placeSave == placeSave)&&(identical(other.mapReady, mapReady) || other.mapReady == mapReady)&&(identical(other.basemapLoading, basemapLoading) || other.basemapLoading == basemapLoading)&&(identical(other.basemapError, basemapError) || other.basemapError == basemapError)&&(identical(other.basemapErrorCode, basemapErrorCode) || other.basemapErrorCode == basemapErrorCode)&&(identical(other.showPlacesRefreshHint, showPlacesRefreshHint) || other.showPlacesRefreshHint == showPlacesRefreshHint)&&(identical(other.selectedPlaceId, selectedPlaceId) || other.selectedPlaceId == selectedPlaceId)&&(identical(other.centerOnSelection, centerOnSelection) || other.centerOnSelection == centerOnSelection)&&const DeepCollectionEquality().equals(other._typeFilter, _typeFilter)&&(identical(other.lastPatch, lastPatch) || other.lastPatch == lastPatch));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),placesLoad,placesRefresh,placeSave,mapReady,basemapLoading,basemapError,basemapErrorCode,showPlacesRefreshHint,selectedPlaceId,centerOnSelection,typeFilter,lastPatch);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),placesLoad,placesRefresh,placeSave,mapReady,basemapLoading,basemapError,basemapErrorCode,showPlacesRefreshHint,selectedPlaceId,centerOnSelection,const DeepCollectionEquality().hash(_typeFilter),lastPatch);
 
 @override
 String toString() {
@@ -1192,7 +1236,7 @@ abstract mixin class _$MapStateCopyWith<$Res> implements $MapStateCopyWith<$Res>
   factory _$MapStateCopyWith(_MapState value, $Res Function(_MapState) _then) = __$MapStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<Place> places, UnionState<List<Place>> placesLoad, UnionState<List<Place>> placesRefresh, UnionState<Place> placeSave, bool mapReady, bool basemapLoading, bool basemapError, String basemapErrorCode, bool showPlacesRefreshHint, String? selectedPlaceId, bool centerOnSelection, PlaceType? typeFilter, PlaceMapPatch? lastPatch
+ List<Place> places, UnionState<List<Place>> placesLoad, UnionState<List<Place>> placesRefresh, UnionState<Place> placeSave, bool mapReady, bool basemapLoading, bool basemapError, String basemapErrorCode, bool showPlacesRefreshHint, String? selectedPlaceId, bool centerOnSelection, List<PlaceType> typeFilter, PlaceMapPatch? lastPatch
 });
 
 
@@ -1209,7 +1253,7 @@ class __$MapStateCopyWithImpl<$Res>
 
 /// Create a copy of MapState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? placesLoad = null,Object? placesRefresh = null,Object? placeSave = null,Object? mapReady = null,Object? basemapLoading = null,Object? basemapError = null,Object? basemapErrorCode = null,Object? showPlacesRefreshHint = null,Object? selectedPlaceId = freezed,Object? centerOnSelection = null,Object? typeFilter = freezed,Object? lastPatch = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? placesLoad = null,Object? placesRefresh = null,Object? placeSave = null,Object? mapReady = null,Object? basemapLoading = null,Object? basemapError = null,Object? basemapErrorCode = null,Object? showPlacesRefreshHint = null,Object? selectedPlaceId = freezed,Object? centerOnSelection = null,Object? typeFilter = null,Object? lastPatch = freezed,}) {
   return _then(_MapState(
 places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
 as List<Place>,placesLoad: null == placesLoad ? _self.placesLoad : placesLoad // ignore: cast_nullable_to_non_nullable
@@ -1222,8 +1266,8 @@ as bool,basemapErrorCode: null == basemapErrorCode ? _self.basemapErrorCode : ba
 as String,showPlacesRefreshHint: null == showPlacesRefreshHint ? _self.showPlacesRefreshHint : showPlacesRefreshHint // ignore: cast_nullable_to_non_nullable
 as bool,selectedPlaceId: freezed == selectedPlaceId ? _self.selectedPlaceId : selectedPlaceId // ignore: cast_nullable_to_non_nullable
 as String?,centerOnSelection: null == centerOnSelection ? _self.centerOnSelection : centerOnSelection // ignore: cast_nullable_to_non_nullable
-as bool,typeFilter: freezed == typeFilter ? _self.typeFilter : typeFilter // ignore: cast_nullable_to_non_nullable
-as PlaceType?,lastPatch: freezed == lastPatch ? _self.lastPatch : lastPatch // ignore: cast_nullable_to_non_nullable
+as bool,typeFilter: null == typeFilter ? _self._typeFilter : typeFilter // ignore: cast_nullable_to_non_nullable
+as List<PlaceType>,lastPatch: freezed == lastPatch ? _self.lastPatch : lastPatch // ignore: cast_nullable_to_non_nullable
 as PlaceMapPatch?,
   ));
 }

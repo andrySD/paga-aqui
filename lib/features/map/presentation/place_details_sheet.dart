@@ -12,9 +12,11 @@ import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
+import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
+import 'package:paga_aqui/features/map/presentation/place_type_l10n.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
-/// Bottom sheet showing place title and description, with favorite + report.
+/// Bottom sheet showing place title, types, and description, with favorite + report.
 class PlaceDetailsSheet extends StatelessWidget {
   const PlaceDetailsSheet({required this.place, super.key});
 
@@ -433,6 +435,31 @@ class PlaceDetailsSheet extends StatelessWidget {
                   description,
                   style: textTheme.bodyLarge?.copyWith(
                     color: colors.inputLabel,
+                  ),
+                ),
+              ],
+              if (place.types.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  l10n.placeTypesLabel,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: colors.inputLabel,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                IgnorePointer(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final type in place.types)
+                        PlaceTypeChip(
+                          key: ValueKey('place-details-type-${type.wireValue}'),
+                          label: placeTypeLabel(l10n, type),
+                          selected: true,
+                        ),
+                    ],
                   ),
                 ),
               ],

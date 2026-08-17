@@ -224,10 +224,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapTypeFilterTooltip => 'Filtrar lugares por tipo';
 
   @override
-  String get mapTypeFilterAll => 'Todos';
+  String get mapTypeFilterClear => 'Borrar selección';
 
   @override
   String get mapTypeFilterActiveSemantics => 'Filtro de tipo activo';
+
+  @override
+  String get mapTypeFilterSheetTitle => 'Filtrar mapa';
+
+  @override
+  String get mapTypeFilterSheetSubtitle =>
+      'Elige uno o más tipos. Toca de nuevo para quitar uno.';
 
   @override
   String get save => 'Guardar';

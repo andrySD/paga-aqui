@@ -23,7 +23,8 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     on<_MapEventMarkerSelected>(_onMarkerSelected);
     on<_MapEventMarkerSelectionCleared>(_onMarkerSelectionCleared);
     on<_MapEventFocusPlaceRequested>(_onFocusPlaceRequested);
-    on<_MapEventTypeFilterChanged>(_onTypeFilterChanged);
+    on<_MapEventTypeFilterToggled>(_onTypeFilterToggled);
+    on<_MapEventTypeFilterCleared>(_onTypeFilterCleared);
     on<_MapEventRetryPressed>(_onRetryPressed);
     on<_MapEventMapReady>(_onMapReady);
     on<_MapEventPlacesChanged>(_onPlacesChanged);
@@ -39,23 +40,39 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   static List<Place> _visible(List<Place> places) =>
       places.where((p) => !p.isHidden).toList(growable: false);
 
-  static List<Place> _forMap(List<Place> places, PlaceType? filter) {
-    if (filter == null) return places;
+  static bool _sameTypes(List<PlaceType> left, List<PlaceType> right) {
+    if (identical(left, right)) return true;
+    if (left.length != right.length) return false;
+    for (var i = 0; i < left.length; i++) {
+      if (left[i] != right[i]) return false;
+    }
+    return true;
+  }
+
+  static List<PlaceType> _canonicalTypes(Set<PlaceType> selected) {
     return [
-      for (final place in places)
-        if (place.types.contains(filter)) place,
+      for (final type in PlaceType.values)
+        if (selected.contains(type)) type,
     ];
   }
 
-  static bool _matchesFilter(Place place, PlaceType? filter) {
-    if (filter == null) return true;
-    return place.types.contains(filter);
+  static List<Place> _forMap(List<Place> places, List<PlaceType> filter) {
+    if (filter.isEmpty) return places;
+    return [
+      for (final place in places)
+        if (place.types.any(filter.contains)) place,
+    ];
+  }
+
+  static bool _matchesFilter(Place place, List<PlaceType> filter) {
+    if (filter.isEmpty) return true;
+    return place.types.any(filter.contains);
   }
 
   static String? _selectedIfVisible({
     required String? selectedPlaceId,
     required List<Place> places,
-    required PlaceType? filter,
+    required List<PlaceType> filter,
   }) {
     if (selectedPlaceId == null) return null;
     for (final place in places) {
@@ -66,7 +83,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     return selectedPlaceId;
   }
 
-  static PlaceMapPatch _upsertPatch(Place place, PlaceType? filter) {
+  static PlaceMapPatch _upsertPatch(Place place, List<PlaceType> filter) {
     return _matchesFilter(place, filter)
         ? PlaceMapPatch.upserted(place: place)
         : PlaceMapPatch.removed(placeId: place.id);
@@ -163,25 +180,40 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     emit(state.copyWith(placeSave: const UnionState.initial()));
   }
 
-  void _onTypeFilterChanged(
-    _MapEventTypeFilterChanged event,
-    Emitter<MapState> emit,
-  ) {
-    if (state.typeFilter == event.type) return;
+  void _emitTypeFilter(List<PlaceType> next, Emitter<MapState> emit) {
+    if (_sameTypes(state.typeFilter, next)) return;
     final selectedPlaceId = _selectedIfVisible(
       selectedPlaceId: state.selectedPlaceId,
       places: state.places,
-      filter: event.type,
+      filter: next,
     );
     emit(
       state.copyWith(
-        typeFilter: event.type,
+        typeFilter: next,
         selectedPlaceId: selectedPlaceId,
         lastPatch: PlaceMapPatch.replaced(
-          places: _forMap(state.places, event.type),
+          places: _forMap(state.places, next),
         ),
       ),
     );
+  }
+
+  void _onTypeFilterToggled(
+    _MapEventTypeFilterToggled event,
+    Emitter<MapState> emit,
+  ) {
+    final selected = state.typeFilter.toSet();
+    if (!selected.add(event.type)) {
+      selected.remove(event.type);
+    }
+    _emitTypeFilter(_canonicalTypes(selected), emit);
+  }
+
+  void _onTypeFilterCleared(
+    _MapEventTypeFilterCleared event,
+    Emitter<MapState> emit,
+  ) {
+    _emitTypeFilter(const [], emit);
   }
 
   void _onPlacesChanged(_MapEventPlacesChanged event, Emitter<MapState> emit) {
@@ -227,7 +259,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         var selectedPlaceId = state.selectedPlaceId;
         if (selectedPlaceId == place.id && !_matchesFilter(place, filter)) {
           // Late favorites focus: keep selection, show the pin.
-          filter = null;
+          filter = const [];
         } else if (selectedPlaceId != place.id) {
           selectedPlaceId = _selectedIfVisible(
             selectedPlaceId: selectedPlaceId,
@@ -240,7 +272,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
             places: next,
             typeFilter: filter,
             selectedPlaceId: selectedPlaceId,
-            lastPatch: filter != state.typeFilter
+            lastPatch: !_sameTypes(filter, state.typeFilter)
                 ? PlaceMapPatch.replaced(places: _forMap(next, filter))
                 : _upsertPatch(place, filter),
           ),
@@ -253,7 +285,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         if (selected != null) {
           for (final place in visible) {
             if (place.id == selected && !_matchesFilter(place, filter)) {
-              filter = null;
+              filter = const [];
               break;
             }
           }
@@ -307,7 +339,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     PlaceMapPatch? lastPatch = state.lastPatch;
     for (final place in state.places) {
       if (place.id == event.placeId && !_matchesFilter(place, filter)) {
-        filter = null;
+        filter = const [];
         lastPatch = PlaceMapPatch.replaced(
           places: _forMap(state.places, filter),
         );

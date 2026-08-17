@@ -247,8 +247,8 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
+                      horizontal: 12,
+                      vertical: 10,
                     ),
                     child: Row(
                       children: [
@@ -257,7 +257,7 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
                             hasTypes
                                 ? l10n.placeTypesEdit
                                 : l10n.placeTypesSelect,
-                            style: textTheme.bodyLarge?.copyWith(
+                            style: textTheme.bodyMedium?.copyWith(
                               color: hasTypes
                                   ? colors.inputLabel
                                   : colors.inputHint,

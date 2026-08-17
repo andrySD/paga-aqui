@@ -506,17 +506,29 @@ abstract class AppLocalizations {
   /// **'Filtrar lugares por tipo'**
   String get mapTypeFilterTooltip;
 
-  /// No description provided for @mapTypeFilterAll.
+  /// No description provided for @mapTypeFilterClear.
   ///
   /// In es, this message translates to:
-  /// **'Todos'**
-  String get mapTypeFilterAll;
+  /// **'Borrar selección'**
+  String get mapTypeFilterClear;
 
   /// No description provided for @mapTypeFilterActiveSemantics.
   ///
   /// In es, this message translates to:
   /// **'Filtro de tipo activo'**
   String get mapTypeFilterActiveSemantics;
+
+  /// No description provided for @mapTypeFilterSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar mapa'**
+  String get mapTypeFilterSheetTitle;
+
+  /// No description provided for @mapTypeFilterSheetSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige uno o más tipos. Toca de nuevo para quitar uno.'**
+  String get mapTypeFilterSheetSubtitle;
 
   /// No description provided for @save.
   ///

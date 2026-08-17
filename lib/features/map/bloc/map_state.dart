@@ -19,20 +19,20 @@ abstract class MapState with _$MapState {
     /// When true, MapPage should center the camera on [selectedPlace] without
     /// opening the details dialog (e.g. favorite → map navigation).
     @Default(false) bool centerOnSelection,
-    PlaceType? typeFilter,
+    @Default([]) List<PlaceType> typeFilter,
     PlaceMapPatch? lastPatch,
   }) = _MapState;
 
   const MapState._();
 
-  bool get isTypeFilterActive => typeFilter != null;
+  bool get isTypeFilterActive => typeFilter.isNotEmpty;
 
   List<Place> get placesForMap {
     final filter = typeFilter;
-    if (filter == null) return places;
+    if (filter.isEmpty) return places;
     return [
       for (final place in places)
-        if (place.types.contains(filter)) place,
+        if (place.types.any(filter.contains)) place,
     ];
   }
 

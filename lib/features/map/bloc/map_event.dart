@@ -19,8 +19,9 @@ class MapEvent with _$MapEvent {
     required double lng,
     @Default([]) List<PlaceType> types,
   }) = _MapEventSavePlaceRequested;
-  const factory MapEvent.typeFilterChanged({PlaceType? type}) =
-      _MapEventTypeFilterChanged;
+  const factory MapEvent.typeFilterToggled({required PlaceType type}) =
+      _MapEventTypeFilterToggled;
+  const factory MapEvent.typeFilterCleared() = _MapEventTypeFilterCleared;
   const factory MapEvent.savePlaceHandled() = _MapEventSavePlaceHandled;
   const factory MapEvent.placesChanged({required PlacesChange change}) =
       _MapEventPlacesChanged;
