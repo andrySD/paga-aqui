@@ -105,6 +105,131 @@ class AppLocalizationsEs extends AppLocalizations {
   String get placeTitleRequired => 'Escribe un título.';
 
   @override
+  String get placeTypesLabel => 'Tipos';
+
+  @override
+  String get placeTypesSubtitle => 'Opcional. Ayuda a encontrar este lugar.';
+
+  @override
+  String get placeTypesSelect => 'Seleccionar tipos';
+
+  @override
+  String get placeTypesEdit => 'Editar tipos';
+
+  @override
+  String get placeTypesPickerTitle => 'Tipos';
+
+  @override
+  String get placeTypesPickerSubtitle => 'Puedes marcar más de uno.';
+
+  @override
+  String get placeTypesPickerDone => 'Listo';
+
+  @override
+  String placeTypeRemoveSemantics(String type) {
+    return 'Quitar $type';
+  }
+
+  @override
+  String get placeCategoryFood => '🍽️ Comida';
+
+  @override
+  String get placeCategoryShopping => '🛒 Compras';
+
+  @override
+  String get placeCategoryServices => '🛠️ Servicios';
+
+  @override
+  String get placeTypeRestaurant => 'Restaurante';
+
+  @override
+  String get placeTypeCafe => 'Cafetería';
+
+  @override
+  String get placeTypeFastFood => 'Comida rápida';
+
+  @override
+  String get placeTypeBakery => 'Panadería y dulcería';
+
+  @override
+  String get placeTypeIceCream => 'Heladería';
+
+  @override
+  String get placeTypeBar => 'Bar';
+
+  @override
+  String get placeTypePreparedFood => 'Comida preparada';
+
+  @override
+  String get placeTypeMarket => 'Mercado';
+
+  @override
+  String get placeTypeFoodStore => 'Tienda de alimentos';
+
+  @override
+  String get placeTypeButcher => 'Carnicería';
+
+  @override
+  String get placeTypePersonalCare => 'Aseo y cuidado personal';
+
+  @override
+  String get placeTypePharmacy => 'Farmacia';
+
+  @override
+  String get placeTypeClothing => 'Ropa y calzado';
+
+  @override
+  String get placeTypeElectronics => 'Electrónica';
+
+  @override
+  String get placeTypeHardware => 'Ferretería';
+
+  @override
+  String get placeTypeHomeGoods => 'Hogar';
+
+  @override
+  String get placeTypeGeneralStore => 'Tienda general';
+
+  @override
+  String get placeTypeCrafts => 'Artesanía';
+
+  @override
+  String get placeTypeBeauty => 'Belleza';
+
+  @override
+  String get placeTypeRepairs => 'Reparaciones';
+
+  @override
+  String get placeTypeTechServices => 'Servicios tecnológicos';
+
+  @override
+  String get placeTypeAutomotive => 'Automotriz';
+
+  @override
+  String get placeTypeLaundry => 'Lavandería';
+
+  @override
+  String get placeTypeTransport => 'Transporte';
+
+  @override
+  String get placeTypeProfessionalServices => 'Servicios profesionales';
+
+  @override
+  String get placeTypeOtherServices => 'Otros servicios';
+
+  @override
+  String get placeTypeLodging => 'Alojamiento';
+
+  @override
+  String get mapTypeFilterTooltip => 'Filtrar lugares por tipo';
+
+  @override
+  String get mapTypeFilterAll => 'Todos';
+
+  @override
+  String get mapTypeFilterActiveSemantics => 'Filtro de tipo activo';
+
+  @override
   String get save => 'Guardar';
 
   @override
