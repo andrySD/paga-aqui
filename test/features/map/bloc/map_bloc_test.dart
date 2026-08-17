@@ -438,8 +438,10 @@ void main() {
       final bloc = MapBloc(repo)..add(const MapEvent.started());
       await bloc.stream.firstWhere((s) => s.places.length == 3);
 
-      bloc.add(const MapEvent.typeFilterChanged(type: PlaceType.cafe));
-      await bloc.stream.firstWhere((s) => s.typeFilter == PlaceType.cafe);
+      bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+      await bloc.stream.firstWhere(
+        (s) => s.typeFilter.length == 1 && s.typeFilter.first == PlaceType.cafe,
+      );
 
       expect(bloc.state.places.map((p) => p.id), ['empty', 'multi', 'store']);
       expect(bloc.state.placesForMap.map((p) => p.id), ['multi']);
@@ -465,10 +467,10 @@ void main() {
     );
     final bloc = MapBloc(repo)..add(const MapEvent.started());
     await bloc.stream.firstWhere((s) => s.places.length == 2);
-    bloc.add(const MapEvent.typeFilterChanged(type: PlaceType.cafe));
+    bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
     await bloc.stream.firstWhere((s) => s.isTypeFilterActive);
 
-    bloc.add(const MapEvent.typeFilterChanged());
+    bloc.add(const MapEvent.typeFilterCleared());
     await bloc.stream.firstWhere((s) => !s.isTypeFilterActive);
 
     expect(bloc.state.placesForMap.map((p) => p.id), ['empty', 'cafe']);
@@ -496,7 +498,7 @@ void main() {
       );
       final bloc = MapBloc(repo)..add(const MapEvent.started());
       await bloc.stream.firstWhere((s) => s.places.length == 1);
-      bloc.add(const MapEvent.typeFilterChanged(type: PlaceType.cafe));
+      bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
       await bloc.stream.firstWhere((s) => s.isTypeFilterActive);
 
       final outsider = _FakePlacesRepository.sample(
@@ -532,8 +534,10 @@ void main() {
     bloc.add(const MapEvent.markerSelected(placeId: 'store'));
     await bloc.stream.firstWhere((s) => s.selectedPlaceId == 'store');
 
-    bloc.add(const MapEvent.typeFilterChanged(type: PlaceType.cafe));
-    await bloc.stream.firstWhere((s) => s.typeFilter == PlaceType.cafe);
+    bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+    await bloc.stream.firstWhere(
+      (s) => s.typeFilter.length == 1 && s.typeFilter.first == PlaceType.cafe,
+    );
 
     expect(bloc.state.selectedPlaceId, isNull);
     await bloc.close();
@@ -556,13 +560,13 @@ void main() {
       );
       final bloc = MapBloc(repo)..add(const MapEvent.started());
       await bloc.stream.firstWhere((s) => s.places.length == 2);
-      bloc.add(const MapEvent.typeFilterChanged(type: PlaceType.cafe));
+      bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
       await bloc.stream.firstWhere((s) => s.isTypeFilterActive);
 
       bloc.add(const MapEvent.focusPlaceRequested(placeId: 'store'));
       await bloc.stream.firstWhere((s) => s.selectedPlaceId == 'store');
 
-      expect(bloc.state.typeFilter, isNull);
+      expect(bloc.state.typeFilter, isEmpty);
       expect(bloc.state.centerOnSelection, isTrue);
       expect(
         bloc.state.lastPatch,
@@ -576,7 +580,7 @@ void main() {
     },
   );
 
-  test('repeating the same type filter does not re-emit', () async {
+  test('clearing an empty type filter does not re-emit', () async {
     final repo = _FakePlacesRepository(
       cached: [
         _FakePlacesRepository.sample(types: const [PlaceType.cafe]),
@@ -584,15 +588,92 @@ void main() {
     );
     final bloc = MapBloc(repo)..add(const MapEvent.started());
     await bloc.stream.firstWhere((s) => s.places.length == 1);
-    bloc.add(const MapEvent.typeFilterChanged(type: PlaceType.cafe));
-    await bloc.stream.firstWhere((s) => s.typeFilter == PlaceType.cafe);
+    bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+    await bloc.stream.firstWhere(
+      (s) => s.typeFilter.length == 1 && s.typeFilter.first == PlaceType.cafe,
+    );
 
     final extra = <MapState>[];
     final sub = bloc.stream.listen(extra.add);
-    bloc.add(const MapEvent.typeFilterChanged(type: PlaceType.cafe));
+    bloc.add(const MapEvent.typeFilterCleared());
+    bloc.add(const MapEvent.typeFilterCleared());
     await Future<void>.delayed(Duration.zero);
-    expect(extra, isEmpty);
+    expect(extra, hasLength(1));
+    expect(extra.single.isTypeFilterActive, isFalse);
     await sub.cancel();
     await bloc.close();
   });
+
+  test('toggling a second type keeps both (OR match on the map)', () async {
+    final repo = _FakePlacesRepository(
+      cached: [
+        _FakePlacesRepository.sample(id: 'cafe', types: const [PlaceType.cafe]),
+        _FakePlacesRepository.sample(
+          id: 'store',
+          types: const [PlaceType.generalStore],
+        ),
+        _FakePlacesRepository.sample(id: 'empty'),
+      ],
+    );
+    final bloc = MapBloc(repo)..add(const MapEvent.started());
+    await bloc.stream.firstWhere((s) => s.places.length == 3);
+    bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+    await bloc.stream.firstWhere((s) => s.isTypeFilterActive);
+    bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.generalStore));
+    await bloc.stream.firstWhere((s) => s.typeFilter.length == 2);
+
+    expect(bloc.state.typeFilter, [PlaceType.cafe, PlaceType.generalStore]);
+    expect(bloc.state.placesForMap.map((p) => p.id), ['cafe', 'store']);
+    expect(bloc.state.placesForMap.map((p) => p.id), isNot(contains('empty')));
+    await bloc.close();
+  });
+
+  test('toggling the last selected type restores every marker', () async {
+    final repo = _FakePlacesRepository(
+      cached: [
+        _FakePlacesRepository.sample(id: 'empty'),
+        _FakePlacesRepository.sample(id: 'cafe', types: const [PlaceType.cafe]),
+      ],
+    );
+    final bloc = MapBloc(repo)..add(const MapEvent.started());
+    await bloc.stream.firstWhere((s) => s.places.length == 2);
+    bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+    await bloc.stream.firstWhere((s) => s.isTypeFilterActive);
+    bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+    await bloc.stream.firstWhere((s) => !s.isTypeFilterActive);
+
+    expect(bloc.state.typeFilter, isEmpty);
+    expect(bloc.state.placesForMap.map((p) => p.id), ['empty', 'cafe']);
+    await bloc.close();
+  });
+
+  test(
+    'removing one of two types keeps the other filter on the map',
+    () async {
+      final repo = _FakePlacesRepository(
+        cached: [
+          _FakePlacesRepository.sample(
+            id: 'cafe',
+            types: const [PlaceType.cafe],
+          ),
+          _FakePlacesRepository.sample(
+            id: 'store',
+            types: const [PlaceType.generalStore],
+          ),
+        ],
+      );
+      final bloc = MapBloc(repo)..add(const MapEvent.started());
+      await bloc.stream.firstWhere((s) => s.places.length == 2);
+      bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+      bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.generalStore));
+      await bloc.stream.firstWhere((s) => s.typeFilter.length == 2);
+
+      bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+      await bloc.stream.firstWhere((s) => s.typeFilter.length == 1);
+
+      expect(bloc.state.typeFilter, [PlaceType.generalStore]);
+      expect(bloc.state.placesForMap.map((p) => p.id), ['store']);
+      await bloc.close();
+    },
+  );
 }

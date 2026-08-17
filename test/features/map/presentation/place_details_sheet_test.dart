@@ -17,6 +17,7 @@ import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_sheet.dart';
 import 'package:paga_aqui/features/map/presentation/place_marker.dart';
+import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
@@ -26,6 +27,7 @@ Place _samplePlace({
   String description = 'Accepts transfers until 8pm',
   String? createdBy,
   int reportCount = 0,
+  List<PlaceType> types = const [],
 }) {
   return Place(
     id: 'p1',
@@ -36,6 +38,7 @@ Place _samplePlace({
     createdAt: DateTime.utc(2026, 1, 1),
     createdBy: createdBy,
     reportCount: reportCount,
+    types: types,
   );
 }
 
@@ -498,6 +501,65 @@ void main() {
       await tester.pump();
 
       expect(find.text('Description'), findsNothing);
+    });
+
+    testWidgets('shows selected types and hides unlabeled types catalog', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          PlaceDetailsSheet(
+            place: _samplePlace(
+              types: const [PlaceType.cafe, PlaceType.market],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Types'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('place-details-type-cafe')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('place-details-type-market')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('place-details-type-restaurant')),
+        findsNothing,
+      );
+      expect(find.text('Select types'), findsNothing);
+    });
+
+    testWidgets('omits types section when place has no types', (tester) async {
+      await tester.pumpWidget(_wrap(PlaceDetailsSheet(place: _samplePlace())));
+      await tester.pump();
+
+      expect(find.text('Types'), findsNothing);
+      expect(find.byType(PlaceTypeChip), findsNothing);
+    });
+
+    testWidgets('shows types even when description is empty', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          PlaceDetailsSheet(
+            place: _samplePlace(
+              description: '   ',
+              types: const [PlaceType.lodging],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Description'), findsNothing);
+      expect(find.text('Types'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('place-details-type-lodging')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('shows report-status indicator and info dialog when reported', (

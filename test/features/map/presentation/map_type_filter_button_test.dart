@@ -12,6 +12,7 @@ import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_type_filter_button.dart';
+import 'package:paga_aqui/features/map/presentation/map_type_filter_sheet.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 
 class _FakePlacesRepository implements PlacesRepository {
@@ -87,8 +88,21 @@ Widget _wrap(MapBloc bloc) {
   );
 }
 
+Future<void> _openSheet(WidgetTester tester) async {
+  await tester.tap(find.byType(FloatingActionButton));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tapType(WidgetTester tester, String wire) async {
+  final chip = find.byKey(ValueKey('map-filter-type-$wire'));
+  await tester.ensureVisible(chip);
+  await tester.pumpAndSettle();
+  await tester.tap(chip);
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('badge is off until a type is chosen, then on, then off on All', (
+  testWidgets('badge is off until a type is chosen, then on, then off on clear', (
     tester,
   ) async {
     final bloc = MapBloc(_FakePlacesRepository());
@@ -99,25 +113,89 @@ void main() {
     expect(find.byIcon(Icons.filter_list), findsNothing);
     expect(find.byIcon(Icons.filter_alt), findsNothing);
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
-    expect(find.text('Café'), findsNothing);
-    expect(find.text('Pharmacy'), findsNothing);
-    await tester.tap(find.text('🍽️ Food'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Café'));
-    await tester.pumpAndSettle();
+    await _openSheet(tester);
+    expect(find.byType(MapTypeFilterSheet), findsOneWidget);
+    expect(find.text('🍽️ Food'), findsOneWidget);
+    expect(find.text('All'), findsNothing);
+    expect(
+      tester
+          .widget<TextButton>(
+            find.byKey(MapTypeFilterSheet.clearButtonKey),
+          )
+          .onPressed,
+      isNull,
+    );
 
-    expect(bloc.state.typeFilter, PlaceType.cafe);
+    await tester.tap(find.byKey(const ValueKey('map-filter-type-cafe')));
+    await tester.pumpAndSettle();
+    expect(bloc.state.typeFilter, [PlaceType.cafe]);
+
+    await tester.tap(find.byKey(MapTypeFilterSheet.doneButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapTypeFilterSheet), findsNothing);
     expect(find.byType(AttentionBadge), findsOneWidget);
     expect(find.bySemanticsLabel('Type filter active'), findsOneWidget);
 
-    await tester.tap(find.byType(FloatingActionButton));
+    await _openSheet(tester);
+    await tester.tap(find.byKey(MapTypeFilterSheet.clearButtonKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All'));
+    await tester.tap(find.byKey(MapTypeFilterSheet.doneButtonKey));
     await tester.pumpAndSettle();
 
-    expect(bloc.state.typeFilter, isNull);
+    expect(bloc.state.typeFilter, isEmpty);
     expect(find.byType(AttentionBadge), findsNothing);
+    expect(find.byType(MapTypeFilterSheet), findsNothing);
+  });
+
+  testWidgets('tapping a selected type again removes only that type', (
+    tester,
+  ) async {
+    final bloc = MapBloc(_FakePlacesRepository());
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_wrap(bloc));
+    await _openSheet(tester);
+    await _tapType(tester, 'cafe');
+    await _tapType(tester, 'market');
+    expect(bloc.state.typeFilter, [PlaceType.cafe, PlaceType.market]);
+
+    await _tapType(tester, 'cafe');
+    expect(bloc.state.typeFilter, [PlaceType.market]);
+  });
+
+  testWidgets('choosing another type adds it instead of replacing', (
+    tester,
+  ) async {
+    final bloc = MapBloc(_FakePlacesRepository());
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_wrap(bloc));
+    await _openSheet(tester);
+    await tester.tap(find.byKey(const ValueKey('map-filter-type-cafe')));
+    await tester.pumpAndSettle();
+
+    await _tapType(tester, 'market');
+
+    expect(bloc.state.typeFilter, [PlaceType.cafe, PlaceType.market]);
+  });
+
+  testWidgets('clear does nothing while no types are selected', (tester) async {
+    final bloc = MapBloc(_FakePlacesRepository());
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_wrap(bloc));
+    await _openSheet(tester);
+
+    expect(
+      tester
+          .widget<TextButton>(find.byKey(MapTypeFilterSheet.clearButtonKey))
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.byKey(MapTypeFilterSheet.clearButtonKey));
+    await tester.pumpAndSettle();
+
+    expect(bloc.state.typeFilter, isEmpty);
+    expect(find.byType(MapTypeFilterSheet), findsOneWidget);
   });
 }
