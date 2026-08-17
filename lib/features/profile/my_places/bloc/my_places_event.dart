@@ -13,6 +13,7 @@ class MyPlacesEvent with _$MyPlacesEvent {
     required String description,
     required double lat,
     required double lng,
+    @Default([]) List<PlaceType> types,
   }) = _MyPlacesEventUpdatePlaceRequested;
   const factory MyPlacesEvent.updatePlaceHandled() =
       _MyPlacesEventUpdatePlaceHandled;
