@@ -1,1 +1,7 @@
 include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flavor .env.* are gitignored Flutter assets (flutter_dotenv). The Dart
+    # analyzer (Source: pubspec.json) cannot see gitignored files.
+    asset_does_not_exist: ignore
