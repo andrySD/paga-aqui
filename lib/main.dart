@@ -41,7 +41,7 @@ Future<void> main() async {
     publishableKey: env.supabaseAnonKey,
   );
 
-  await initInjection();
+  await initInjection(env: env);
 
   runApp(const MainApp());
 }
