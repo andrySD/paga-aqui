@@ -206,4 +206,49 @@ void main() {
     expect(bloc.state.typeFilter, isEmpty);
     expect(find.byType(MapTypeFilterSheet), findsOneWidget);
   });
+
+  testWidgets(
+    'title, chips, and done stay stacked without overlapping',
+    (tester) async {
+      final bloc = MapBloc(_FakePlacesRepository());
+      addTearDown(bloc.close);
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(_wrap(bloc));
+      await _openSheet(tester);
+
+      final title = tester.getRect(find.text('Filter map'));
+      final subtitle = tester.getRect(
+        find.text('Pick one or more types. Tap again to remove one.'),
+      );
+      final food = tester.getRect(find.text('🍽️ Food'));
+      final done = tester.getRect(find.byKey(MapTypeFilterSheet.doneButtonKey));
+      final footer = tester.getRect(find.byKey(MapTypeFilterSheet.footerKey));
+
+      expect(title.bottom, lessThanOrEqualTo(subtitle.top));
+      expect(subtitle.bottom, lessThanOrEqualTo(food.top));
+      expect(food.bottom, lessThanOrEqualTo(done.top));
+      expect(footer.top, greaterThanOrEqualTo(food.bottom));
+      final scroller = tester.widget<SingleChildScrollView>(
+        find.descendant(
+          of: find.byType(MapTypeFilterSheet),
+          matching: find.byType(SingleChildScrollView),
+        ),
+      );
+      expect(scroller.clipBehavior, isNot(Clip.none));
+
+      final lodging = find.byKey(const ValueKey('map-filter-type-lodging'));
+      await tester.ensureVisible(lodging);
+      await tester.pumpAndSettle();
+
+      final lodgingRect = tester.getRect(lodging);
+      final titleAfter = tester.getRect(find.text('Filter map'));
+      final doneAfter = tester.getRect(
+        find.byKey(MapTypeFilterSheet.doneButtonKey),
+      );
+      expect(lodgingRect.top, greaterThanOrEqualTo(titleAfter.bottom));
+      expect(lodgingRect.bottom, lessThanOrEqualTo(doneAfter.top));
+    },
+  );
 }
