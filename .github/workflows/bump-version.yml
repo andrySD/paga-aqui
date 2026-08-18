@@ -1,0 +1,38 @@
+# Commits to main with GITHUB_TOKEN. If main later requires PRs,
+# allow github-actions[bot] to push or this job will fail.
+name: Bump version
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+concurrency:
+  group: bump-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: ${{ github.event.pull_request.merged == true && !startsWith(github.event.pull_request.title, 'chore: bump version') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Bump pubspec version
+        env:
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: python3 scripts/bump_pubspec_version.py pubspec.yaml --labels "$PR_LABELS"
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pubspec.yaml
+          git commit -m "chore: bump version"
+          git push origin HEAD:main

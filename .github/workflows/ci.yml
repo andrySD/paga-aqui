@@ -13,6 +13,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Test version bump script
+        run: python3 -m unittest scripts/bump_pubspec_version_test.py
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
