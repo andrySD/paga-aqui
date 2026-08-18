@@ -126,16 +126,23 @@ class PlacesLocalCache {
     await temp.rename(file.path);
   }
 
-  /// Drops on-disk places and the sync cursor when [backendId] changed.
+  /// Aligns on-disk cache with [backendId].
   ///
   /// Incremental `sync_places` only reports `is_hidden` rows as deletions.
   /// A TRUNCATE or a flavor switch (same Android id, other Supabase URL)
   /// leaves `deleted_ids` empty, so a stale cache would otherwise survive.
+  ///
+  /// A missing stored id is an upgrade from before this key existed: keep the
+  /// ciphertext (offline map stays) and drop the sync cursor so the next sync
+  /// is a full snapshot. Wipe only when a previous backend URL is stored and
+  /// it differs.
   Future<void> bindBackend() async {
     if (backendId.isEmpty) return;
-    final stored = _prefs.getString(_backendIdPrefsKey);
+    final stored = _prefs.getString(_backendIdPrefsKey)?.trim() ?? '';
     if (stored == backendId) return;
-    await write(const []);
+    if (stored.isNotEmpty) {
+      await write(const []);
+    }
     await writeLastSyncedAt(null);
     await _prefs.setString(_backendIdPrefsKey, backendId);
   }

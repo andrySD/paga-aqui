@@ -162,4 +162,68 @@ void main() {
     expect(await cache.read(), [place(1)]);
     expect(cache.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
   });
+
+  test(
+    'bindBackend does not wipe cache when backend id was never stored',
+    () async {
+      await cache.write([place(1), place(2)]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('places_cache_backend_id'), isNull);
+
+      await cache.bindBackend();
+
+      expect(await cache.read(), [place(1), place(2)]);
+      expect(await File('${tempDir.path}/places_cache.enc').exists(), isTrue);
+      expect(cache.readLastSyncedAt(), isNull);
+      expect(
+        prefs.getString('places_cache_backend_id'),
+        'https://places.dev.example',
+      );
+    },
+  );
+
+  test(
+    'bindBackend treats whitespace-only stored id as never stored',
+    () async {
+      await cache.write([place(1)]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('places_cache_backend_id', '  ');
+
+      await cache.bindBackend();
+
+      expect(await cache.read(), [place(1)]);
+      expect(cache.readLastSyncedAt(), isNull);
+      expect(
+        prefs.getString('places_cache_backend_id'),
+        'https://places.dev.example',
+      );
+    },
+  );
+
+  test(
+    'bindBackend does not wipe when backendId is empty',
+    () async {
+      await cache.write([place(1)]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+      final prefs = await SharedPreferences.getInstance();
+      final blank = PlacesLocalCache(
+        secureStorage: const FlutterSecureStorage(),
+        prefs: prefs,
+        backendId: '',
+        documentsDirectory: () async => tempDir,
+        secureRead: (key) async => secureStore[key],
+        secureWrite: (key, value) async {
+          secureStore[key] = value;
+        },
+      );
+
+      await blank.bindBackend();
+
+      expect(await blank.read(), [place(1)]);
+      expect(blank.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
+      expect(prefs.getString('places_cache_backend_id'), isNull);
+    },
+  );
 }
