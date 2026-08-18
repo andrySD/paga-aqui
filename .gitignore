@@ -119,8 +119,10 @@ app.*.symbols
 # FVM Version Cache
 .fvm/
 
-# Local env (see README)
+# Local env (see README). flutter_dotenv assets; keep gitignored.
 .env
+.env.*
+!.env.example
 
 # Offline basemap build intermediates (keep assets/maps/cuba.mbtiles)
 scripts/.build/

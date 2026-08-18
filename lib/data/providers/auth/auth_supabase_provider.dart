@@ -1,16 +1,20 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthSupabaseProvider implements AuthProvider {
-  AuthSupabaseProvider({SupabaseClient? client, GoogleSignIn? googleSignIn})
-    : _client = client ?? Supabase.instance.client,
-      _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+  AuthSupabaseProvider({
+    SupabaseClient? client,
+    GoogleSignIn? googleSignIn,
+    String googleWebClientId = '',
+  }) : _client = client ?? Supabase.instance.client,
+       _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
+       _googleWebClientId = googleWebClientId;
 
   final SupabaseClient _client;
   final GoogleSignIn _googleSignIn;
+  final String _googleWebClientId;
   bool _googleInitialized = false;
 
   static const _scopes = <String>['email', 'profile'];
@@ -28,7 +32,7 @@ class AuthSupabaseProvider implements AuthProvider {
     if (_googleInitialized) return;
 
     await _googleSignIn.initialize(
-      serverClientId: dotenv.env['GOOGLE_WEB_CLIENT_ID']?.trim(),
+      serverClientId: _googleWebClientId.isEmpty ? null : _googleWebClientId,
     );
     _googleInitialized = true;
   }

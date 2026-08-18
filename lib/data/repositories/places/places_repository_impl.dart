@@ -19,7 +19,10 @@ class PlacesRepositoryImpl implements PlacesRepository {
   Stream<PlacesChange> get changes => _changesController.stream;
 
   @override
-  Future<List<Place>> loadCached() => _localCache.read();
+  Future<List<Place>> loadCached() async {
+    await _localCache.bindBackend();
+    return _localCache.read();
+  }
 
   @override
   bool get isRefreshHintSeen => _localCache.isRefreshHintSeen;
@@ -33,6 +36,7 @@ class PlacesRepositoryImpl implements PlacesRepository {
   @override
   Future<UnionState<List<Place>>> sync() async {
     try {
+      await _localCache.bindBackend();
       final cursor = _localCache.readLastSyncedAt();
       final result = await _provider.syncSince(cursor);
       final visibleUpserts = result.upserts

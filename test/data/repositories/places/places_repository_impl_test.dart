@@ -137,6 +137,7 @@ void main() {
     cache = PlacesLocalCache(
       secureStorage: const FlutterSecureStorage(),
       prefs: prefs,
+      backendId: 'https://places.dev.example',
       documentsDirectory: () async => tempDir,
       secureRead: (key) async => secure[key],
       secureWrite: (key, value) async {
@@ -145,6 +146,7 @@ void main() {
     );
     provider = _FakeProvider();
     repo = PlacesRepositoryImpl(provider, cache);
+    await cache.bindBackend();
   });
 
   tearDown(() async {
@@ -384,6 +386,131 @@ void main() {
     expect((await cache.read()).single.title, 'Cached');
     expect(cache.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
   });
+
+  test(
+    'empty incremental from a new backend drops stale cache instead of keeping it',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      final prodCache = PlacesLocalCache(
+        secureStorage: const FlutterSecureStorage(),
+        prefs: prefs,
+        backendId: 'https://places.prod.example',
+        documentsDirectory: () async => tempDir,
+        secureRead: (key) async => null,
+        secureWrite: (key, value) async {},
+      );
+
+      await cache.write([
+        Place(
+          id: 'stale',
+          title: 'From old backend',
+          description: 'd',
+          lat: 1,
+          lng: 2,
+          createdAt: DateTime.utc(2026, 1, 1),
+        ),
+      ]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+
+      provider.rows.clear();
+      final prodRepo = PlacesRepositoryImpl(provider, prodCache);
+      final changes = prodRepo.changes.take(1).toList();
+      final result = await prodRepo.sync();
+      final emitted = await changes;
+
+      expect(result.isEmpty, isTrue);
+      expect(await prodCache.read(), isEmpty);
+      expect(provider.lastSyncSince, isNull);
+      expect(
+        emitted.single,
+        isA<PlacesChangeReplaced>().having((c) => c.places, 'places', isEmpty),
+      );
+    },
+  );
+
+  test(
+    'empty incremental delta on the same backend must not wipe a valid cache',
+    () async {
+      await cache.write([
+        Place(
+          id: 'p1',
+          title: 'Still on server',
+          description: 'd',
+          lat: 1,
+          lng: 2,
+          createdAt: DateTime.utc(2026, 1, 1),
+        ),
+      ]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+
+      final result = await repo.sync();
+
+      expect(result.isData, isTrue);
+      expect(result.data.single.id, 'p1');
+      expect(provider.lastSyncSince, DateTime.utc(2026, 2, 1));
+      expect((await cache.read()).single.title, 'Still on server');
+    },
+  );
+
+  test(
+    'loadCached keeps upgrade cache when backend id was never stored',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('places_cache_backend_id');
+      await cache.write([
+        Place(
+          id: 'p1',
+          title: 'Offline',
+          description: 'd',
+          lat: 1,
+          lng: 2,
+          createdAt: DateTime.utc(2026, 1, 1),
+        ),
+      ]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+
+      final loaded = await repo.loadCached();
+
+      expect(loaded.single.title, 'Offline');
+      expect(cache.readLastSyncedAt(), isNull);
+      expect(
+        prefs.getString('places_cache_backend_id'),
+        'https://places.dev.example',
+      );
+    },
+  );
+
+  test(
+    'first stamp forces a full snapshot so an empty new backend replaces stale rows',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('places_cache_backend_id');
+      await cache.write([
+        Place(
+          id: 'stale',
+          title: 'From pre-flavor install',
+          description: 'd',
+          lat: 1,
+          lng: 2,
+          createdAt: DateTime.utc(2026, 1, 1),
+        ),
+      ]);
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+      provider.rows.clear();
+
+      final changes = repo.changes.take(1).toList();
+      final result = await repo.sync();
+      final emitted = await changes;
+
+      expect(result.isEmpty, isTrue);
+      expect(await cache.read(), isEmpty);
+      expect(provider.lastSyncSince, isNull);
+      expect(
+        emitted.single,
+        isA<PlacesChangeReplaced>().having((c) => c.places, 'places', isEmpty),
+      );
+    },
+  );
 
   test(
     'hideOwnedInCache drops owned rows locally and emits replaced',

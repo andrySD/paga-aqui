@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Unique name: ApklisLicenseValidator ships values-es/app_name and
+         would win the launcher + Google Sign-In label on Spanish devices. -->
+    <string name="paga_aqui_app_name">Paga Aquí</string>
+</resources>

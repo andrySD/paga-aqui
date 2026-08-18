@@ -18,9 +18,16 @@ Alcance: **toda Cuba**.
 
 ## Desarrollo
 
-Requisitos: Flutter SDK (ver `.fvmrc` si usas FVM).
+Requisitos: Flutter SDK (ver `.fvmrc` si usas FVM). Flavors are **Android only**.
 
-Crea un archivo `.env` en la raíz del proyecto (está en `.gitignore`):
+### Backends
+
+| Flavor | Android applicationId | Supabase project | Env file |
+|--------|----------------------|------------------|----------|
+| `dev` (default) | `com.asddev.paga_aqui.dev` | `paga-aqui` (`jbewqnpqcmlzugdyckpj`) | `.env.dev` |
+| `prod` | `com.asddev.paga_aqui` (Apklis) | `paga-aqui-prod` (`ymlndmhhupyusajxqoyt`) | `.env.prod` |
+
+Copy [`.env.example`](.env.example) to `.env.dev` and `.env.prod` (gitignored). If you already had a root `.env`, copy it to `.env.dev`.
 
 ```
 SUPABASE_URL=
@@ -28,13 +35,17 @@ SUPABASE_ANON_KEY=
 GOOGLE_WEB_CLIENT_ID=
 ```
 
-`GOOGLE_WEB_CLIENT_ID` is the **Web** OAuth **Client ID** from Google Cloud (ends with `.apps.googleusercontent.com`). It is also used as `serverClientId` for Android ID tokens.
+`GOOGLE_WEB_CLIENT_ID` is the **Web** OAuth **Client ID** from Google Cloud (ends with `.apps.googleusercontent.com`). It is also used as `serverClientId` for Android ID tokens. Never put a service-role key in these files.
 
+Android `flutter run` **requires** `--flavor` and `--dart-define=FLAVOR=...` (they must match):
 
 ```bash
 flutter pub get
-flutter run
+fvm flutter run --flavor dev --dart-define=FLAVOR=dev
+fvm flutter run --flavor prod --dart-define=FLAVOR=prod
 ```
+
+VS Code / Cursor launch configs: `paga_aqui (dev)`, `paga_aqui (prod)`, plus skip/paywall Apklis variants. Skip payment is debug-only on both flavors.
 
 ### Auth setup (Supabase free plan)
 
@@ -44,7 +55,7 @@ Auth is for **community identity** (who adds places). Apklis license is separate
 
 #### 1. Supabase Auth providers
 
-In the [Supabase dashboard](https://supabase.com/dashboard) → **Authentication → Providers**:
+In the [Supabase dashboard](https://supabase.com/dashboard) → **Authentication → Providers** (repeat for **paga-aqui** and **paga-aqui-prod**):
 
 1. **Google** — enable and paste:
    - Client ID = Web client ID from Google Cloud
@@ -56,10 +67,14 @@ In the [Supabase dashboard](https://supabase.com/dashboard) → **Authentication
 In [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → Credentials:
 
 1. Create an **OAuth 2.0 Client ID** of type **Web application**. Copy its Client ID into:
-   - Supabase Google provider (Client ID)
-   - `.env` as `GOOGLE_WEB_CLIENT_ID`
-2. Create an **OAuth 2.0 Client ID** of type **Android**:
-   - Package name: `com.asddev.paga_aqui` (see `android/app/build.gradle.kts`)
+   - The **Google** provider on **each** Supabase project (`paga-aqui` and `paga-aqui-prod`)
+   - `.env.dev` and `.env.prod` as `GOOGLE_WEB_CLIENT_ID`
+   - Authorized redirect URIs must include both:
+     - `https://jbewqnpqcmlzugdyckpj.supabase.co/auth/v1/callback` (dev)
+     - `https://ymlndmhhupyusajxqoyt.supabase.co/auth/v1/callback` (prod)
+2. Create **OAuth 2.0 Client IDs** of type **Android** (one per package):
+   - Prod / Apklis: `com.asddev.paga_aqui`
+   - Dev (side-by-side install): `com.asddev.paga_aqui.dev`
    - SHA-1 and SHA-256: from your debug (or release) keystore, e.g.
 
 ```bash
@@ -93,13 +108,14 @@ Paid access uses [Apklis](https://www.apklis.cu) + the [`apklis_license_validato
 
 **Device requirements:** Apklis app installed and signed in, plus a working connection. Status codes: **402** unpaid, **403** open Apklis and sign in, **404** group not published.
 
-**Debug bypass (compile-time only):** skip the gate while developing UI without payment:
+**Debug bypass (compile-time only):** skip the gate while developing UI without payment (`dev` or `prod` flavor):
 
 ```bash
-fvm flutter run --dart-define=SKIP_APKLIS_LICENSE=true
+fvm flutter run --flavor dev --dart-define=FLAVOR=dev --dart-define=SKIP_APKLIS_LICENSE=true
+fvm flutter run --flavor prod --dart-define=FLAVOR=prod --dart-define=SKIP_APKLIS_LICENSE=true
 ```
 
-Only works in debug builds (`kDebugMode`); release APKs cannot enable it. Never ship a debug APK.
+Launch configs: `paga_aqui (dev, skip Apklis)` and `paga_aqui (prod, skip Apklis)`. Only works in debug builds (`kDebugMode`); `paga_aqui (prod, release)` cannot enable it. Never ship a debug APK.
 
 ## Offline map
 

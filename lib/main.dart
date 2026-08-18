@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:paga_aqui/core/env/app_env.dart';
+import 'package:paga_aqui/core/env/app_flavor.dart';
 import 'package:paga_aqui/core/l10n/app_locale.dart';
 import 'package:paga_aqui/core/l10n/locale_cubit.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
@@ -30,21 +32,16 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await dotenv.load(fileName: '.env');
+  final flavor = currentAppFlavor();
+  await dotenv.load(fileName: flavor.envFileName);
+  final env = AppEnv.fromMap(dotenv.env, source: flavor.envFileName);
 
-  final supabaseUrl = dotenv.env['SUPABASE_URL'] ?? '';
-  final supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? '';
+  await Supabase.initialize(
+    url: env.supabaseUrl,
+    publishableKey: env.supabaseAnonKey,
+  );
 
-  if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
-    throw StateError(
-      'Missing SUPABASE_URL or SUPABASE_ANON_KEY in .env. '
-      'See README.md for the expected values.',
-    );
-  }
-
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
-
-  await initInjection();
+  await initInjection(env: env);
 
   runApp(const MainApp());
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:paga_aqui/core/env/app_env.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:paga_aqui/data/providers/auth/auth_supabase_provider.dart';
@@ -33,8 +34,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 final di = GetIt.instance;
 
-Future<void> initInjection() async {
+Future<void> initInjection({required AppEnv env}) async {
   final prefs = await SharedPreferences.getInstance();
+  di.registerSingleton<AppEnv>(env);
   di.registerSingleton<SharedPreferences>(prefs);
   di.registerLazySingleton<FlutterSecureStorage>(
     () => const FlutterSecureStorage(aOptions: AndroidOptions()),
@@ -43,6 +45,7 @@ Future<void> initInjection() async {
     () => PlacesLocalCache(
       secureStorage: di<FlutterSecureStorage>(),
       prefs: di<SharedPreferences>(),
+      backendId: env.supabaseUrl,
     ),
   );
   di.registerLazySingleton<FavoritesLocalCache>(
@@ -61,7 +64,9 @@ Future<void> initInjection() async {
     () => ThemeLocalCache(prefs: di<SharedPreferences>()),
   );
 
-  di.registerLazySingleton<AuthProvider>(AuthSupabaseProvider.new);
+  di.registerLazySingleton<AuthProvider>(
+    () => AuthSupabaseProvider(googleWebClientId: env.googleWebClientId),
+  );
   di.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(di<AuthProvider>()),
   );
