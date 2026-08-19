@@ -560,8 +560,8 @@ class MapsforgePlaceMarkerLayer(
      * Draws Material Design [R.drawable.ic_location_on] tinted to [MarkerStyle.markerColor].
      *
      * The Material glyph has a transparent center hole — fill that disc with the
-     * theme label background so the basemap does not show through, without a
-     * white halo around the outside of the pin.
+     * theme label background so the basemap does not show through, or with
+     * [MarkerStyle.attentionMarkerColor] when [needsAttention] is true.
      */
     private fun drawMaterialPin(
         canvas: Canvas,
@@ -582,28 +582,34 @@ class MapsforgePlaceMarkerLayer(
         val cx = left + pinSize * (12f / 24f)
         val cy = top + pinSize * (9f / 24f)
         val holeRadius = pinSize * (2.5f / 24f) * 1.15f // slight overfill so map never peeks
-        val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(
+        val holeColor = if (needsAttention) {
+            Color.argb(
+                255,
+                Color.red(markerStyle.attentionMarkerColor),
+                Color.green(markerStyle.attentionMarkerColor),
+                Color.blue(markerStyle.attentionMarkerColor),
+            )
+        } else {
+            Color.argb(
                 255,
                 Color.red(markerStyle.labelBackground),
                 Color.green(markerStyle.labelBackground),
                 Color.blue(markerStyle.labelBackground),
             )
+        }
+        val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = holeColor
             style = Paint.Style.FILL
         }
         canvas.drawCircle(cx, cy, holeRadius, holePaint)
 
-        DrawableCompat.setTint(drawable, opaqueMarkerColor(needsAttention))
+        DrawableCompat.setTint(drawable, opaqueMarkerColor())
         drawable.setBounds(left, top, right, bottom)
         drawable.draw(canvas)
     }
 
-    private fun opaqueMarkerColor(needsAttention: Boolean): Int {
-        val color = if (needsAttention) {
-            markerStyle.attentionMarkerColor
-        } else {
-            markerStyle.markerColor
-        }
+    private fun opaqueMarkerColor(): Int {
+        val color = markerStyle.markerColor
         return Color.argb(255, Color.red(color), Color.green(color), Color.blue(color))
     }
 
