@@ -146,7 +146,7 @@
   "reportConfirmTitle": "¿Reportar este lugar?",
   "reportConfirmMessage": "Cuéntanos si la información es incorrecta o el lugar ya no acepta transferencias. Enviaremos tu reporte al creador.",
   "reportConfirmAction": "Reportar",
-  "placeReportedIndicator": "Este lugar tiene reportes de otros usuarios.",
+  "placeReportedIndicator": "Los reportes sugieren que esta informacion puede estar desactualizada o que este lugar ya no acepta transferencias.",
   "placeReportedInfoTitle": "Este lugar tiene reportes",
   "placeReportedInfoBody": "Varios usuarios reportaron problemas con este lugar. La información podría estar desactualizada o ser incorrecta.",
   "placeReportedInfoAction": "Entendido",

@@ -430,7 +430,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get placeReportedIndicator =>
-      'Este lugar tiene reportes de otros usuarios.';
+      'Los reportes sugieren que esta informacion puede estar desactualizada o que este lugar ya no acepta transferencias.';
 
   @override
   String get placeReportedInfoTitle => 'Este lugar tiene reportes';
