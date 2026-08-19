@@ -2,6 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/license/license_gate_notifier.dart';
+
+class _GateStatusNotifier extends ChangeNotifier {
+  _GateStatusNotifier(this._status);
+
+  LicenseGateStatus _status;
+
+  LicenseGateStatus get status => _status;
+
+  set status(LicenseGateStatus value) {
+    if (_status == value) return;
+    _status = value;
+    notifyListeners();
+  }
+}
 
 void main() {
   group('resolveAppGateRedirect', () {
@@ -9,7 +24,7 @@ void main() {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: false,
-          isLicenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.pending,
           matchedLocation: MapRoute.path,
         ),
         OnboardingRoute.path,
@@ -20,7 +35,7 @@ void main() {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: false,
-          isLicenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.locked,
           matchedLocation: LicenseRoute.path,
         ),
         OnboardingRoute.path,
@@ -31,21 +46,43 @@ void main() {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: false,
-          isLicenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.pending,
           matchedLocation: OnboardingRoute.path,
         ),
         isNull,
       );
     });
 
-    test('complete /onboarding goes to license not map', () {
+    test('complete /onboarding goes to startup while gate is pending', () {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: true,
-          isLicenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.pending,
           matchedLocation: OnboardingRoute.path,
         ),
-        LicenseRoute.path,
+        LicenseStartupRoute.path,
+      );
+    });
+
+    test('complete pending /map goes to startup', () {
+      expect(
+        resolveAppGateRedirect(
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.pending,
+          matchedLocation: MapRoute.path,
+        ),
+        LicenseStartupRoute.path,
+      );
+    });
+
+    test('complete pending /startup stays', () {
+      expect(
+        resolveAppGateRedirect(
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.pending,
+          matchedLocation: LicenseStartupRoute.path,
+        ),
+        isNull,
       );
     });
 
@@ -53,7 +90,7 @@ void main() {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: true,
-          isLicenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.locked,
           matchedLocation: MapRoute.path,
         ),
         LicenseRoute.path,
@@ -64,7 +101,7 @@ void main() {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: true,
-          isLicenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.locked,
           matchedLocation: AuthRoute.path,
         ),
         LicenseRoute.path,
@@ -75,7 +112,7 @@ void main() {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: true,
-          isLicenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.locked,
           matchedLocation: LicenseRoute.path,
         ),
         isNull,
@@ -86,7 +123,7 @@ void main() {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: true,
-          isLicenseUnlocked: true,
+          licenseGateStatus: LicenseGateStatus.unlocked,
           matchedLocation: LicenseRoute.path,
         ),
         MapRoute.path,
@@ -97,7 +134,7 @@ void main() {
       expect(
         resolveAppGateRedirect(
           isOnboardingCompleted: true,
-          isLicenseUnlocked: true,
+          licenseGateStatus: LicenseGateStatus.unlocked,
           matchedLocation: MapRoute.path,
         ),
         isNull,
@@ -108,14 +145,14 @@ void main() {
   group('GoRouter redirect wiring', () {
     Widget app({
       required bool onboardingCompleted,
-      required bool licenseUnlocked,
+      required LicenseGateStatus licenseGateStatus,
       required String initialLocation,
     }) {
       final router = GoRouter(
         initialLocation: initialLocation,
         redirect: (context, state) => resolveAppGateRedirect(
           isOnboardingCompleted: onboardingCompleted,
-          isLicenseUnlocked: licenseUnlocked,
+          licenseGateStatus: licenseGateStatus,
           matchedLocation: state.matchedLocation,
         ),
         routes: [
@@ -126,6 +163,10 @@ void main() {
           GoRoute(
             path: LicenseRoute.path,
             builder: (_, _) => const Text('license'),
+          ),
+          GoRoute(
+            path: LicenseStartupRoute.path,
+            builder: (_, _) => const Text('startup'),
           ),
           GoRoute(path: MapRoute.path, builder: (_, _) => const Text('map')),
           GoRoute(path: AuthRoute.path, builder: (_, _) => const Text('auth')),
@@ -138,7 +179,7 @@ void main() {
       await tester.pumpWidget(
         app(
           onboardingCompleted: false,
-          licenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.pending,
           initialLocation: MapRoute.path,
         ),
       );
@@ -147,11 +188,25 @@ void main() {
       expect(find.text('map'), findsNothing);
     });
 
+    testWidgets('complete pending /map shows startup gate', (tester) async {
+      await tester.pumpWidget(
+        app(
+          onboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.pending,
+          initialLocation: MapRoute.path,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('startup'), findsOneWidget);
+      expect(find.text('license'), findsNothing);
+      expect(find.text('map'), findsNothing);
+    });
+
     testWidgets('complete locked /map shows license', (tester) async {
       await tester.pumpWidget(
         app(
           onboardingCompleted: true,
-          licenseUnlocked: false,
+          licenseGateStatus: LicenseGateStatus.locked,
           initialLocation: MapRoute.path,
         ),
       );
@@ -164,11 +219,52 @@ void main() {
       await tester.pumpWidget(
         app(
           onboardingCompleted: true,
-          licenseUnlocked: true,
+          licenseGateStatus: LicenseGateStatus.unlocked,
           initialLocation: LicenseRoute.path,
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text('map'), findsOneWidget);
+      expect(find.text('license'), findsNothing);
+    });
+
+    testWidgets('pending startup can resolve to map without painting license', (
+      tester,
+    ) async {
+      final gate = _GateStatusNotifier(LicenseGateStatus.pending);
+      final router = GoRouter(
+        initialLocation: MapRoute.path,
+        refreshListenable: gate,
+        redirect: (context, state) => resolveAppGateRedirect(
+          isOnboardingCompleted: true,
+          licenseGateStatus: gate.status,
+          matchedLocation: state.matchedLocation,
+        ),
+        routes: [
+          GoRoute(
+            path: OnboardingRoute.path,
+            builder: (_, _) => const Text('onboarding'),
+          ),
+          GoRoute(
+            path: LicenseRoute.path,
+            builder: (_, _) => const Text('license'),
+          ),
+          GoRoute(
+            path: LicenseStartupRoute.path,
+            builder: (_, _) => const Text('startup'),
+          ),
+          GoRoute(path: MapRoute.path, builder: (_, _) => const Text('map')),
+        ],
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      expect(find.text('startup'), findsOneWidget);
+      expect(find.text('license'), findsNothing);
+
+      gate.status = LicenseGateStatus.unlocked;
+      await tester.pumpAndSettle();
+
       expect(find.text('map'), findsOneWidget);
       expect(find.text('license'), findsNothing);
     });

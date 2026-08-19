@@ -21,10 +21,12 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     required OnboardingRepository onboardingRepository,
     required AppUrlLauncher urlLauncher,
     required LicenseGateNotifier gateNotifier,
+    Duration verifyTimeout = const Duration(seconds: 30),
   }) : _licenseRepository = licenseRepository,
        _onboardingRepository = onboardingRepository,
        _urlLauncher = urlLauncher,
        _gateNotifier = gateNotifier,
+       _verifyTimeout = verifyTimeout,
        super(const LicenseState()) {
     on<_LicenseEventStarted>(_onStarted);
     on<_LicenseEventOnboardingCompleted>(_onOnboardingCompleted);
@@ -38,6 +40,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
   final OnboardingRepository _onboardingRepository;
   final AppUrlLauncher _urlLauncher;
   final LicenseGateNotifier _gateNotifier;
+  final Duration _verifyTimeout;
 
   bool _remoteInFlight = false;
 
@@ -75,7 +78,11 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     try {
       final result = await _licenseRepository.purchaseWithApklis();
       if (result.paid) {
-        _setUnlocked(emit, unlocked: true);
+        _setUnlocked(
+          emit,
+          unlocked: true,
+          hasResolvedInitialDecision: true,
+        );
         return;
       }
       emit(
@@ -115,7 +122,11 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     required bool requireOnboarding,
   }) async {
     if (_licenseRepository.isGateBypassed) {
-      _setUnlocked(emit, unlocked: true);
+      _setUnlocked(
+        emit,
+        unlocked: true,
+        hasResolvedInitialDecision: true,
+      );
       return;
     }
 
@@ -123,32 +134,86 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       return;
     }
 
-    await _verifyRemote(emit);
+    await _verifyRemote(
+      emit,
+      markInitialDecisionResolved: !state.hasResolvedInitialDecision,
+    );
   }
 
-  Future<void> _verifyRemote(Emitter<LicenseState> emit) async {
+  Future<void> _verifyRemote(
+    Emitter<LicenseState> emit, {
+    bool markInitialDecisionResolved = false,
+  }) async {
     if (_remoteInFlight) return;
     _remoteInFlight = true;
-    emit(state.copyWith(isChecking: true, paywallKind: null, errorCode: null));
+    if (markInitialDecisionResolved) {
+      _gateNotifier.update(status: LicenseGateStatus.pending);
+    }
+    emit(
+      state.copyWith(
+        isChecking: true,
+        paywallKind: null,
+        errorCode: null,
+        hasResolvedInitialDecision: state.hasResolvedInitialDecision &&
+            !markInitialDecisionResolved,
+      ),
+    );
     try {
-      final result = await _licenseRepository.verifyWithApklis();
+      final result = await _licenseRepository
+          .verifyWithApklis()
+          .timeout(_verifyTimeout);
       if (result.paid) {
-        _setUnlocked(emit, unlocked: true);
+        _setUnlocked(
+          emit,
+          unlocked: true,
+          hasResolvedInitialDecision:
+              state.hasResolvedInitialDecision || markInitialDecisionResolved,
+        );
         return;
       }
 
-      emit(
-        state.copyWith(
-          isChecking: false,
-          isUnlocked: false,
-          paywallKind: _kindForResult(result),
-          errorCode: appErrorFromApklisLicenseResult(result).code,
-        ),
+      _emitLockedAfterVerify(
+        emit,
+        markInitialDecisionResolved: markInitialDecisionResolved,
+        paywallKind: _kindForResult(result),
+        errorCode: appErrorFromApklisLicenseResult(result).code,
       );
-      _gateNotifier.update(isUnlocked: false);
+    } on TimeoutException {
+      _emitLockedAfterVerify(
+        emit,
+        markInitialDecisionResolved: markInitialDecisionResolved,
+        paywallKind: LicensePaywallKind.pluginError,
+        errorCode: appErrorFromObject(TimeoutException('verify')).code,
+      );
+    } catch (error) {
+      _emitLockedAfterVerify(
+        emit,
+        markInitialDecisionResolved: markInitialDecisionResolved,
+        paywallKind: LicensePaywallKind.pluginError,
+        errorCode: appErrorFromObject(error).code,
+      );
     } finally {
       _remoteInFlight = false;
     }
+  }
+
+  void _emitLockedAfterVerify(
+    Emitter<LicenseState> emit, {
+    required bool markInitialDecisionResolved,
+    required LicensePaywallKind paywallKind,
+    required String errorCode,
+  }) {
+    emit(
+      state.copyWith(
+        isChecking: false,
+        isUnlocked: false,
+        hasResolvedInitialDecision:
+            state.hasResolvedInitialDecision || markInitialDecisionResolved,
+        paywallKind: paywallKind,
+        errorCode: errorCode,
+      ),
+    );
+    _gateNotifier.update(status: LicenseGateStatus.locked);
   }
 
   LicensePaywallKind _kindForResult(ApklisLicenseResult result) {
@@ -164,16 +229,23 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     };
   }
 
-  void _setUnlocked(Emitter<LicenseState> emit, {required bool unlocked}) {
+  void _setUnlocked(
+    Emitter<LicenseState> emit, {
+    required bool unlocked,
+    required bool hasResolvedInitialDecision,
+  }) {
     emit(
       state.copyWith(
         isUnlocked: unlocked,
         isChecking: false,
         isPurchasing: false,
+        hasResolvedInitialDecision: hasResolvedInitialDecision,
         paywallKind: null,
         errorCode: null,
       ),
     );
-    _gateNotifier.update(isUnlocked: unlocked);
+    _gateNotifier.update(
+      status: unlocked ? LicenseGateStatus.unlocked : LicenseGateStatus.locked,
+    );
   }
 }

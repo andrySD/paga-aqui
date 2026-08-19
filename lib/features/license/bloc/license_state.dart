@@ -14,6 +14,7 @@ abstract class LicenseState with _$LicenseState {
     @Default(false) bool isUnlocked,
     @Default(false) bool isChecking,
     @Default(false) bool isPurchasing,
+    @Default(false) bool hasResolvedInitialDecision,
     LicensePaywallKind? paywallKind,
     /// [AppError] wire code for localized UI — never raw Apklis payloads.
     String? errorCode,

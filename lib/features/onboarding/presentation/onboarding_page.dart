@@ -25,7 +25,7 @@ class OnboardingPage extends StatelessWidget {
       listenWhen: (previous, current) =>
           !previous.completed && current.completed,
       listener: (context, state) {
-        const LicenseRoute().go(context);
+        const LicenseStartupRoute().go(context);
         context.read<LicenseBloc>().add(
           const LicenseEvent.onboardingCompleted(),
         );

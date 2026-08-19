@@ -13,6 +13,7 @@ import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
 import 'package:paga_aqui/features/license/license_gate_notifier.dart';
 import 'package:paga_aqui/features/license/presentation/license_page.dart';
+import 'package:paga_aqui/features/license/presentation/license_startup_page.dart';
 import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
@@ -34,25 +35,29 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
 /// App entry gate: onboarding first, then license, then the map shell.
 String? resolveAppGateRedirect({
   required bool isOnboardingCompleted,
-  required bool isLicenseUnlocked,
+  required LicenseGateStatus licenseGateStatus,
   required String matchedLocation,
 }) {
   final onOnboarding = matchedLocation == OnboardingRoute.path;
   final onLicense = matchedLocation == LicenseRoute.path;
+  final onStartup = matchedLocation == LicenseStartupRoute.path;
 
   if (!isOnboardingCompleted) {
     if (onOnboarding) return null;
     return OnboardingRoute.path;
   }
 
-  if (onOnboarding) return LicenseRoute.path;
+  if (licenseGateStatus == LicenseGateStatus.pending) {
+    if (onStartup) return null;
+    return LicenseStartupRoute.path;
+  }
 
-  if (!isLicenseUnlocked) {
+  if (licenseGateStatus == LicenseGateStatus.locked) {
     if (onLicense) return null;
     return LicenseRoute.path;
   }
 
-  if (onLicense) return MapRoute.path;
+  if (onOnboarding || onLicense || onStartup) return MapRoute.path;
   return null;
 }
 
@@ -61,22 +66,29 @@ GoRouter buildAppRouter({
   String? initialLocation,
   bool debugLogDiagnostics = false,
   bool Function()? isOnboardingCompleted,
-  bool Function()? isLicenseUnlocked,
+  LicenseGateStatus Function()? licenseGateStatus,
   Listenable? refreshListenable,
 }) {
   bool onboardingDone() =>
       isOnboardingCompleted?.call() ?? di<OnboardingRepository>().isCompleted;
 
-  bool licenseUnlocked() {
-    if (isLicenseUnlocked != null) return isLicenseUnlocked();
-    return di<LicenseGateNotifier>().isUnlocked ||
-        di<LicenseRepository>().isGateBypassed;
+  LicenseGateStatus currentLicenseGateStatus() {
+    if (licenseGateStatus != null) return licenseGateStatus();
+    final gateNotifier = di<LicenseGateNotifier>();
+    if (di<LicenseRepository>().isGateBypassed &&
+        gateNotifier.status == LicenseGateStatus.pending) {
+      return LicenseGateStatus.unlocked;
+    }
+    return gateNotifier.status;
   }
 
   String defaultInitialLocation() {
     if (!onboardingDone()) return OnboardingRoute.path;
-    if (licenseUnlocked()) return MapRoute.path;
-    return LicenseRoute.path;
+    return switch (currentLicenseGateStatus()) {
+      LicenseGateStatus.pending => LicenseStartupRoute.path,
+      LicenseGateStatus.locked => LicenseRoute.path,
+      LicenseGateStatus.unlocked => MapRoute.path,
+    };
   }
 
   return GoRouter(
@@ -87,7 +99,7 @@ GoRouter buildAppRouter({
     refreshListenable: refreshListenable,
     redirect: (context, state) => resolveAppGateRedirect(
       isOnboardingCompleted: onboardingDone(),
-      isLicenseUnlocked: licenseUnlocked(),
+      licenseGateStatus: currentLicenseGateStatus(),
       matchedLocation: state.matchedLocation,
     ),
   );
@@ -130,6 +142,25 @@ class LicenseRoute extends GoRouteData with $LicenseRoute {
     return AppFadeScalePage<void>(
       key: state.pageKey,
       child: const LicenseGatePage(),
+    );
+  }
+}
+
+@TypedGoRoute<LicenseStartupRoute>(
+  path: LicenseStartupRoute.path,
+  name: LicenseStartupRoute.name,
+)
+class LicenseStartupRoute extends GoRouteData with $LicenseStartupRoute {
+  const LicenseStartupRoute();
+
+  static const String path = '/startup';
+  static const String name = 'startup';
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: const LicenseStartupPage(),
     );
   }
 }

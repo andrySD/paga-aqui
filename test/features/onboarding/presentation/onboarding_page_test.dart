@@ -89,6 +89,11 @@ Widget _wrap({
             const NoTransitionPage<void>(child: Text('license-shell')),
       ),
       GoRoute(
+        path: LicenseStartupRoute.path,
+        pageBuilder: (_, _) =>
+            const NoTransitionPage<void>(child: Text('startup-shell')),
+      ),
+      GoRoute(
         path: MapRoute.path,
         pageBuilder: (_, _) =>
             const NoTransitionPage<void>(child: Text('map-shell')),
@@ -177,7 +182,7 @@ void main() {
     expect(find.text(l10n.onboardingNext), findsNothing);
   });
 
-  testWidgets('skip persists and navigates to license', (tester) async {
+  testWidgets('skip persists and navigates to startup gate', (tester) async {
     final l10n = await _l10n(const Locale('en'));
     final repo = _FakeOnboardingRepository();
     await tester.pumpWidget(_wrap(repo: repo));
@@ -189,11 +194,11 @@ void main() {
 
     expect(repo.markCalls, 1);
     expect(repo.isCompleted, isTrue);
-    expect(find.text('license-shell'), findsOneWidget);
+    expect(find.text('startup-shell'), findsOneWidget);
     expect(find.byType(OnboardingPage), findsNothing);
   });
 
-  testWidgets('get started from last page navigates to license', (
+  testWidgets('get started from last page navigates to startup gate', (
     tester,
   ) async {
     final l10n = await _l10n(const Locale('en'));
@@ -210,7 +215,7 @@ void main() {
     await tester.pump(AppPageTransitions.duration);
 
     expect(repo.markCalls, 1);
-    expect(find.text('license-shell'), findsOneWidget);
+    expect(find.text('startup-shell'), findsOneWidget);
     expect(find.byType(OnboardingPage), findsNothing);
   });
 

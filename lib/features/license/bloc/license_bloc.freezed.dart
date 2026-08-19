@@ -397,7 +397,7 @@ String toString() {
 /// @nodoc
 mixin _$LicenseState {
 
- bool get isUnlocked; bool get isChecking; bool get isPurchasing; LicensePaywallKind? get paywallKind;/// [AppError] wire code for localized UI — never raw Apklis payloads.
+ bool get isUnlocked; bool get isChecking; bool get isPurchasing; bool get hasResolvedInitialDecision; LicensePaywallKind? get paywallKind;/// [AppError] wire code for localized UI — never raw Apklis payloads.
  String? get errorCode;
 /// Create a copy of LicenseState
 /// with the given fields replaced by the non-null parameter values.
@@ -409,16 +409,16 @@ $LicenseStateCopyWith<LicenseState> get copyWith => _$LicenseStateCopyWithImpl<L
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LicenseState&&(identical(other.isUnlocked, isUnlocked) || other.isUnlocked == isUnlocked)&&(identical(other.isChecking, isChecking) || other.isChecking == isChecking)&&(identical(other.isPurchasing, isPurchasing) || other.isPurchasing == isPurchasing)&&(identical(other.paywallKind, paywallKind) || other.paywallKind == paywallKind)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LicenseState&&(identical(other.isUnlocked, isUnlocked) || other.isUnlocked == isUnlocked)&&(identical(other.isChecking, isChecking) || other.isChecking == isChecking)&&(identical(other.isPurchasing, isPurchasing) || other.isPurchasing == isPurchasing)&&(identical(other.hasResolvedInitialDecision, hasResolvedInitialDecision) || other.hasResolvedInitialDecision == hasResolvedInitialDecision)&&(identical(other.paywallKind, paywallKind) || other.paywallKind == paywallKind)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isUnlocked,isChecking,isPurchasing,paywallKind,errorCode);
+int get hashCode => Object.hash(runtimeType,isUnlocked,isChecking,isPurchasing,hasResolvedInitialDecision,paywallKind,errorCode);
 
 @override
 String toString() {
-  return 'LicenseState(isUnlocked: $isUnlocked, isChecking: $isChecking, isPurchasing: $isPurchasing, paywallKind: $paywallKind, errorCode: $errorCode)';
+  return 'LicenseState(isUnlocked: $isUnlocked, isChecking: $isChecking, isPurchasing: $isPurchasing, hasResolvedInitialDecision: $hasResolvedInitialDecision, paywallKind: $paywallKind, errorCode: $errorCode)';
 }
 
 
@@ -429,7 +429,7 @@ abstract mixin class $LicenseStateCopyWith<$Res>  {
   factory $LicenseStateCopyWith(LicenseState value, $Res Function(LicenseState) _then) = _$LicenseStateCopyWithImpl;
 @useResult
 $Res call({
- bool isUnlocked, bool isChecking, bool isPurchasing, LicensePaywallKind? paywallKind, String? errorCode
+ bool isUnlocked, bool isChecking, bool isPurchasing, bool hasResolvedInitialDecision, LicensePaywallKind? paywallKind, String? errorCode
 });
 
 
@@ -446,11 +446,12 @@ class _$LicenseStateCopyWithImpl<$Res>
 
 /// Create a copy of LicenseState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isUnlocked = null,Object? isChecking = null,Object? isPurchasing = null,Object? paywallKind = freezed,Object? errorCode = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isUnlocked = null,Object? isChecking = null,Object? isPurchasing = null,Object? hasResolvedInitialDecision = null,Object? paywallKind = freezed,Object? errorCode = freezed,}) {
   return _then(LicenseState(
 isUnlocked: null == isUnlocked ? _self.isUnlocked : isUnlocked // ignore: cast_nullable_to_non_nullable
 as bool,isChecking: null == isChecking ? _self.isChecking : isChecking // ignore: cast_nullable_to_non_nullable
 as bool,isPurchasing: null == isPurchasing ? _self.isPurchasing : isPurchasing // ignore: cast_nullable_to_non_nullable
+as bool,hasResolvedInitialDecision: null == hasResolvedInitialDecision ? _self.hasResolvedInitialDecision : hasResolvedInitialDecision // ignore: cast_nullable_to_non_nullable
 as bool,paywallKind: freezed == paywallKind ? _self.paywallKind : paywallKind // ignore: cast_nullable_to_non_nullable
 as LicensePaywallKind?,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -538,10 +539,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  LicensePaywallKind? paywallKind,  String? errorCode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  bool hasResolvedInitialDecision,  LicensePaywallKind? paywallKind,  String? errorCode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LicenseState() when $default != null:
-return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.paywallKind,_that.errorCode);case _:
+return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasResolvedInitialDecision,_that.paywallKind,_that.errorCode);case _:
   return orElse();
 
 }
@@ -559,10 +560,10 @@ return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.paywa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  LicensePaywallKind? paywallKind,  String? errorCode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  bool hasResolvedInitialDecision,  LicensePaywallKind? paywallKind,  String? errorCode)  $default,) {final _that = this;
 switch (_that) {
 case _LicenseState():
-return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.paywallKind,_that.errorCode);case _:
+return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasResolvedInitialDecision,_that.paywallKind,_that.errorCode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -579,10 +580,10 @@ return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.paywa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  LicensePaywallKind? paywallKind,  String? errorCode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  bool hasResolvedInitialDecision,  LicensePaywallKind? paywallKind,  String? errorCode)?  $default,) {final _that = this;
 switch (_that) {
 case _LicenseState() when $default != null:
-return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.paywallKind,_that.errorCode);case _:
+return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasResolvedInitialDecision,_that.paywallKind,_that.errorCode);case _:
   return null;
 
 }
@@ -594,12 +595,13 @@ return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.paywa
 
 
 class _LicenseState extends LicenseState {
-  const _LicenseState({this.isUnlocked = false, this.isChecking = false, this.isPurchasing = false, this.paywallKind, this.errorCode}): super._();
+  const _LicenseState({this.isUnlocked = false, this.isChecking = false, this.isPurchasing = false, this.hasResolvedInitialDecision = false, this.paywallKind, this.errorCode}): super._();
   
 
 @override@JsonKey() final  bool isUnlocked;
 @override@JsonKey() final  bool isChecking;
 @override@JsonKey() final  bool isPurchasing;
+@override@JsonKey() final  bool hasResolvedInitialDecision;
 @override final  LicensePaywallKind? paywallKind;
 /// [AppError] wire code for localized UI — never raw Apklis payloads.
 @override final  String? errorCode;
@@ -614,16 +616,16 @@ _$LicenseStateCopyWith<_LicenseState> get copyWith => __$LicenseStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseState&&(identical(other.isUnlocked, isUnlocked) || other.isUnlocked == isUnlocked)&&(identical(other.isChecking, isChecking) || other.isChecking == isChecking)&&(identical(other.isPurchasing, isPurchasing) || other.isPurchasing == isPurchasing)&&(identical(other.paywallKind, paywallKind) || other.paywallKind == paywallKind)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseState&&(identical(other.isUnlocked, isUnlocked) || other.isUnlocked == isUnlocked)&&(identical(other.isChecking, isChecking) || other.isChecking == isChecking)&&(identical(other.isPurchasing, isPurchasing) || other.isPurchasing == isPurchasing)&&(identical(other.hasResolvedInitialDecision, hasResolvedInitialDecision) || other.hasResolvedInitialDecision == hasResolvedInitialDecision)&&(identical(other.paywallKind, paywallKind) || other.paywallKind == paywallKind)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isUnlocked,isChecking,isPurchasing,paywallKind,errorCode);
+int get hashCode => Object.hash(runtimeType,isUnlocked,isChecking,isPurchasing,hasResolvedInitialDecision,paywallKind,errorCode);
 
 @override
 String toString() {
-  return 'LicenseState(isUnlocked: $isUnlocked, isChecking: $isChecking, isPurchasing: $isPurchasing, paywallKind: $paywallKind, errorCode: $errorCode)';
+  return 'LicenseState(isUnlocked: $isUnlocked, isChecking: $isChecking, isPurchasing: $isPurchasing, hasResolvedInitialDecision: $hasResolvedInitialDecision, paywallKind: $paywallKind, errorCode: $errorCode)';
 }
 
 
@@ -634,7 +636,7 @@ abstract mixin class _$LicenseStateCopyWith<$Res> implements $LicenseStateCopyWi
   factory _$LicenseStateCopyWith(_LicenseState value, $Res Function(_LicenseState) _then) = __$LicenseStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool isUnlocked, bool isChecking, bool isPurchasing, LicensePaywallKind? paywallKind, String? errorCode
+ bool isUnlocked, bool isChecking, bool isPurchasing, bool hasResolvedInitialDecision, LicensePaywallKind? paywallKind, String? errorCode
 });
 
 
@@ -651,11 +653,12 @@ class __$LicenseStateCopyWithImpl<$Res>
 
 /// Create a copy of LicenseState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isUnlocked = null,Object? isChecking = null,Object? isPurchasing = null,Object? paywallKind = freezed,Object? errorCode = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isUnlocked = null,Object? isChecking = null,Object? isPurchasing = null,Object? hasResolvedInitialDecision = null,Object? paywallKind = freezed,Object? errorCode = freezed,}) {
   return _then(_LicenseState(
 isUnlocked: null == isUnlocked ? _self.isUnlocked : isUnlocked // ignore: cast_nullable_to_non_nullable
 as bool,isChecking: null == isChecking ? _self.isChecking : isChecking // ignore: cast_nullable_to_non_nullable
 as bool,isPurchasing: null == isPurchasing ? _self.isPurchasing : isPurchasing // ignore: cast_nullable_to_non_nullable
+as bool,hasResolvedInitialDecision: null == hasResolvedInitialDecision ? _self.hasResolvedInitialDecision : hasResolvedInitialDecision // ignore: cast_nullable_to_non_nullable
 as bool,paywallKind: freezed == paywallKind ? _self.paywallKind : paywallKind // ignore: cast_nullable_to_non_nullable
 as LicensePaywallKind?,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
 as String?,

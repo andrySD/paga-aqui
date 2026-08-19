@@ -154,6 +154,8 @@ void main() {
     expect(find.text('1.'), findsNothing);
     expect(find.text('2.'), findsNothing);
     expect(find.text('3.'), findsNothing);
+    repo.verifyGate.complete(const ApklisLicenseResult(paid: false, statusCode: 402));
+    await tester.pump();
   });
 
   testWidgets('shows Transfermóvil tips on paywall before purchase', (
@@ -380,6 +382,8 @@ void main() {
     await _openTipsSheet(tester);
     expect(find.text('Entendido'), findsOneWidget);
     expect(find.textContaining('Transfermóvil puede demorar'), findsOneWidget);
+    repo.verifyGate.complete(const ApklisLicenseResult(paid: false, statusCode: 402));
+    await tester.pump();
   });
 
   testWidgets('barrier tap dismisses tips sheet instead of stacking another', (
