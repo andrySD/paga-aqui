@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/data/repositories/app_config/app_config_repository.dart';
@@ -46,7 +47,7 @@ void main() {
     expect(notifier.status, MaintenanceGateStatus.enabled);
   });
 
-  test('refresh fails closed on repository error', () async {
+  test('refresh fails closed on non-network repository error', () async {
     final notifier = MaintenanceGateNotifier(
       _FakeAppConfigRepository(error: StateError('boom')),
     );
@@ -56,7 +57,19 @@ void main() {
     expect(notifier.status, MaintenanceGateStatus.enabled);
   });
 
-  test('refresh fails closed on timeout', () async {
+  test('refresh marks unreachable on network error', () async {
+    final notifier = MaintenanceGateNotifier(
+      _FakeAppConfigRepository(
+        error: const SocketException('failed host lookup'),
+      ),
+    );
+
+    await notifier.refresh();
+
+    expect(notifier.status, MaintenanceGateStatus.unreachable);
+  });
+
+  test('refresh marks unreachable on timeout', () async {
     final notifier = MaintenanceGateNotifier(
       _FakeAppConfigRepository(responseDelay: const Duration(milliseconds: 20)),
       fetchTimeout: const Duration(milliseconds: 1),
@@ -64,7 +77,22 @@ void main() {
 
     await notifier.refresh();
 
-    expect(notifier.status, MaintenanceGateStatus.enabled);
+    expect(notifier.status, MaintenanceGateStatus.unreachable);
+  });
+
+  test('retry after unreachable can resolve to disabled', () async {
+    final repository = _FakeAppConfigRepository(
+      error: const SocketException('failed host lookup'),
+    );
+    final notifier = MaintenanceGateNotifier(repository);
+
+    await notifier.refresh();
+    expect(notifier.status, MaintenanceGateStatus.unreachable);
+
+    repository.error = null;
+    await notifier.refresh();
+
+    expect(notifier.status, MaintenanceGateStatus.disabled);
   });
 
   test('second refresh does not race while one is in flight', () async {

@@ -79,4 +79,17 @@ void main() {
       isTrue,
     );
   });
+
+  test('removes splash when config fetch is unreachable', () {
+    final gate = StartupSplashGate();
+
+    expect(
+      gate.shouldRemove(
+        maintenanceGateStatus: MaintenanceGateStatus.unreachable,
+        isOnboardingCompleted: true,
+        licenseGateStatus: LicenseGateStatus.pending,
+      ),
+      isTrue,
+    );
+  });
 }
