@@ -339,7 +339,7 @@ void main() {
     expect(find.textContaining('Transfermóvil puede demorar'), findsOneWidget);
     expect(find.textContaining('Mantén Apklis abierta'), findsOneWidget);
     expect(find.textContaining('cierra sesión en Apklis'), findsOneWidget);
-    expect(find.textContaining('espera una hora'), findsOneWidget);
+    expect(find.textContaining('Espera una hora'), findsOneWidget);
     expect(find.text('•'), findsNWidgets(3));
     expect(find.text('1.'), findsNothing);
     expect(find.text('2.'), findsNothing);

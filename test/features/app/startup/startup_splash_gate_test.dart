@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/features/app/startup/maintenance_gate_notifier.dart';
 import 'package:paga_aqui/features/app/startup/startup_splash_gate.dart';
 import 'package:paga_aqui/features/license/license_gate_notifier.dart';
 
@@ -8,6 +9,7 @@ void main() {
 
     expect(
       gate.shouldRemove(
+        maintenanceGateStatus: MaintenanceGateStatus.disabled,
         isOnboardingCompleted: true,
         licenseGateStatus: LicenseGateStatus.pending,
       ),
@@ -20,6 +22,7 @@ void main() {
 
     expect(
       gate.shouldRemove(
+        maintenanceGateStatus: MaintenanceGateStatus.disabled,
         isOnboardingCompleted: false,
         licenseGateStatus: LicenseGateStatus.pending,
       ),
@@ -32,6 +35,7 @@ void main() {
 
     expect(
       gate.shouldRemove(
+        maintenanceGateStatus: MaintenanceGateStatus.disabled,
         isOnboardingCompleted: true,
         licenseGateStatus: LicenseGateStatus.unlocked,
       ),
@@ -42,10 +46,37 @@ void main() {
 
     expect(
       gate.shouldRemove(
+        maintenanceGateStatus: MaintenanceGateStatus.disabled,
         isOnboardingCompleted: true,
         licenseGateStatus: LicenseGateStatus.locked,
       ),
       isFalse,
+    );
+  });
+
+  test('keeps splash while maintenance gate is pending', () {
+    final gate = StartupSplashGate();
+
+    expect(
+      gate.shouldRemove(
+        maintenanceGateStatus: MaintenanceGateStatus.pending,
+        isOnboardingCompleted: false,
+        licenseGateStatus: LicenseGateStatus.unlocked,
+      ),
+      isFalse,
+    );
+  });
+
+  test('removes splash when maintenance mode is enabled', () {
+    final gate = StartupSplashGate();
+
+    expect(
+      gate.shouldRemove(
+        maintenanceGateStatus: MaintenanceGateStatus.enabled,
+        isOnboardingCompleted: true,
+        licenseGateStatus: LicenseGateStatus.pending,
+      ),
+      isTrue,
     );
   });
 }
