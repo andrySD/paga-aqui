@@ -208,7 +208,10 @@
   "licenseTipsTitle": "¿La verificación falla? Transfermóvil puede demorar en avisar a Apklis.",
   "licenseTipsWhy": "Algunos consejos útiles:",
   "licenseTipKeepApklisOpen": "Mantén Apklis abierta en segundo plano con la cuenta que hizo la compra.",
-  "licenseTipRelogin": "Si aún no aparece, cierra sesión en Apklis y vuelve a entrar.",
-  "licenseTipWaitHour": "Si continúa igual, espera una hora y vuelve a verificar.",
-  "licenseHeroSemantics": "Licencia"
+  "licenseTipRelogin": "Si aún no aparece como activa, cierra sesión en Apklis y vuelve a entrar.",
+  "licenseTipWaitHour": "La activación puede tardar un poco en completarse. Espera una hora y vuelve a intentarlo.",
+  "licenseHeroSemantics": "Licencia",
+  "maintenanceTitle": "Estamos en mantenimiento",
+  "maintenanceBody": "Estamos haciendo correcciones en Paga Aquí. Por ahora la app no está disponible.",
+  "maintenanceAnimationSemantics": "Mantenimiento"
 }

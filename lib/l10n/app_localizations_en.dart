@@ -636,12 +636,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenseTipRelogin =>
-      'If it still does not appear, sign out of Apklis and sign in again.';
+      'If it still does not appear as active, sign out of Apklis and sign in again.';
 
   @override
   String get licenseTipWaitHour =>
-      'If the issue continues, wait an hour and verify again.';
+      'Activation can take a little while to complete. Wait an hour and try again.';
 
   @override
   String get licenseHeroSemantics => 'License';
+
+  @override
+  String get maintenanceTitle => 'We are under maintenance';
+
+  @override
+  String get maintenanceBody =>
+      'We are making corrections in Paga Aquí. The app is temporarily unavailable.';
+
+  @override
+  String get maintenanceAnimationSemantics => 'Maintenance';
 }

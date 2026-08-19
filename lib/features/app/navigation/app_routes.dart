@@ -8,6 +8,7 @@ import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
 import 'package:paga_aqui/features/app/shell/app_shell.dart';
+import 'package:paga_aqui/features/app/startup/maintenance_gate_notifier.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
@@ -17,6 +18,7 @@ import 'package:paga_aqui/features/license/presentation/license_startup_page.dar
 import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
+import 'package:paga_aqui/features/maintenance/presentation/maintenance_page.dart';
 import 'package:paga_aqui/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:paga_aqui/features/onboarding/onboarding_animation_preloader.dart';
 import 'package:paga_aqui/features/onboarding/presentation/onboarding_page.dart';
@@ -34,6 +36,7 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
 
 /// App entry gate: onboarding first, then license, then the map shell.
 String? resolveAppGateRedirect({
+  required MaintenanceGateStatus maintenanceGateStatus,
   required bool isOnboardingCompleted,
   required LicenseGateStatus licenseGateStatus,
   required String matchedLocation,
@@ -41,6 +44,17 @@ String? resolveAppGateRedirect({
   final onOnboarding = matchedLocation == OnboardingRoute.path;
   final onLicense = matchedLocation == LicenseRoute.path;
   final onStartup = matchedLocation == LicenseStartupRoute.path;
+  final onMaintenance = matchedLocation == MaintenanceRoute.path;
+
+  if (maintenanceGateStatus == MaintenanceGateStatus.pending) {
+    if (onStartup) return null;
+    return LicenseStartupRoute.path;
+  }
+
+  if (maintenanceGateStatus == MaintenanceGateStatus.enabled) {
+    if (onMaintenance) return null;
+    return MaintenanceRoute.path;
+  }
 
   if (!isOnboardingCompleted) {
     if (onOnboarding) return null;
@@ -57,7 +71,9 @@ String? resolveAppGateRedirect({
     return LicenseRoute.path;
   }
 
-  if (onOnboarding || onLicense || onStartup) return MapRoute.path;
+  if (onOnboarding || onLicense || onStartup || onMaintenance) {
+    return MapRoute.path;
+  }
   return null;
 }
 
@@ -66,11 +82,15 @@ GoRouter buildAppRouter({
   String? initialLocation,
   bool debugLogDiagnostics = false,
   bool Function()? isOnboardingCompleted,
+  MaintenanceGateStatus Function()? maintenanceGateStatus,
   LicenseGateStatus Function()? licenseGateStatus,
   Listenable? refreshListenable,
 }) {
   bool onboardingDone() =>
       isOnboardingCompleted?.call() ?? di<OnboardingRepository>().isCompleted;
+
+  MaintenanceGateStatus currentMaintenanceGateStatus() =>
+      maintenanceGateStatus?.call() ?? di<MaintenanceGateNotifier>().status;
 
   LicenseGateStatus currentLicenseGateStatus() {
     if (licenseGateStatus != null) return licenseGateStatus();
@@ -83,6 +103,13 @@ GoRouter buildAppRouter({
   }
 
   String defaultInitialLocation() {
+    final maintenance = currentMaintenanceGateStatus();
+    if (maintenance == MaintenanceGateStatus.pending) {
+      return LicenseStartupRoute.path;
+    }
+    if (maintenance == MaintenanceGateStatus.enabled) {
+      return MaintenanceRoute.path;
+    }
     if (!onboardingDone()) return OnboardingRoute.path;
     return switch (currentLicenseGateStatus()) {
       LicenseGateStatus.pending => LicenseStartupRoute.path,
@@ -98,6 +125,7 @@ GoRouter buildAppRouter({
     debugLogDiagnostics: debugLogDiagnostics,
     refreshListenable: refreshListenable,
     redirect: (context, state) => resolveAppGateRedirect(
+      maintenanceGateStatus: currentMaintenanceGateStatus(),
       isOnboardingCompleted: onboardingDone(),
       licenseGateStatus: currentLicenseGateStatus(),
       matchedLocation: state.matchedLocation,
@@ -161,6 +189,25 @@ class LicenseStartupRoute extends GoRouteData with $LicenseStartupRoute {
     return AppFadeScalePage<void>(
       key: state.pageKey,
       child: const LicenseStartupPage(),
+    );
+  }
+}
+
+@TypedGoRoute<MaintenanceRoute>(
+  path: MaintenanceRoute.path,
+  name: MaintenanceRoute.name,
+)
+class MaintenanceRoute extends GoRouteData with $MaintenanceRoute {
+  const MaintenanceRoute();
+
+  static const String path = '/maintenance';
+  static const String name = 'maintenance';
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: const MaintenancePage(),
     );
   }
 }

@@ -208,7 +208,10 @@
   "licenseTipsTitle": "Verification failing? Transfermóvil may take time to notify Apklis.",
   "licenseTipsWhy": "A few useful tips:",
   "licenseTipKeepApklisOpen": "Keep Apklis open in the background with the account used for the purchase.",
-  "licenseTipRelogin": "If it still does not appear, sign out of Apklis and sign in again.",
-  "licenseTipWaitHour": "If the issue continues, wait an hour and verify again.",
-  "licenseHeroSemantics": "License"
+  "licenseTipRelogin": "If it still does not appear as active, sign out of Apklis and sign in again.",
+  "licenseTipWaitHour": "Activation can take a little while to complete. Wait an hour and try again.",
+  "licenseHeroSemantics": "License",
+  "maintenanceTitle": "We are under maintenance",
+  "maintenanceBody": "We are making corrections in Paga Aquí. The app is temporarily unavailable.",
+  "maintenanceAnimationSemantics": "Maintenance"
 }

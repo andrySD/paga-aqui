@@ -10,6 +10,7 @@ List<RouteBase> get $appRoutes => [
   $onboardingRoute,
   $licenseRoute,
   $licenseStartupRoute,
+  $maintenanceRoute,
   $authRoute,
   $appShellRouteData,
 ];
@@ -82,6 +83,34 @@ mixin $LicenseStartupRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/startup');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $maintenanceRoute => GoRouteData.$route(
+  path: '/maintenance',
+  name: 'maintenance',
+  hasOverriddenOnExit: false,
+  factory: $MaintenanceRoute._fromState,
+);
+
+mixin $MaintenanceRoute on GoRouteData {
+  static MaintenanceRoute _fromState(GoRouterState state) =>
+      const MaintenanceRoute();
+
+  @override
+  String get location => GoRouteData.$location('/maintenance');
 
   @override
   void go(BuildContext context) => context.go(location);

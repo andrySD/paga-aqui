@@ -1265,13 +1265,13 @@ abstract class AppLocalizations {
   /// No description provided for @licenseTipRelogin.
   ///
   /// In es, this message translates to:
-  /// **'Si aún no aparece, cierra sesión en Apklis y vuelve a entrar.'**
+  /// **'Si aún no aparece como activa, cierra sesión en Apklis y vuelve a entrar.'**
   String get licenseTipRelogin;
 
   /// No description provided for @licenseTipWaitHour.
   ///
   /// In es, this message translates to:
-  /// **'Si continúa igual, espera una hora y vuelve a verificar.'**
+  /// **'La activación puede tardar un poco en completarse. Espera una hora y vuelve a intentarlo.'**
   String get licenseTipWaitHour;
 
   /// No description provided for @licenseHeroSemantics.
@@ -1279,6 +1279,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Licencia'**
   String get licenseHeroSemantics;
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estamos en mantenimiento'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Estamos haciendo correcciones en Paga Aquí. Por ahora la app no está disponible.'**
+  String get maintenanceBody;
+
+  /// No description provided for @maintenanceAnimationSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimiento'**
+  String get maintenanceAnimationSemantics;
 }
 
 class _AppLocalizationsDelegate

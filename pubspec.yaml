@@ -54,6 +54,7 @@ flutter:
     - .env.dev
     - .env.prod
     - assets/license.lottie
+    - assets/maintance.lottie
     - assets/icons/
     - assets/images/
     - assets/onboarding/
