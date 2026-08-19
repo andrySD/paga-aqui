@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   bump:
-    if: ${{ github.event.pull_request.merged == true && !startsWith(github.event.pull_request.title, 'chore: bump version') }}
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.title, 'chore: bump version') == false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -22,7 +22,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: main
+          fetch-depth: 0
 
       - name: Bump pubspec version
         env:
@@ -30,9 +31,27 @@ jobs:
         run: python3 scripts/bump_pubspec_version.py pubspec.yaml --labels "$PR_LABELS"
 
       - name: Commit and push
+        env:
+          BUMP_COMMIT_MESSAGE: chore: bump version
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pubspec.yaml
-          git commit -m "chore: bump version"
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -B bump-version "origin/main"
+            python3 scripts/bump_pubspec_version.py pubspec.yaml --labels "$PR_LABELS"
+            git add pubspec.yaml
+            if git diff --cached --quiet; then
+              echo "No version change detected; skipping commit."
+              exit 0
+            fi
+            git commit -m "$BUMP_COMMIT_MESSAGE"
+            if git push origin HEAD:main; then
+              echo "Pushed bump commit on attempt $attempt"
+              exit 0
+            fi
+            echo "Push rejected on attempt $attempt; retrying on latest main"
+          done
+          echo "Failed to push bump commit after retries"
+          exit 1

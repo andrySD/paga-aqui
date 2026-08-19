@@ -46,9 +46,8 @@ class BumpVersionTest(unittest.TestCase):
         self.assertEqual(bump.bump_version("0.1.0+5", "minor"), "0.2.0+6")
         self.assertEqual(bump.bump_version("0.1.0+5", "major"), "1.0.0+6")
 
-    def test_missing_build_number_fails(self) -> None:
-        with self.assertRaises(bump.BumpError):
-            bump.bump_version("0.1.0", "none")
+    def test_missing_build_number_defaults_to_one_then_bumps(self) -> None:
+        self.assertEqual(bump.bump_version("0.1.0", "none"), "0.1.0+2")
 
     def test_malformed_version_fails(self) -> None:
         for value in ("", "1", "1.0", "v1.0.0+1", "0.1.0-beta+1", "+1", "0.1.0+"):
@@ -63,6 +62,7 @@ class BumpVersionTest(unittest.TestCase):
     def test_quoted_value_is_accepted_and_unquoted_on_write(self) -> None:
         self.assertEqual(bump.bump_version('"0.1.0+1"', "none"), "0.1.0+2")
         self.assertEqual(bump.bump_version("'0.1.0+9'", "patch"), "0.1.1+10")
+        self.assertEqual(bump.bump_version("'0.1.0'", "none"), "0.1.0+2")
 
 
 class BumpPubspecTest(unittest.TestCase):
@@ -151,9 +151,12 @@ class MainCliTest(unittest.TestCase):
             stderr = StringIO()
             with patch("sys.stderr", stderr):
                 code = bump.main([str(path), "--semver", "none"])
-            self.assertEqual(code, 1)
-            self.assertIn("build number", stderr.getvalue())
-            self.assertEqual(path.read_text(encoding="utf-8"), original)
+            self.assertEqual(code, 0)
+            self.assertEqual(stderr.getvalue(), "")
+            self.assertEqual(
+                path.read_text(encoding="utf-8"),
+                "name: demo\nversion: 0.1.0+2\n",
+            )
 
 
 if __name__ == "__main__":

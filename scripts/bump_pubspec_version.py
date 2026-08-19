@@ -26,7 +26,7 @@ LABEL_RANK = {
 }
 VERSION_VALUE = re.compile(
     r"^(?P<quote>['\"]?)(?P<major>0|[1-9]\d*)\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)"
-    r"\+(?P<build>0|[1-9]\d*)(?P=quote)$"
+    r"(?:\+(?P<build>0|[1-9]\d*))?(?P=quote)$"
 )
 ROOT_VERSION_LINE = re.compile(r"^(version:\s*)(.+)$")
 
@@ -53,13 +53,16 @@ def parse_version(value: str) -> tuple[int, int, int, int]:
     match = VERSION_VALUE.fullmatch(stripped)
     if match is None:
         raise BumpError(
-            f"expected unquoted or quoted x.y.z+n with a build number, got {value!r}"
+            f"expected unquoted or quoted x.y.z or x.y.z+n, got {value!r}"
         )
+    build_group = match.group("build")
+    # Flutter treats plain x.y.z as build number 1 on Android.
+    build = int(build_group) if build_group is not None else 1
     return (
         int(match.group("major")),
         int(match.group("minor")),
         int(match.group("patch")),
-        int(match.group("build")),
+        build,
     )
 
 
