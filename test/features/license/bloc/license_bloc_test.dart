@@ -62,9 +62,10 @@ class _FakeUrlLauncher implements AppUrlLauncher {
 }
 
 LicenseBloc _bloc({
-  required _FakeLicenseRepository licenseRepo,
+  required LicenseRepository licenseRepo,
   bool onboardingComplete = true,
   LicenseGateNotifier? gateNotifier,
+  Duration verifyTimeout = const Duration(seconds: 30),
 }) {
   return LicenseBloc(
     licenseRepository: licenseRepo,
@@ -73,7 +74,40 @@ LicenseBloc _bloc({
     ),
     urlLauncher: _FakeUrlLauncher(),
     gateNotifier: gateNotifier ?? LicenseGateNotifier(),
+    verifyTimeout: verifyTimeout,
   );
+}
+
+class _ThrowingVerifyRepository implements LicenseRepository {
+  @override
+  bool get isGateBypassed => false;
+
+  @override
+  Future<ApklisLicenseResult> purchaseWithApklis() async {
+    return const ApklisLicenseResult(paid: false);
+  }
+
+  @override
+  Future<ApklisLicenseResult> verifyWithApklis() async {
+    throw StateError('verify crashed');
+  }
+}
+
+class _HungVerifyRepository implements LicenseRepository {
+  _HungVerifyRepository();
+
+  final verifyGate = Completer<ApklisLicenseResult>();
+
+  @override
+  bool get isGateBypassed => false;
+
+  @override
+  Future<ApklisLicenseResult> purchaseWithApklis() async {
+    return const ApklisLicenseResult(paid: false);
+  }
+
+  @override
+  Future<ApklisLicenseResult> verifyWithApklis() => verifyGate.future;
 }
 
 void main() {
@@ -84,9 +118,11 @@ void main() {
     final gate = LicenseGateNotifier();
     final bloc = _bloc(licenseRepo: repo, gateNotifier: gate);
     bloc.add(const LicenseEvent.started());
-    await bloc.stream.firstWhere((s) => s.isUnlocked);
+    final state = await bloc.stream.firstWhere((s) => s.isUnlocked);
     expect(repo.verifyCalls, 1);
+    expect(state.hasResolvedInitialDecision, isTrue);
     expect(gate.isUnlocked, isTrue);
+    expect(gate.status, LicenseGateStatus.unlocked);
     await bloc.close();
   });
 
@@ -102,6 +138,7 @@ void main() {
     bloc.add(const LicenseEvent.started());
     final state = await bloc.stream.firstWhere((s) => s.paywallKind != null);
     expect(state.isUnlocked, isFalse);
+    expect(state.hasResolvedInitialDecision, isTrue);
     expect(state.paywallKind, LicensePaywallKind.unpaid);
     expect(state.errorCode, 'license_unpaid');
     expect(state.errorCode, isNot(contains('detail')));
@@ -157,11 +194,18 @@ void main() {
 
   test('started before onboarding skips entitlement checks', () async {
     final repo = _FakeLicenseRepository();
-    final bloc = _bloc(licenseRepo: repo, onboardingComplete: false);
+    final gate = LicenseGateNotifier();
+    final bloc = _bloc(
+      licenseRepo: repo,
+      onboardingComplete: false,
+      gateNotifier: gate,
+    );
     bloc.add(const LicenseEvent.started());
     await Future<void>.delayed(Duration.zero);
     expect(repo.verifyCalls, 0);
     expect(bloc.state.isUnlocked, isFalse);
+    expect(bloc.state.hasResolvedInitialDecision, isFalse);
+    expect(gate.status, LicenseGateStatus.pending);
     await bloc.close();
   });
 
@@ -197,9 +241,79 @@ void main() {
     final gate = LicenseGateNotifier();
     final bloc = _bloc(licenseRepo: repo, gateNotifier: gate);
     bloc.add(const LicenseEvent.started());
-    await bloc.stream.firstWhere((s) => s.isUnlocked);
+    final state = await bloc.stream.firstWhere((s) => s.isUnlocked);
     expect(repo.verifyCalls, 0);
+    expect(state.hasResolvedInitialDecision, isTrue);
     expect(gate.isUnlocked, isTrue);
+    await bloc.close();
+  });
+
+  test('onboarding completion resolves initial decision without showing paywall first', () async {
+    final repo = _FakeLicenseRepository(
+      verifyResult: const ApklisLicenseResult(paid: true),
+    );
+    final gate = LicenseGateNotifier();
+    final bloc = _bloc(
+      licenseRepo: repo,
+      onboardingComplete: false,
+      gateNotifier: gate,
+    );
+    bloc.add(const LicenseEvent.started());
+    await Future<void>.delayed(Duration.zero);
+
+    bloc.add(const LicenseEvent.onboardingCompleted());
+    final checkingState = await bloc.stream.firstWhere((s) => s.isChecking);
+    await Future<void>.delayed(Duration.zero);
+    final resolvedState = bloc.state;
+
+    expect(checkingState.hasResolvedInitialDecision, isFalse);
+    expect(resolvedState.isUnlocked, isTrue);
+    expect(resolvedState.hasResolvedInitialDecision, isTrue);
+    expect(gate.status, LicenseGateStatus.unlocked);
+    expect(repo.verifyCalls, 1);
+    await bloc.close();
+  });
+
+  test('verify throw resolves startup gate to locked paywall', () async {
+    final gate = LicenseGateNotifier();
+    final bloc = _bloc(
+      licenseRepo: _ThrowingVerifyRepository(),
+      gateNotifier: gate,
+    );
+    bloc.add(const LicenseEvent.started());
+    final state = await bloc.stream.firstWhere((s) => s.paywallKind != null);
+
+    expect(state.isUnlocked, isFalse);
+    expect(state.isChecking, isFalse);
+    expect(state.hasResolvedInitialDecision, isTrue);
+    expect(state.paywallKind, LicensePaywallKind.pluginError);
+    expect(gate.status, LicenseGateStatus.locked);
+    await bloc.close();
+  });
+
+  test('verify timeout resolves startup gate to locked paywall', () async {
+    final repo = _HungVerifyRepository();
+    final gate = LicenseGateNotifier();
+    final bloc = _bloc(
+      licenseRepo: repo,
+      gateNotifier: gate,
+      verifyTimeout: const Duration(milliseconds: 20),
+    );
+    addTearDown(() {
+      if (!repo.verifyGate.isCompleted) {
+        repo.verifyGate.complete(const ApklisLicenseResult(paid: false));
+      }
+    });
+
+    bloc.add(const LicenseEvent.started());
+    final state = await bloc.stream.firstWhere((s) => s.paywallKind != null);
+
+    expect(state.isUnlocked, isFalse);
+    expect(state.isChecking, isFalse);
+    expect(state.hasResolvedInitialDecision, isTrue);
+    expect(state.paywallKind, LicensePaywallKind.pluginError);
+    expect(state.errorCode, 'network-request-failed');
+    expect(gate.status, LicenseGateStatus.locked);
     await bloc.close();
   });
 
