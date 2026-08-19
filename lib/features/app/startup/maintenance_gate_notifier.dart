@@ -23,10 +23,12 @@ final class MaintenanceGateNotifier extends ChangeNotifier {
   bool get isEnabled => _status == MaintenanceGateStatus.enabled;
   bool get isDisabled => _status == MaintenanceGateStatus.disabled;
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool enterPending = true}) async {
     if (_refreshInFlight) return;
     _refreshInFlight = true;
-    _update(MaintenanceGateStatus.pending);
+    if (enterPending) {
+      _update(MaintenanceGateStatus.pending);
+    }
     try {
       final maintenanceMode = await _repository.fetchMaintenanceMode().timeout(
         _fetchTimeout,

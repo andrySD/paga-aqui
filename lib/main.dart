@@ -147,7 +147,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   }
 
   Future<void> _refreshMaintenanceGate({required bool fromResume}) async {
-    await _maintenanceGateNotifier.refresh();
+    await _maintenanceGateNotifier.refresh(enterPending: !fromResume);
     if (!mounted || !_maintenanceGateNotifier.isDisabled) return;
     if (!_licenseStarted) {
       _licenseStarted = true;
