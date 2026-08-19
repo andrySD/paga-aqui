@@ -58,6 +58,36 @@ void main() {
     expect(payload['title'], 'Cafe');
     expect(payload['lat'], 23.1136);
     expect(payload['lng'], -82.3666);
+    expect(payload['needsAttention'], isFalse);
+  });
+
+  test('setPlaces toggles needsAttention only above 10 reports', () async {
+    final atThreshold = Place(
+      id: 'p10',
+      title: 'Threshold',
+      description: '10 reports',
+      lat: 23.1,
+      lng: -82.4,
+      createdAt: DateTime.utc(2026, 1, 1),
+      reportCount: 10,
+    );
+    final aboveThreshold = Place(
+      id: 'p11',
+      title: 'Above threshold',
+      description: '11 reports',
+      lat: 23.2,
+      lng: -82.5,
+      createdAt: DateTime.utc(2026, 1, 1),
+      reportCount: 11,
+    );
+
+    await controller.setPlaces([atThreshold, aboveThreshold]);
+
+    expect(log, hasLength(1));
+    final args = log.single.arguments as List<dynamic>;
+    expect(args, hasLength(2));
+    expect((args[0] as Map)['needsAttention'], isFalse);
+    expect((args[1] as Map)['needsAttention'], isTrue);
   });
 
   test('bounceMarker forwards placeId; empty id stops the loop', () async {

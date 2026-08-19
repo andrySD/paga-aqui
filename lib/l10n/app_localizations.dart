@@ -893,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeReportedIndicator.
   ///
   /// In es, this message translates to:
-  /// **'Este lugar tiene reportes de otros usuarios.'**
+  /// **'Los reportes sugieren que esta informacion puede estar desactualizada o que este lugar ya no acepta transferencias.'**
   String get placeReportedIndicator;
 
   /// No description provided for @placeReportedInfoTitle.

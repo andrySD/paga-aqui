@@ -4,13 +4,16 @@ import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.animation.LinearInterpolator
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.PathParser
 import androidx.core.graphics.drawable.DrawableCompat
 import com.asddev.paga_aqui.R
 import org.mapsforge.core.graphics.Bitmap as MfBitmap
@@ -560,8 +563,9 @@ class MapsforgePlaceMarkerLayer(
      * Draws Material Design [R.drawable.ic_location_on] tinted to [MarkerStyle.markerColor].
      *
      * The Material glyph has a transparent center hole — fill that disc with the
-     * theme label background so the basemap does not show through, without a
-     * white halo around the outside of the pin.
+     * theme label background so the basemap does not show through. High-report
+     * places keep the same pin size and receive a red rim that fades inward,
+     * matching assets/icons/location_pin_report.svg.
      */
     private fun drawMaterialPin(
         canvas: Canvas,
@@ -571,17 +575,29 @@ class MapsforgePlaceMarkerLayer(
         needsAttention: Boolean = false,
     ) {
         val raw = ContextCompat.getDrawable(mapView.context, R.drawable.ic_location_on) ?: return
-        val drawable = DrawableCompat.wrap(raw.mutate())
         val left = ((width - pinSize) / 2f).toInt()
         val top = pinTop.toInt()
         val right = left + pinSize
         // Inset 1px from bitmap bottom so the Material tip AA is not clipped.
         val bottom = top + pinSize - 1
 
+        drawTintedLocationPin(canvas, raw, left, top, right, bottom)
+        if (needsAttention) {
+            drawReportInnerRim(canvas, left, top, right, bottom)
+        }
+        drawPinHole(canvas, left, top, pinSize)
+    }
+
+    private fun drawPinHole(
+        canvas: Canvas,
+        left: Int,
+        top: Int,
+        pinSize: Int,
+    ) {
         // location_on viewport 24x24: inner hole centered at (12, 9), radius 2.5.
         val cx = left + pinSize * (12f / 24f)
         val cy = top + pinSize * (9f / 24f)
-        val holeRadius = pinSize * (2.5f / 24f) * 1.15f // slight overfill so map never peeks
+        val holeRadius = pinSize * (2.5f / 24f) * 1.15f
         val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(
                 255,
@@ -592,18 +608,82 @@ class MapsforgePlaceMarkerLayer(
             style = Paint.Style.FILL
         }
         canvas.drawCircle(cx, cy, holeRadius, holePaint)
+    }
 
-        DrawableCompat.setTint(drawable, opaqueMarkerColor(needsAttention))
+    private fun drawTintedLocationPin(
+        canvas: Canvas,
+        raw: android.graphics.drawable.Drawable,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ) {
+        val drawable = DrawableCompat.wrap(
+            raw.constantState?.newDrawable()?.mutate() ?: raw.mutate(),
+        )
+        DrawableCompat.setTint(drawable, opaqueMarkerColor())
         drawable.setBounds(left, top, right, bottom)
         drawable.draw(canvas)
     }
 
-    private fun opaqueMarkerColor(needsAttention: Boolean): Int {
-        val color = if (needsAttention) {
-            markerStyle.attentionMarkerColor
-        } else {
-            markerStyle.markerColor
+    /**
+     * Red rim on the pin edge, fading inward. Stroke is centered on the
+     * silhouette; clip keeps only the inner half so nothing sits behind the pin.
+     */
+    private fun drawReportInnerRim(
+        canvas: Canvas,
+        pinLeft: Int,
+        pinTop: Int,
+        pinRight: Int,
+        pinBottom: Int,
+    ) {
+        val path = materialPinOuterPath(pinLeft, pinTop, pinRight, pinBottom) ?: return
+        val attention = opaqueAttentionColor()
+        val scale = (pinRight - pinLeft) / 24f
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
         }
+
+        canvas.save()
+        canvas.clipPath(path)
+        for ((width, alpha) in REPORT_RIM_STROKES) {
+            paint.color = Color.argb(
+                (255f * alpha).toInt().coerceIn(0, 255),
+                Color.red(attention),
+                Color.green(attention),
+                Color.blue(attention),
+            )
+            paint.strokeWidth = width * scale
+            canvas.drawPath(path, paint)
+        }
+        canvas.restore()
+    }
+
+    private fun materialPinOuterPath(
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ): Path? {
+        val path = PathParser.createPathFromPathData(MATERIAL_PIN_OUTER_PATH) ?: return null
+        path.transform(
+            Matrix().apply {
+                setScale((right - left) / 24f, (bottom - top) / 24f)
+                postTranslate(left.toFloat(), top.toFloat())
+            },
+        )
+        return path
+    }
+
+    private fun opaqueMarkerColor(): Int {
+        val color = markerStyle.markerColor
+        return Color.argb(255, Color.red(color), Color.green(color), Color.blue(color))
+    }
+
+    private fun opaqueAttentionColor(): Int {
+        val color = markerStyle.attentionMarkerColor
         return Color.argb(255, Color.red(color), Color.green(color), Color.blue(color))
     }
 
@@ -618,6 +698,21 @@ class MapsforgePlaceMarkerLayer(
         const val FAR_PIN_DP = 20f
         const val MID_PIN_DP = 28f
         const val NEAR_PIN_DP = 36f
+
+        /** Material [location_on] outer silhouette (24×24), hole omitted. */
+        private const val MATERIAL_PIN_OUTER_PATH =
+            "M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7z"
+
+        /**
+         * Inner-rim strokes in 24px units (width → opacity). Centered on the
+         * path; clip keeps the inward half so the red fades into the blue fill.
+         */
+        private val REPORT_RIM_STROKES = arrayOf(
+            5.0f to 0.12f,
+            3.6f to 0.28f,
+            2.4f to 0.55f,
+            1.4f to 1.00f,
+        )
 
         fun bandForZoom(zoom: Double): Int = when {
             zoom < MID_ZOOM -> BAND_FAR

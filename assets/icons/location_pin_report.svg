@@ -1,0 +1,23 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Blue pin + red rim that fades inward. Body is tintable; glow stays #E53935. -->
+  <defs>
+    <path
+      id="pinOuter"
+      d="M12 4C8.41015 4 5.5 6.41015 5.5 10C5.5 14.7 12 20.5 12 20.5C12 20.5 18.5 14.7 18.5 10C18.5 6.41015 15.5899 4 12 4Z"
+    />
+    <clipPath id="pinClip">
+      <use href="#pinOuter"/>
+    </clipPath>
+  </defs>
+
+  <use href="#pinOuter" fill="#1E88E5"/>
+
+  <g clip-path="url(#pinClip)" fill="none" stroke="#E53935" stroke-linejoin="round">
+    <use href="#pinOuter" stroke-width="5.0" stroke-opacity="0.12"/>
+    <use href="#pinOuter" stroke-width="3.6" stroke-opacity="0.28"/>
+    <use href="#pinOuter" stroke-width="2.4" stroke-opacity="0.55"/>
+    <use href="#pinOuter" stroke-width="1.4" stroke-opacity="1"/>
+  </g>
+
+  <circle cx="12" cy="10" r="2.25" fill="#FFFFFF"/>
+</svg>

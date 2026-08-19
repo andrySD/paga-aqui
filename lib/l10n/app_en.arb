@@ -146,7 +146,7 @@
   "reportConfirmTitle": "Report this place?",
   "reportConfirmMessage": "Let us know if the information is wrong or the place no longer accepts transfers. We'll send your report to the creator.",
   "reportConfirmAction": "Report",
-  "placeReportedIndicator": "This place has reports from other users.",
+  "placeReportedIndicator": "Reports suggest this info may be outdated or this place may no longer accept transfers.",
   "placeReportedInfoTitle": "This place has reports",
   "placeReportedInfoBody": "Several users reported problems with this place. The information may be outdated or incorrect.",
   "placeReportedInfoAction": "Got it",
