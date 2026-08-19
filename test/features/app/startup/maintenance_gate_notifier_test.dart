@@ -84,6 +84,23 @@ void main() {
     expect(repository.calls, 1);
     expect(notifier.status, MaintenanceGateStatus.disabled);
   });
+
+  test(
+    'resume refresh can keep disabled state without re-entering pending',
+    () async {
+      final repository = _FakeAppConfigRepository(maintenanceMode: false);
+      final notifier = MaintenanceGateNotifier(repository);
+
+      await notifier.refresh();
+      expect(notifier.status, MaintenanceGateStatus.disabled);
+
+      final future = notifier.refresh(enterPending: false);
+      expect(notifier.status, MaintenanceGateStatus.disabled);
+
+      await future;
+      expect(notifier.status, MaintenanceGateStatus.disabled);
+    },
+  );
 }
 
 class _CompleterAppConfigRepository implements AppConfigRepository {
