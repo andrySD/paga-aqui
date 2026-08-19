@@ -662,4 +662,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get maintenanceAnimationSemantics => 'Mantenimiento';
+
+  @override
+  String get connectionErrorTitle => 'Sin conexión';
+
+  @override
+  String get connectionErrorAnimationSemantics => 'Sin conexión a internet';
 }

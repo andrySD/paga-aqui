@@ -119,6 +119,19 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
 
   void _handleMaintenanceGateChanged() {
     _maybeRemoveStartupSplash();
+    _maybeStartLicenseAfterMaintenance(fromResume: false);
+  }
+
+  void _maybeStartLicenseAfterMaintenance({required bool fromResume}) {
+    if (!_maintenanceGateNotifier.isDisabled) return;
+    if (!_licenseStarted) {
+      _licenseStarted = true;
+      _licenseBloc.add(const LicenseEvent.started());
+      return;
+    }
+    if (fromResume) {
+      _licenseBloc.add(const LicenseEvent.appResumed());
+    }
   }
 
   void _maybeRemoveStartupSplash() {
@@ -148,15 +161,8 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
 
   Future<void> _refreshMaintenanceGate({required bool fromResume}) async {
     await _maintenanceGateNotifier.refresh(enterPending: !fromResume);
-    if (!mounted || !_maintenanceGateNotifier.isDisabled) return;
-    if (!_licenseStarted) {
-      _licenseStarted = true;
-      _licenseBloc.add(const LicenseEvent.started());
-      return;
-    }
-    if (fromResume) {
-      _licenseBloc.add(const LicenseEvent.appResumed());
-    }
+    if (!mounted) return;
+    _maybeStartLicenseAfterMaintenance(fromResume: fromResume);
   }
 
   @override
@@ -192,13 +198,15 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
             previous.isUnlocked && !current.isUnlocked,
         listener: (context, state) {
           if (_maintenanceGateNotifier.isPending ||
-              _maintenanceGateNotifier.isEnabled) {
+              _maintenanceGateNotifier.isEnabled ||
+              _maintenanceGateNotifier.isUnreachable) {
             return;
           }
           final location = _router.state.matchedLocation;
           if (location == LicenseRoute.path ||
               location == OnboardingRoute.path ||
-              location == MaintenanceRoute.path) {
+              location == MaintenanceRoute.path ||
+              location == ConnectionErrorRoute.path) {
             return;
           }
           const LicenseRoute().go(context);

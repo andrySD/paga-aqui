@@ -202,6 +202,42 @@ void main() {
         isNull,
       );
     });
+
+    test('unreachable sends every route to connection error', () {
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.unreachable,
+          isOnboardingCompleted: false,
+          licenseGateStatus: LicenseGateStatus.pending,
+          matchedLocation: OnboardingRoute.path,
+        ),
+        ConnectionErrorRoute.path,
+      );
+    });
+
+    test('connection error route stays while config is unreachable', () {
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.unreachable,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.unlocked,
+          matchedLocation: ConnectionErrorRoute.path,
+        ),
+        isNull,
+      );
+    });
+
+    test('unreachable lifts to map once config fetch succeeds', () {
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.unlocked,
+          matchedLocation: ConnectionErrorRoute.path,
+        ),
+        MapRoute.path,
+      );
+    });
   });
 
   group('GoRouter redirect wiring', () {
@@ -235,6 +271,10 @@ void main() {
           GoRoute(
             path: MaintenanceRoute.path,
             builder: (_, _) => const Text('maintenance'),
+          ),
+          GoRoute(
+            path: ConnectionErrorRoute.path,
+            builder: (_, _) => const Text('connection-error'),
           ),
           GoRoute(path: MapRoute.path, builder: (_, _) => const Text('map')),
           GoRoute(path: AuthRoute.path, builder: (_, _) => const Text('auth')),
@@ -315,6 +355,21 @@ void main() {
       expect(find.text('license'), findsNothing);
     });
 
+    testWidgets('unreachable /map shows connection error', (tester) async {
+      await tester.pumpWidget(
+        app(
+          maintenanceGateStatus: MaintenanceGateStatus.unreachable,
+          onboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.unlocked,
+          initialLocation: MapRoute.path,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('connection-error'), findsOneWidget);
+      expect(find.text('maintenance'), findsNothing);
+      expect(find.text('map'), findsNothing);
+    });
+
     testWidgets('pending startup can resolve to map without painting license', (
       tester,
     ) async {
@@ -347,6 +402,10 @@ void main() {
           GoRoute(
             path: MaintenanceRoute.path,
             builder: (_, _) => const Text('maintenance'),
+          ),
+          GoRoute(
+            path: ConnectionErrorRoute.path,
+            builder: (_, _) => const Text('connection-error'),
           ),
           GoRoute(path: MapRoute.path, builder: (_, _) => const Text('map')),
         ],
@@ -387,6 +446,10 @@ void main() {
           GoRoute(
             path: MaintenanceRoute.path,
             builder: (_, _) => const Text('maintenance'),
+          ),
+          GoRoute(
+            path: ConnectionErrorRoute.path,
+            builder: (_, _) => const Text('connection-error'),
           ),
           GoRoute(path: MapRoute.path, builder: (_, _) => const Text('map')),
           GoRoute(

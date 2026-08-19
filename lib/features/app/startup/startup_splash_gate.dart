@@ -18,7 +18,8 @@ final class StartupSplashGate {
     if (maintenanceGateStatus == MaintenanceGateStatus.pending) {
       return false;
     }
-    if (maintenanceGateStatus == MaintenanceGateStatus.enabled) {
+    if (maintenanceGateStatus == MaintenanceGateStatus.enabled ||
+        maintenanceGateStatus == MaintenanceGateStatus.unreachable) {
       return true;
     }
     return !isOnboardingCompleted ||

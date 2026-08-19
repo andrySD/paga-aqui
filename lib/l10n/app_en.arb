@@ -213,5 +213,7 @@
   "licenseHeroSemantics": "License",
   "maintenanceTitle": "We are under maintenance",
   "maintenanceBody": "We are making corrections in Paga Aquí. The app is temporarily unavailable.",
-  "maintenanceAnimationSemantics": "Maintenance"
+  "maintenanceAnimationSemantics": "Maintenance",
+  "connectionErrorTitle": "No connection",
+  "connectionErrorAnimationSemantics": "No internet connection"
 }

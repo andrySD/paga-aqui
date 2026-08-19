@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:paga_aqui/core/errors/app_error.dart';
+import 'package:paga_aqui/core/errors/app_error_mapper.dart';
 import 'package:paga_aqui/data/repositories/app_config/app_config_repository.dart';
 
-enum MaintenanceGateStatus { pending, enabled, disabled }
+enum MaintenanceGateStatus { pending, enabled, disabled, unreachable }
 
 final class MaintenanceGateNotifier extends ChangeNotifier {
   MaintenanceGateNotifier(
@@ -22,6 +24,7 @@ final class MaintenanceGateNotifier extends ChangeNotifier {
   bool get isPending => _status == MaintenanceGateStatus.pending;
   bool get isEnabled => _status == MaintenanceGateStatus.enabled;
   bool get isDisabled => _status == MaintenanceGateStatus.disabled;
+  bool get isUnreachable => _status == MaintenanceGateStatus.unreachable;
 
   Future<void> refresh({bool enterPending = true}) async {
     if (_refreshInFlight) return;
@@ -38,11 +41,20 @@ final class MaintenanceGateNotifier extends ChangeNotifier {
             ? MaintenanceGateStatus.enabled
             : MaintenanceGateStatus.disabled,
       );
-    } catch (_) {
-      _update(MaintenanceGateStatus.enabled);
+    } on TimeoutException {
+      _update(MaintenanceGateStatus.unreachable);
+    } catch (error) {
+      _update(_statusFromFetchError(error));
     } finally {
       _refreshInFlight = false;
     }
+  }
+
+  MaintenanceGateStatus _statusFromFetchError(Object error) {
+    if (appErrorFromObject(error) == AppError.networkFailed) {
+      return MaintenanceGateStatus.unreachable;
+    }
+    return MaintenanceGateStatus.enabled;
   }
 
   void _update(MaintenanceGateStatus next) {
