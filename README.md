@@ -47,6 +47,23 @@ fvm flutter run --flavor prod --dart-define=FLAVOR=prod
 
 VS Code / Cursor launch configs: `paga_aqui (dev)`, `paga_aqui (prod)`, plus skip/paywall Apklis variants. Skip payment is debug-only on both flavors.
 
+### Versioning
+
+Store versions live in [`pubspec.yaml`](pubspec.yaml) as `x.y.z+n`. Android (`flutter.versionCode`) and iOS (`FLUTTER_BUILD_NUMBER`) already read from that file.
+
+On every PR merged to `main`, [`.github/workflows/bump-version.yml`](.github/workflows/bump-version.yml) increments `+n` and commits `chore: bump version`. Leave `x.y.z` alone unless the PR has a release label:
+
+| Label | Example |
+| --- | --- |
+| *(none)* | `0.1.0+5` → `0.1.0+6` |
+| `semver:patch` | `0.1.0+5` → `0.1.1+6` |
+| `semver:minor` | `0.1.0+5` → `0.2.0+6` |
+| `semver:major` | `0.1.0+5` → `1.0.0+6` |
+
+If several `semver:*` labels are present, the highest wins (`major` > `minor` > `patch`). The build number never resets.
+
+If `main` later requires pull requests, allow `github-actions[bot]` to push (or the bump job will fail). A `GITHUB_TOKEN` bump commit does not retrigger other workflows; a future auto-release on bump would need a different token.
+
 ### Auth setup (Supabase free plan)
 
 Auth is for **community identity** (who adds places). Apklis license is separate.
