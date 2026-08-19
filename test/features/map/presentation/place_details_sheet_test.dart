@@ -562,7 +562,7 @@ void main() {
       );
     });
 
-    testWidgets('shows report-status indicator and info dialog when reported', (
+    testWidgets('shows report-status indicator when reported', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -571,17 +571,22 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('This place has reports from other users.'),
+        find.text(
+          'Reports suggest this info may be outdated or this place may no longer accept transfers.',
+        ),
         findsOneWidget,
       );
-
-      await tester.tap(findAppSvg(Assets.icons.info));
-      await tester.pumpAndSettle();
-
+      expect(find.textContaining('accept transfers'), findsOneWidget);
       expect(
-        find.textContaining('Several users reported problems'),
-        findsOneWidget,
+        tester.getTopLeft(
+              find.text(
+                'Reports suggest this info may be outdated or this place may no longer accept transfers.',
+              ),
+            ).dy <
+            tester.getTopLeft(find.text('Cafe La Habana')).dy,
+        isTrue,
       );
+      expect(findAppSvg(Assets.icons.info), findsNothing);
     });
 
     testWidgets('omits report-status indicator below threshold', (
@@ -593,7 +598,9 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('This place has reports from other users.'),
+        find.text(
+          'Reports suggest this info may be outdated or this place may no longer accept transfers.',
+        ),
         findsNothing,
       );
       expect(findAppSvg(Assets.icons.info), findsNothing);
