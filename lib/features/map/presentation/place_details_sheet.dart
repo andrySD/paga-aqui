@@ -284,8 +284,7 @@ class PlaceDetailsSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              // place.needsCreatorAttention
-              if (true) ...[
+              if (place.needsCreatorAttention) ...[
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: colors.attentionBadge.withValues(alpha: 0.12),
