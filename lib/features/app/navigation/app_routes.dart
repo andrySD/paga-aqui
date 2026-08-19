@@ -11,6 +11,7 @@ import 'package:paga_aqui/features/app/shell/app_shell.dart';
 import 'package:paga_aqui/features/app/startup/maintenance_gate_notifier.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
+import 'package:paga_aqui/features/connection_error/presentation/connection_error_page.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
 import 'package:paga_aqui/features/license/license_gate_notifier.dart';
 import 'package:paga_aqui/features/license/presentation/license_page.dart';
@@ -45,10 +46,16 @@ String? resolveAppGateRedirect({
   final onLicense = matchedLocation == LicenseRoute.path;
   final onStartup = matchedLocation == LicenseStartupRoute.path;
   final onMaintenance = matchedLocation == MaintenanceRoute.path;
+  final onConnectionError = matchedLocation == ConnectionErrorRoute.path;
 
   if (maintenanceGateStatus == MaintenanceGateStatus.pending) {
     if (onStartup) return null;
     return LicenseStartupRoute.path;
+  }
+
+  if (maintenanceGateStatus == MaintenanceGateStatus.unreachable) {
+    if (onConnectionError) return null;
+    return ConnectionErrorRoute.path;
   }
 
   if (maintenanceGateStatus == MaintenanceGateStatus.enabled) {
@@ -71,7 +78,11 @@ String? resolveAppGateRedirect({
     return LicenseRoute.path;
   }
 
-  if (onOnboarding || onLicense || onStartup || onMaintenance) {
+  if (onOnboarding ||
+      onLicense ||
+      onStartup ||
+      onMaintenance ||
+      onConnectionError) {
     return MapRoute.path;
   }
   return null;
@@ -106,6 +117,9 @@ GoRouter buildAppRouter({
     final maintenance = currentMaintenanceGateStatus();
     if (maintenance == MaintenanceGateStatus.pending) {
       return LicenseStartupRoute.path;
+    }
+    if (maintenance == MaintenanceGateStatus.unreachable) {
+      return ConnectionErrorRoute.path;
     }
     if (maintenance == MaintenanceGateStatus.enabled) {
       return MaintenanceRoute.path;
@@ -189,6 +203,25 @@ class LicenseStartupRoute extends GoRouteData with $LicenseStartupRoute {
     return AppFadeScalePage<void>(
       key: state.pageKey,
       child: const LicenseStartupPage(),
+    );
+  }
+}
+
+@TypedGoRoute<ConnectionErrorRoute>(
+  path: ConnectionErrorRoute.path,
+  name: ConnectionErrorRoute.name,
+)
+class ConnectionErrorRoute extends GoRouteData with $ConnectionErrorRoute {
+  const ConnectionErrorRoute();
+
+  static const String path = '/connection-error';
+  static const String name = 'connection-error';
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: const ConnectionErrorPage(),
     );
   }
 }

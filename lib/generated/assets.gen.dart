@@ -229,10 +229,13 @@ abstract final class Assets {
   static const LottieGenImage maintance = LottieGenImage(
     'assets/maintance.lottie',
   );
+  static const LottieGenImage noInternet = LottieGenImage(
+    'assets/no-internet.lottie',
+  );
   static const $AssetsOnboardingGen onboarding = $AssetsOnboardingGen();
 
   /// List of all assets
-  static List<LottieGenImage> get values => [license, maintance];
+  static List<LottieGenImage> get values => [license, maintance, noInternet];
 }
 
 class SvgGenImage {

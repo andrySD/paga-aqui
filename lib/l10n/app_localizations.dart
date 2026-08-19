@@ -1297,6 +1297,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mantenimiento'**
   String get maintenanceAnimationSemantics;
+
+  /// No description provided for @connectionErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get connectionErrorTitle;
+
+  /// No description provided for @connectionErrorAnimationSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión a internet'**
+  String get connectionErrorAnimationSemantics;
 }
 
 class _AppLocalizationsDelegate

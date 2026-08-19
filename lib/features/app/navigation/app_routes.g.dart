@@ -10,6 +10,7 @@ List<RouteBase> get $appRoutes => [
   $onboardingRoute,
   $licenseRoute,
   $licenseStartupRoute,
+  $connectionErrorRoute,
   $maintenanceRoute,
   $authRoute,
   $appShellRouteData,
@@ -83,6 +84,34 @@ mixin $LicenseStartupRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/startup');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $connectionErrorRoute => GoRouteData.$route(
+  path: '/connection-error',
+  name: 'connection-error',
+  hasOverriddenOnExit: false,
+  factory: $ConnectionErrorRoute._fromState,
+);
+
+mixin $ConnectionErrorRoute on GoRouteData {
+  static ConnectionErrorRoute _fromState(GoRouterState state) =>
+      const ConnectionErrorRoute();
+
+  @override
+  String get location => GoRouteData.$location('/connection-error');
 
   @override
   void go(BuildContext context) => context.go(location);
