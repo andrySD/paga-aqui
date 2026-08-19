@@ -114,6 +114,14 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
   ) async {
     if (!_onboardingRepository.isCompleted) return;
     if (state.isBusy || _remoteInFlight) return;
+    if (_licenseRepository.isGateBypassed) {
+      _setUnlocked(
+        emit,
+        unlocked: true,
+        hasResolvedInitialDecision: true,
+      );
+      return;
+    }
     await _verifyRemote(emit);
   }
 

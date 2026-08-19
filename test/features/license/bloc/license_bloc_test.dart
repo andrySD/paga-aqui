@@ -248,6 +248,26 @@ void main() {
     await bloc.close();
   });
 
+  test('resume keeps gate bypass unlocked without verify', () async {
+    final repo = _FakeLicenseRepository(
+      gateBypassed: true,
+      verifyResult: const ApklisLicenseResult(paid: false, statusCode: 402),
+    );
+    final gate = LicenseGateNotifier();
+    final bloc = _bloc(licenseRepo: repo, gateNotifier: gate);
+    bloc.add(const LicenseEvent.started());
+    await bloc.stream.firstWhere((s) => s.isUnlocked);
+
+    bloc.add(const LicenseEvent.appResumed());
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repo.verifyCalls, 0);
+    expect(bloc.state.isUnlocked, isTrue);
+    expect(bloc.state.paywallKind, isNull);
+    expect(gate.status, LicenseGateStatus.unlocked);
+    await bloc.close();
+  });
+
   test('onboarding completion resolves initial decision without showing paywall first', () async {
     final repo = _FakeLicenseRepository(
       verifyResult: const ApklisLicenseResult(paid: true),
