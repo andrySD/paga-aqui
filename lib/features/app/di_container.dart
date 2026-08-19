@@ -2,6 +2,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:paga_aqui/core/env/app_env.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/data/providers/app_config/app_config_provider.dart';
+import 'package:paga_aqui/data/providers/app_config/app_config_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
 import 'package:paga_aqui/data/providers/auth/auth_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_local_cache.dart';
@@ -15,6 +17,8 @@ import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:paga_aqui/data/providers/places/places_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/theme/theme_local_cache.dart';
+import 'package:paga_aqui/data/repositories/app_config/app_config_repository.dart';
+import 'package:paga_aqui/data/repositories/app_config/app_config_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
@@ -30,6 +34,7 @@ import 'package:paga_aqui/features/onboarding/onboarding_animation_preloader.dar
 import 'package:paga_aqui/features/onboarding/presentation/asset_onboarding_lottie_preloader.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository_impl.dart';
+import 'package:paga_aqui/features/app/startup/maintenance_gate_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final di = GetIt.instance;
@@ -80,6 +85,13 @@ Future<void> initInjection({required AppEnv env}) async {
   di.registerLazySingleton<AppUrlLauncher>(UrlLauncherImpl.new);
 
   di.registerLazySingleton<LicenseGateNotifier>(LicenseGateNotifier.new);
+  di.registerLazySingleton<AppConfigProvider>(AppConfigSupabaseProvider.new);
+  di.registerLazySingleton<AppConfigRepository>(
+    () => AppConfigRepositoryImpl(di<AppConfigProvider>()),
+  );
+  di.registerLazySingleton<MaintenanceGateNotifier>(
+    () => MaintenanceGateNotifier(di<AppConfigRepository>()),
+  );
 
   di.registerLazySingleton<ApklisLicenseClient>(createApklisLicenseClient);
 

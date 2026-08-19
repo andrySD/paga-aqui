@@ -644,12 +644,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get licenseTipRelogin =>
-      'Si aún no aparece, cierra sesión en Apklis y vuelve a entrar.';
+      'Si aún no aparece como activa, cierra sesión en Apklis y vuelve a entrar.';
 
   @override
   String get licenseTipWaitHour =>
-      'Si continúa igual, espera una hora y vuelve a verificar.';
+      'La activación puede tardar un poco en completarse. Espera una hora y vuelve a intentarlo.';
 
   @override
   String get licenseHeroSemantics => 'Licencia';
+
+  @override
+  String get maintenanceTitle => 'Estamos en mantenimiento';
+
+  @override
+  String get maintenanceBody =>
+      'Estamos haciendo correcciones en Paga Aquí. Por ahora la app no está disponible.';
+
+  @override
+  String get maintenanceAnimationSemantics => 'Mantenimiento';
 }

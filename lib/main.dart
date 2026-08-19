@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -21,6 +23,7 @@ import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/startup/app_startup_splash_controller.dart';
+import 'package:paga_aqui/features/app/startup/maintenance_gate_notifier.dart';
 import 'package:paga_aqui/features/app/startup/startup_splash_gate.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
@@ -54,8 +57,7 @@ Future<void> main() async {
 class MainApp extends StatefulWidget {
   const MainApp({
     super.key,
-    this.startupSplashController =
-        const FlutterNativeStartupSplashController(),
+    this.startupSplashController = const FlutterNativeStartupSplashController(),
   });
 
   final AppStartupSplashController startupSplashController;
@@ -68,20 +70,27 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   final LicenseResumeGate _licenseResumeGate = LicenseResumeGate();
   final StartupSplashGate _startupSplashGate = StartupSplashGate();
   late final LicenseGateNotifier _gateNotifier = di<LicenseGateNotifier>();
+  late final MaintenanceGateNotifier _maintenanceGateNotifier =
+      di<MaintenanceGateNotifier>();
   late final OnboardingRepository _onboardingRepository =
       di<OnboardingRepository>();
   bool _startupSplashRemovalQueued = false;
+  bool _licenseStarted = false;
 
   late final LicenseBloc _licenseBloc = LicenseBloc(
     licenseRepository: di<LicenseRepository>(),
     onboardingRepository: _onboardingRepository,
     urlLauncher: di<AppUrlLauncher>(),
     gateNotifier: _gateNotifier,
-  )..add(const LicenseEvent.started());
+  );
 
   // Keep a single router instance — recreating it in build() resets navigation.
   late final GoRouter _router = buildAppRouter(
-    refreshListenable: _gateNotifier,
+    refreshListenable: Listenable.merge([
+      _gateNotifier,
+      _maintenanceGateNotifier,
+    ]),
+    maintenanceGateStatus: () => _maintenanceGateNotifier.status,
     licenseGateStatus: () => _gateNotifier.status,
   );
 
@@ -90,12 +99,15 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _gateNotifier.addListener(_handleGateChanged);
+    _maintenanceGateNotifier.addListener(_handleMaintenanceGateChanged);
     _maybeRemoveStartupSplash();
+    unawaited(_refreshMaintenanceGate(fromResume: false));
   }
 
   @override
   void dispose() {
     _gateNotifier.removeListener(_handleGateChanged);
+    _maintenanceGateNotifier.removeListener(_handleMaintenanceGateChanged);
     WidgetsBinding.instance.removeObserver(this);
     _licenseBloc.close();
     super.dispose();
@@ -105,8 +117,13 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     _maybeRemoveStartupSplash();
   }
 
+  void _handleMaintenanceGateChanged() {
+    _maybeRemoveStartupSplash();
+  }
+
   void _maybeRemoveStartupSplash() {
     if (!_startupSplashGate.shouldRemove(
+      maintenanceGateStatus: _maintenanceGateNotifier.status,
       isOnboardingCompleted: _onboardingRepository.isCompleted,
       licenseGateStatus: _gateNotifier.status,
     )) {
@@ -118,6 +135,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
       _startupSplashRemovalQueued = false;
       if (!mounted) return;
       if (!_startupSplashGate.shouldRemove(
+        maintenanceGateStatus: _maintenanceGateNotifier.status,
         isOnboardingCompleted: _onboardingRepository.isCompleted,
         licenseGateStatus: _gateNotifier.status,
       )) {
@@ -128,10 +146,23 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     });
   }
 
+  Future<void> _refreshMaintenanceGate({required bool fromResume}) async {
+    await _maintenanceGateNotifier.refresh();
+    if (!mounted || !_maintenanceGateNotifier.isDisabled) return;
+    if (!_licenseStarted) {
+      _licenseStarted = true;
+      _licenseBloc.add(const LicenseEvent.started());
+      return;
+    }
+    if (fromResume) {
+      _licenseBloc.add(const LicenseEvent.appResumed());
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (_licenseResumeGate.consume(state)) {
-      _licenseBloc.add(const LicenseEvent.appResumed());
+      unawaited(_refreshMaintenanceGate(fromResume: true));
     }
   }
 
@@ -160,9 +191,14 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         listenWhen: (previous, current) =>
             previous.isUnlocked && !current.isUnlocked,
         listener: (context, state) {
+          if (_maintenanceGateNotifier.isPending ||
+              _maintenanceGateNotifier.isEnabled) {
+            return;
+          }
           final location = _router.state.matchedLocation;
           if (location == LicenseRoute.path ||
-              location == OnboardingRoute.path) {
+              location == OnboardingRoute.path ||
+              location == MaintenanceRoute.path) {
             return;
           }
           const LicenseRoute().go(context);
