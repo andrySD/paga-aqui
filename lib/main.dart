@@ -20,6 +20,8 @@ import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
+import 'package:paga_aqui/features/app/startup/app_startup_splash_controller.dart';
+import 'package:paga_aqui/features/app/startup/startup_splash_gate.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
@@ -30,7 +32,10 @@ import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  const FlutterNativeStartupSplashController().preserve(
+    widgetsBinding: binding,
+  );
 
   final flavor = currentAppFlavor();
   await dotenv.load(fileName: flavor.envFileName);
@@ -47,7 +52,13 @@ Future<void> main() async {
 }
 
 class MainApp extends StatefulWidget {
-  const MainApp({super.key});
+  const MainApp({
+    super.key,
+    this.startupSplashController =
+        const FlutterNativeStartupSplashController(),
+  });
+
+  final AppStartupSplashController startupSplashController;
 
   @override
   State<MainApp> createState() => _MainAppState();
@@ -55,11 +66,15 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   final LicenseResumeGate _licenseResumeGate = LicenseResumeGate();
+  final StartupSplashGate _startupSplashGate = StartupSplashGate();
   late final LicenseGateNotifier _gateNotifier = di<LicenseGateNotifier>();
+  late final OnboardingRepository _onboardingRepository =
+      di<OnboardingRepository>();
+  bool _startupSplashRemovalQueued = false;
 
   late final LicenseBloc _licenseBloc = LicenseBloc(
     licenseRepository: di<LicenseRepository>(),
-    onboardingRepository: di<OnboardingRepository>(),
+    onboardingRepository: _onboardingRepository,
     urlLauncher: di<AppUrlLauncher>(),
     gateNotifier: _gateNotifier,
   )..add(const LicenseEvent.started());
@@ -67,20 +82,50 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   // Keep a single router instance — recreating it in build() resets navigation.
   late final GoRouter _router = buildAppRouter(
     refreshListenable: _gateNotifier,
-    isLicenseUnlocked: () => _gateNotifier.isUnlocked,
+    licenseGateStatus: () => _gateNotifier.status,
   );
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _gateNotifier.addListener(_handleGateChanged);
+    _maybeRemoveStartupSplash();
   }
 
   @override
   void dispose() {
+    _gateNotifier.removeListener(_handleGateChanged);
     WidgetsBinding.instance.removeObserver(this);
     _licenseBloc.close();
     super.dispose();
+  }
+
+  void _handleGateChanged() {
+    _maybeRemoveStartupSplash();
+  }
+
+  void _maybeRemoveStartupSplash() {
+    if (!_startupSplashGate.shouldRemove(
+      isOnboardingCompleted: _onboardingRepository.isCompleted,
+      licenseGateStatus: _gateNotifier.status,
+    )) {
+      return;
+    }
+    if (_startupSplashRemovalQueued) return;
+    _startupSplashRemovalQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startupSplashRemovalQueued = false;
+      if (!mounted) return;
+      if (!_startupSplashGate.shouldRemove(
+        isOnboardingCompleted: _onboardingRepository.isCompleted,
+        licenseGateStatus: _gateNotifier.status,
+      )) {
+        return;
+      }
+      widget.startupSplashController.remove();
+      _startupSplashGate.markRemoved();
+    });
   }
 
   @override
