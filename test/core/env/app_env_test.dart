@@ -83,4 +83,32 @@ void main() {
       ),
     );
   });
+
+  test('appcastUrl is derived from supabaseUrl', () {
+    final env = AppEnv.fromMap(const {
+      'SUPABASE_URL': 'https://example.supabase.co',
+      'SUPABASE_ANON_KEY': 'anon-key',
+    }, source: source);
+
+    expect(
+      env.appcastUrl,
+      startsWith(
+        'https://example.supabase.co/storage/v1/object/public/app-public/appcast.xml?v=',
+      ),
+    );
+  });
+
+  test('appcastUrl strips trailing slash on supabaseUrl', () {
+    final env = AppEnv.fromMap(const {
+      'SUPABASE_URL': 'https://example.supabase.co/',
+      'SUPABASE_ANON_KEY': 'anon-key',
+    }, source: source);
+
+    expect(
+      env.appcastUrl,
+      startsWith(
+        'https://example.supabase.co/storage/v1/object/public/app-public/appcast.xml?v=',
+      ),
+    );
+  });
 }
