@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:paga_aqui/core/env/app_env.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/features/app_update/app_upgrade_alert.dart';
 import 'package:paga_aqui/features/app_update/app_upgrader.dart';
 import 'package:paga_aqui/features/app_update/app_upgrader_messages.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
@@ -180,9 +181,10 @@ void main() {
     expect(find.text(upgrader.state.messages!.buttonTitleIgnore), findsOneWidget);
     expect(find.text(upgrader.state.messages!.buttonTitleLater), findsOneWidget);
     expect(find.text(upgrader.state.messages!.buttonTitleUpdate), findsOneWidget);
+    expect(find.text(upgrader.state.messages!.prompt), findsOneWidget);
   });
 
-  testWidgets('critical alert hides Ignore and Later; back does not pop', (
+  testWidgets('critical alert hides Ignore, Later, and prompt; back does not pop', (
     tester,
   ) async {
     final xml = _readFixture('critical.xml');
@@ -211,8 +213,9 @@ void main() {
     expect(find.text(upgrader.state.messages!.buttonTitleIgnore), findsNothing);
     expect(find.text(upgrader.state.messages!.buttonTitleLater), findsNothing);
     expect(find.text(upgrader.state.messages!.buttonTitleUpdate), findsOneWidget);
+    expect(find.text(upgrader.state.messages!.prompt), findsNothing);
 
-    final state = tester.state<UpgradeAlertState>(find.byType(UpgradeAlert));
+    final state = tester.state<UpgradeAlertState>(find.byType(AppUpgradeAlert));
     expect(state.onCanPop(), isFalse);
   });
 
@@ -262,7 +265,7 @@ Widget _harness({
       ),
       extensions: const [AppColorScheme.light],
     ),
-    home: UpgradeAlert(
+    home: AppUpgradeAlert(
       upgrader: upgrader,
       barrierDismissible: false,
       shouldPopScope: () => false,
