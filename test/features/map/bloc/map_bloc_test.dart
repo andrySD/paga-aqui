@@ -21,6 +21,7 @@ class _FakePlacesRepository implements PlacesRepository {
   bool syncShouldFail;
   int fetchAllCalls = 0;
   int syncCalls = 0;
+  int insertCalls = 0;
   bool hintSeen = false;
   final _changes = StreamController<PlacesChange>.broadcast();
 
@@ -90,6 +91,7 @@ class _FakePlacesRepository implements PlacesRepository {
     required double lng,
     List<PlaceType> types = const [],
   }) async {
+    insertCalls++;
     final place = Place(
       id: 'new',
       title: title,
@@ -676,4 +678,249 @@ void main() {
       await bloc.close();
     },
   );
+
+  group('create draft marker (#83)', () {
+    test('createDraftStarted upserts draft and selects it', () async {
+      final repo = _FakePlacesRepository(
+        cached: [_FakePlacesRepository.sample()],
+      );
+      final bloc = MapBloc(repo)..add(const MapEvent.started());
+      await bloc.stream.firstWhere((s) => s.places.isNotEmpty);
+
+      bloc.add(const MapEvent.createDraftStarted(lat: 23.2, lng: -82.5));
+      await bloc.stream.firstWhere(
+        (s) => s.selectedPlaceId == MapBloc.createDraftPlaceId,
+      );
+
+      expect(repo.insertCalls, 0);
+      expect(
+        bloc.state.places.where((p) => p.id == MapBloc.createDraftPlaceId),
+        hasLength(1),
+      );
+      expect(
+        bloc.state.lastPatch,
+        isA<PlaceMapPatchUpserted>().having(
+          (p) => p.place.id,
+          'id',
+          MapBloc.createDraftPlaceId,
+        ),
+      );
+      expect(bloc.state.selectedPlace?.lat, 23.2);
+      expect(bloc.state.selectedPlace?.lng, -82.5);
+      await bloc.close();
+    });
+
+    test('createDraftCleared removes draft and clears selection', () async {
+      final bloc = MapBloc(_FakePlacesRepository());
+      bloc.add(const MapEvent.createDraftStarted(lat: 23.1, lng: -82.4));
+      await bloc.stream.firstWhere(
+        (s) => s.selectedPlaceId == MapBloc.createDraftPlaceId,
+      );
+
+      bloc.add(const MapEvent.createDraftCleared());
+      await bloc.stream.firstWhere((s) => s.selectedPlaceId == null);
+
+      expect(
+        bloc.state.places.any((p) => p.id == MapBloc.createDraftPlaceId),
+        isFalse,
+      );
+      expect(
+        bloc.state.lastPatch,
+        isA<PlaceMapPatchRemoved>().having(
+          (p) => p.placeId,
+          'id',
+          MapBloc.createDraftPlaceId,
+        ),
+      );
+      await bloc.close();
+    });
+
+    test(
+      'save with draft commits to real id without leaving a duplicate',
+      () async {
+        final repo = _FakePlacesRepository();
+        final bloc = MapBloc(repo);
+        bloc.add(const MapEvent.createDraftStarted(lat: 23.1, lng: -82.4));
+        await bloc.stream.firstWhere(
+          (s) => s.selectedPlaceId == MapBloc.createDraftPlaceId,
+        );
+
+        bloc.add(
+          const MapEvent.savePlaceRequested(
+            title: 'New Cafe',
+            description: 'notes',
+            lat: 23.1,
+            lng: -82.4,
+            types: [PlaceType.cafe],
+          ),
+        );
+        late PlaceMapPatchDraftCommitted committed;
+        await bloc.stream.firstWhere((s) {
+          final patch = s.lastPatch;
+          if (s.placeSave.isData &&
+              s.selectedPlaceId == 'new' &&
+              patch is PlaceMapPatchDraftCommitted) {
+            committed = patch;
+            return true;
+          }
+          return false;
+        });
+
+        expect(repo.insertCalls, 1);
+        expect(
+          bloc.state.places.where((p) => p.id == MapBloc.createDraftPlaceId),
+          isEmpty,
+        );
+        expect(bloc.state.places.where((p) => p.id == 'new'), hasLength(1));
+        expect(bloc.state.selectedPlaceId, 'new');
+        expect(committed.draftId, MapBloc.createDraftPlaceId);
+        expect(committed.place.title, 'New Cafe');
+
+        // Stream upsert must not resurrect the draft.
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          bloc.state.places.where((p) => p.id == MapBloc.createDraftPlaceId),
+          isEmpty,
+        );
+        expect(bloc.state.places.where((p) => p.id == 'new'), hasLength(1));
+        await bloc.close();
+      },
+    );
+
+    test(
+      'createDraftStarted while another place is selected replaces selection',
+      () async {
+        final repo = _FakePlacesRepository(
+          cached: [_FakePlacesRepository.sample(id: 'existing')],
+        );
+        final bloc = MapBloc(repo)..add(const MapEvent.started());
+        await bloc.stream.firstWhere((s) => s.places.isNotEmpty);
+        bloc.add(const MapEvent.markerSelected(placeId: 'existing'));
+        await bloc.stream.firstWhere((s) => s.selectedPlaceId == 'existing');
+
+        bloc.add(const MapEvent.createDraftStarted(lat: 23.3, lng: -82.6));
+        await bloc.stream.firstWhere(
+          (s) => s.selectedPlaceId == MapBloc.createDraftPlaceId,
+        );
+
+        expect(bloc.state.selectedPlaceId, MapBloc.createDraftPlaceId);
+        expect(bloc.state.places.map((p) => p.id), [
+          'existing',
+          MapBloc.createDraftPlaceId,
+        ]);
+        await bloc.close();
+      },
+    );
+
+    test(
+      'rapid createDraftStarted keeps a single draft at the latest coords',
+      () async {
+        final bloc = MapBloc(_FakePlacesRepository());
+        bloc.add(const MapEvent.createDraftStarted(lat: 23.1, lng: -82.4));
+        bloc.add(const MapEvent.createDraftStarted(lat: 23.9, lng: -82.9));
+        await bloc.stream.firstWhere(
+          (s) =>
+              s.selectedPlaceId == MapBloc.createDraftPlaceId &&
+              s.selectedPlace?.lat == 23.9,
+        );
+
+        expect(
+          bloc.state.places.where((p) => p.id == MapBloc.createDraftPlaceId),
+          hasLength(1),
+        );
+        expect(bloc.state.selectedPlace?.lng, -82.9);
+        await bloc.close();
+      },
+    );
+
+    test('draft stays visible when a type filter is active', () async {
+      final repo = _FakePlacesRepository(
+        cached: [
+          _FakePlacesRepository.sample(
+            id: 'cafe',
+            types: const [PlaceType.cafe],
+          ),
+        ],
+      );
+      final bloc = MapBloc(repo)..add(const MapEvent.started());
+      await bloc.stream.firstWhere((s) => s.places.isNotEmpty);
+      bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+      await bloc.stream.firstWhere((s) => s.typeFilter.isNotEmpty);
+
+      bloc.add(const MapEvent.createDraftStarted(lat: 23.1, lng: -82.4));
+      await bloc.stream.firstWhere(
+        (s) => s.selectedPlaceId == MapBloc.createDraftPlaceId,
+      );
+
+      expect(
+        bloc.state.placesForMap.map((p) => p.id),
+        containsAll(['cafe', MapBloc.createDraftPlaceId]),
+      );
+      await bloc.close();
+    });
+
+    test('repository replaced sync keeps in-memory draft', () async {
+      final repo = _FakePlacesRepository(
+        cached: [_FakePlacesRepository.sample(id: 'a')],
+        fetchResult: UnionState.data([
+          _FakePlacesRepository.sample(id: 'a'),
+          _FakePlacesRepository.sample(id: 'b'),
+        ]),
+      );
+      final bloc = MapBloc(repo)..add(const MapEvent.started());
+      await bloc.stream.firstWhere((s) => s.places.isNotEmpty);
+      bloc.add(const MapEvent.createDraftStarted(lat: 23.1, lng: -82.4));
+      await bloc.stream.firstWhere(
+        (s) => s.selectedPlaceId == MapBloc.createDraftPlaceId,
+      );
+
+      bloc.add(const MapEvent.placesRefreshRequested());
+      await bloc.stream.firstWhere(
+        (s) =>
+            s.places.any((p) => p.id == 'b') &&
+            s.places.any((p) => p.id == MapBloc.createDraftPlaceId),
+      );
+
+      expect(
+        bloc.state.places.map((p) => p.id),
+        containsAll(['a', 'b', MapBloc.createDraftPlaceId]),
+      );
+      await bloc.close();
+    });
+
+    test('shouldOpenPlaceDetails skips draft and draft→real commit', () {
+      final draft = Place(
+        id: MapBloc.createDraftPlaceId,
+        title: '',
+        description: '',
+        lat: 23.1,
+        lng: -82.4,
+        createdAt: DateTime.utc(2026, 1, 1),
+      );
+      final real = _FakePlacesRepository.sample(id: 'new', title: 'Cafe');
+
+      expect(
+        MapBloc.shouldOpenPlaceDetails(previousSelectedId: null, place: draft),
+        isFalse,
+      );
+      expect(
+        MapBloc.shouldOpenPlaceDetails(
+          previousSelectedId: MapBloc.createDraftPlaceId,
+          place: real,
+        ),
+        isFalse,
+      );
+      expect(
+        MapBloc.shouldOpenPlaceDetails(previousSelectedId: null, place: real),
+        isTrue,
+      );
+      expect(
+        MapBloc.shouldOpenPlaceDetails(
+          previousSelectedId: 'other',
+          place: real,
+        ),
+        isTrue,
+      );
+    });
+  });
 }

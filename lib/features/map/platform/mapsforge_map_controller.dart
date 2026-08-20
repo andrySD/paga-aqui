@@ -36,6 +36,14 @@ class MapsforgeMapController {
     return _channel.invokeMethod<void>('upsertPlace', _placePayload(place));
   }
 
+  /// Moves the native overlay from [oldId] to [place.id] without remove+add flash.
+  Future<void> rebindPlaceId({required String oldId, required Place place}) {
+    return _channel.invokeMethod<void>('rebindPlaceId', <String, Object?>{
+      'oldId': oldId,
+      'place': _placePayload(place),
+    });
+  }
+
   /// Loops the native hop on [placeId] until empty/stop or another id.
   /// An empty [placeId] stops the current loop (deselect).
   Future<void> bounceMarker(String placeId) {

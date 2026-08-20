@@ -131,6 +131,19 @@ class MapsforgeMapPlatformView(
                 result.success(null)
             }
 
+            REBIND_PLACE_ID_METHOD -> {
+                @Suppress("UNCHECKED_CAST")
+                val args = call.arguments as? Map<String, Any?>
+                val oldId = args?.get("oldId") as? String
+                @Suppress("UNCHECKED_CAST")
+                val rawPlace = args?.get("place") as? Map<String, Any?>
+                val place = rawPlace?.let { parsePlaceMarker(it) }
+                if (oldId != null && place != null) {
+                    markerLayer?.rebindPlaceId(oldId, place)
+                }
+                result.success(null)
+            }
+
             BOUNCE_MARKER_METHOD -> {
                 val placeId = call.arguments as? String ?: ""
                 markerLayer?.bounce(placeId)
@@ -458,5 +471,6 @@ class MapsforgeMapPlatformView(
     companion object {
         const val GET_CAMERA_METHOD = "getCamera"
         const val BOUNCE_MARKER_METHOD = "bounceMarker"
+        const val REBIND_PLACE_ID_METHOD = "rebindPlaceId"
     }
 }
