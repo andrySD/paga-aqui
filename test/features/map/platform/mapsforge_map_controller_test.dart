@@ -99,6 +99,29 @@ void main() {
     expect(log[1].arguments, '');
   });
 
+  test('rebindPlaceId forwards oldId and place payload', () async {
+    final place = Place(
+      id: 'server-1',
+      title: 'Saved',
+      description: 'x',
+      lat: 23.1,
+      lng: -82.4,
+      createdAt: DateTime.utc(2026, 1, 1),
+    );
+
+    await controller.rebindPlaceId(oldId: '__create_draft__', place: place);
+
+    expect(log, hasLength(1));
+    expect(log.single.method, 'rebindPlaceId');
+    final args = log.single.arguments as Map;
+    expect(args['oldId'], '__create_draft__');
+    final payload = args['place'] as Map;
+    expect(payload['id'], 'server-1');
+    expect(payload['title'], 'Saved');
+    expect(payload['lat'], 23.1);
+    expect(payload['lng'], -82.4);
+  });
+
   test(
     'zoomBy, moveTo, reload, and setRenderTheme forward to the platform channel',
     () async {
