@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Paga Aqui</title>
+    <item>
+      <title>Version 0.2.0</title>
+      <description><![CDATA[
+• Marcador con rebote al crear o seleccionar un lugar
+• Filtro por tipo de lugar en el mapa
+• Detalles del lugar en hoja inferior
+• Aviso más claro en lugares con muchos reportes
+• Pantalla de sin conexión (en vez de mantenimiento) si falla el arranque
+• Modo mantenimiento y verificación de licencia en el splash
+• Flavors dev/prod y animaciones más suaves en diálogos
+]]></description>
+      <pubDate>Thu, 20 Aug 2026 14:20:00 +0000</pubDate>
+      <enclosure
+        url="https://www.apklis.cu/application/com.asddev.paga_aqui"
+        sparkle:version="0.2.0"
+        sparkle:os="android"
+        length="0"
+        type="application/vnd.android.package-archive" />
+    </item>
+  </channel>
+</rss>
