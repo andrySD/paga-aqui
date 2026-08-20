@@ -23,6 +23,8 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     on<_MapEventMarkerSelected>(_onMarkerSelected);
     on<_MapEventMarkerSelectionCleared>(_onMarkerSelectionCleared);
     on<_MapEventFocusPlaceRequested>(_onFocusPlaceRequested);
+    on<_MapEventCreateDraftStarted>(_onCreateDraftStarted);
+    on<_MapEventCreateDraftCleared>(_onCreateDraftCleared);
     on<_MapEventTypeFilterToggled>(_onTypeFilterToggled);
     on<_MapEventTypeFilterCleared>(_onTypeFilterCleared);
     on<_MapEventRetryPressed>(_onRetryPressed);
@@ -32,6 +34,22 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     _changesSubscription = _repository.changes.listen(
       (change) => add(MapEvent.placesChanged(change: change)),
     );
+  }
+
+  /// Client-only id for the in-progress create-place pin (not persisted).
+  static const createDraftPlaceId = '__create_draft__';
+
+  /// Whether selecting [place] should open [PlaceDetailsSheet].
+  ///
+  /// Create-draft selection only drives the bounce; the create form owns UI.
+  /// Committing draft → real also skips details so the form is not covered.
+  static bool shouldOpenPlaceDetails({
+    required String? previousSelectedId,
+    required Place place,
+  }) {
+    if (place.id == createDraftPlaceId) return false;
+    if (previousSelectedId == createDraftPlaceId) return false;
+    return true;
   }
 
   final PlacesRepository _repository;
@@ -56,16 +74,41 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     ];
   }
 
+  static bool _isCreateDraft(Place place) => place.id == createDraftPlaceId;
+
+  static Place? _draftFrom(List<Place> places) {
+    for (final place in places) {
+      if (_isCreateDraft(place)) return place;
+    }
+    return null;
+  }
+
+  static List<Place> _withoutDraft(List<Place> places) => [
+        for (final place in places)
+          if (!_isCreateDraft(place)) place,
+      ];
+
+  static Place _createDraftPlace({required double lat, required double lng}) =>
+      Place(
+        id: createDraftPlaceId,
+        title: '',
+        description: '',
+        lat: lat,
+        lng: lng,
+        createdAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      );
+
   static List<Place> _forMap(List<Place> places, List<PlaceType> filter) {
     if (filter.isEmpty) return places;
     return [
       for (final place in places)
-        if (place.types.any(filter.contains)) place,
+        if (_isCreateDraft(place) || place.types.any(filter.contains)) place,
     ];
   }
 
   static bool _matchesFilter(Place place, List<PlaceType> filter) {
     if (filter.isEmpty) return true;
+    if (_isCreateDraft(place)) return true;
     return place.types.any(filter.contains);
   }
 
@@ -169,8 +212,42 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       lng: event.lng,
       types: event.types,
     );
-    // Visible list update comes from [PlacesChange.upserted].
+    // Commit draft in this handler so the sheet dismiss path never races
+    // createDraftCleared against PlacesChange.upserted.
+    if (result.isData && _draftFrom(state.places) != null) {
+      _emitDraftCommitted(result.data, emit, placeSave: result);
+      return;
+    }
     emit(state.copyWith(placeSave: result));
+  }
+
+  void _emitDraftCommitted(
+    Place place,
+    Emitter<MapState> emit, {
+    UnionState<Place>? placeSave,
+  }) {
+    final without = [
+      for (final p in state.places)
+        if (p.id != place.id && !_isCreateDraft(p)) p,
+    ];
+    final next = [...without, place];
+    var filter = state.typeFilter;
+    if (!_matchesFilter(place, filter)) {
+      filter = const [];
+    }
+    emit(
+      state.copyWith(
+        places: next,
+        typeFilter: filter,
+        selectedPlaceId: place.id,
+        centerOnSelection: false,
+        lastPatch: PlaceMapPatch.draftCommitted(
+          draftId: createDraftPlaceId,
+          place: place,
+        ),
+        placeSave: placeSave ?? state.placeSave,
+      ),
+    );
   }
 
   void _onSavePlaceHandled(
@@ -250,6 +327,13 @@ class MapBloc extends Bloc<MapEvent, MapState> {
           );
           return;
         }
+
+        final hadDraft = _draftFrom(state.places) != null;
+        if (hadDraft) {
+          _emitDraftCommitted(place, emit);
+          return;
+        }
+
         final without = [
           for (final p in state.places)
             if (p.id != place.id) p,
@@ -257,6 +341,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         final next = [...without, place];
         var filter = state.typeFilter;
         var selectedPlaceId = state.selectedPlaceId;
+
         if (selectedPlaceId == place.id && !_matchesFilter(place, filter)) {
           // Late favorites focus: keep selection, show the pin.
           filter = const [];
@@ -279,7 +364,11 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         );
       },
       replaced: (places) {
-        final visible = _visible(places);
+        final draft = _draftFrom(state.places);
+        final visible = [
+          ..._visible(places),
+          ?draft,
+        ];
         var filter = state.typeFilter;
         final selected = state.selectedPlaceId;
         if (selected != null) {
@@ -298,6 +387,40 @@ class MapBloc extends Bloc<MapEvent, MapState> {
           ),
         );
       },
+    );
+  }
+
+  void _onCreateDraftStarted(
+    _MapEventCreateDraftStarted event,
+    Emitter<MapState> emit,
+  ) {
+    final draft = _createDraftPlace(lat: event.lat, lng: event.lng);
+    final next = [..._withoutDraft(state.places), draft];
+    emit(
+      state.copyWith(
+        places: next,
+        selectedPlaceId: createDraftPlaceId,
+        centerOnSelection: false,
+        lastPatch: PlaceMapPatch.upserted(place: draft),
+      ),
+    );
+  }
+
+  void _onCreateDraftCleared(
+    _MapEventCreateDraftCleared event,
+    Emitter<MapState> emit,
+  ) {
+    if (_draftFrom(state.places) == null) return;
+    final next = _withoutDraft(state.places);
+    emit(
+      state.copyWith(
+        places: next,
+        selectedPlaceId: state.selectedPlaceId == createDraftPlaceId
+            ? null
+            : state.selectedPlaceId,
+        centerOnSelection: false,
+        lastPatch: const PlaceMapPatch.removed(placeId: createDraftPlaceId),
+      ),
     );
   }
 

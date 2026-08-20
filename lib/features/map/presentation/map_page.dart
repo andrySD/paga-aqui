@@ -153,19 +153,25 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       final bloc = context.read<MapBloc>();
       final state = bloc.state;
       if (state.placeSave.isLoading) return;
-      if (state.selectedPlaceId != null) {
-        bloc.add(const MapEvent.markerSelectionCleared());
-      }
       final isAuthenticated = context.read<AuthBloc>().state.isAuthenticated;
       if (!isAuthenticated) {
+        if (state.selectedPlaceId != null) {
+          bloc.add(const MapEvent.markerSelectionCleared());
+        }
         const AuthRoute().push(context);
         return;
       }
+      bloc.add(MapEvent.createDraftStarted(lat: lat, lng: lng));
       CreatePlaceSheet.show(context, lat: lat, lng: lng);
     };
     controller.onMarkerTap = (placeId) {
       if (!mounted) return;
       final bloc = context.read<MapBloc>();
+      // Draft pin is only a drop preview while CreatePlaceSheet is open.
+      if (placeId == MapBloc.createDraftPlaceId) {
+        bloc.add(MapEvent.markerSelected(placeId: placeId));
+        return;
+      }
       final alreadySelected = bloc.state.selectedPlaceId == placeId;
       final selected = alreadySelected ? bloc.state.selectedPlace : null;
       bloc.add(MapEvent.markerSelected(placeId: placeId));
@@ -215,6 +221,14 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
           final without = [
             for (final p in _lastSyncedPlaces)
               if (p.id != place.id) p,
+          ];
+          _lastSyncedPlaces = [...without, place];
+        },
+        draftCommitted: (draftId, place) async {
+          await controller.rebindPlaceId(oldId: draftId, place: place);
+          final without = [
+            for (final p in _lastSyncedPlaces)
+              if (p.id != draftId && p.id != place.id) p,
           ];
           _lastSyncedPlaces = [...without, place];
         },
@@ -428,6 +442,8 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     Place place, {
     required bool center,
   }) async {
+    // Create-draft pin is selection-for-bounce only; CreatePlaceSheet is the UI.
+    if (place.id == MapBloc.createDraftPlaceId) return;
     if (center) {
       try {
         await _mapController?.moveTo(
@@ -511,7 +527,14 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
         ),
         BlocListener<MapBloc, MapState>(
           listenWhen: (previous, current) {
-            if (current.selectedPlace == null) return false;
+            final place = current.selectedPlace;
+            if (place == null) return false;
+            if (!MapBloc.shouldOpenPlaceDetails(
+              previousSelectedId: previous.selectedPlaceId,
+              place: place,
+            )) {
+              return false;
+            }
             final idChanged =
                 previous.selectedPlaceId != current.selectedPlaceId;
             final placeResolved =

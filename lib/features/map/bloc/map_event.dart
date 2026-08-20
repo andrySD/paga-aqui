@@ -31,5 +31,10 @@ class MapEvent with _$MapEvent {
       _MapEventMarkerSelectionCleared;
   const factory MapEvent.focusPlaceRequested({required String placeId}) =
       _MapEventFocusPlaceRequested;
+  const factory MapEvent.createDraftStarted({
+    required double lat,
+    required double lng,
+  }) = _MapEventCreateDraftStarted;
+  const factory MapEvent.createDraftCleared() = _MapEventCreateDraftCleared;
   const factory MapEvent.retryPressed() = _MapEventRetryPressed;
 }

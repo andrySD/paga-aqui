@@ -56,7 +56,7 @@ extension MapEventPatterns on MapEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _MapEventStarted value)?  started,TResult Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult Function( _MapEventMapReady value)?  mapReady,TResult Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult Function( _MapEventTypeFilterToggled value)?  typeFilterToggled,TResult Function( _MapEventTypeFilterCleared value)?  typeFilterCleared,TResult Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult Function( _MapEventPlacesChanged value)?  placesChanged,TResult Function( _MapEventMarkerSelected value)?  markerSelected,TResult Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult Function( _MapEventFocusPlaceRequested value)?  focusPlaceRequested,TResult Function( _MapEventRetryPressed value)?  retryPressed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _MapEventStarted value)?  started,TResult Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult Function( _MapEventMapReady value)?  mapReady,TResult Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult Function( _MapEventTypeFilterToggled value)?  typeFilterToggled,TResult Function( _MapEventTypeFilterCleared value)?  typeFilterCleared,TResult Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult Function( _MapEventPlacesChanged value)?  placesChanged,TResult Function( _MapEventMarkerSelected value)?  markerSelected,TResult Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult Function( _MapEventFocusPlaceRequested value)?  focusPlaceRequested,TResult Function( _MapEventCreateDraftStarted value)?  createDraftStarted,TResult Function( _MapEventCreateDraftCleared value)?  createDraftCleared,TResult Function( _MapEventRetryPressed value)?  retryPressed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
@@ -72,7 +72,9 @@ return savePlaceHandled(_that);case _MapEventPlacesChanged() when placesChanged 
 return placesChanged(_that);case _MapEventMarkerSelected() when markerSelected != null:
 return markerSelected(_that);case _MapEventMarkerSelectionCleared() when markerSelectionCleared != null:
 return markerSelectionCleared(_that);case _MapEventFocusPlaceRequested() when focusPlaceRequested != null:
-return focusPlaceRequested(_that);case _MapEventRetryPressed() when retryPressed != null:
+return focusPlaceRequested(_that);case _MapEventCreateDraftStarted() when createDraftStarted != null:
+return createDraftStarted(_that);case _MapEventCreateDraftCleared() when createDraftCleared != null:
+return createDraftCleared(_that);case _MapEventRetryPressed() when retryPressed != null:
 return retryPressed(_that);case _:
   return orElse();
 
@@ -91,7 +93,7 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _MapEventStarted value)  started,required TResult Function( _MapEventPlacesRefreshRequested value)  placesRefreshRequested,required TResult Function( _MapEventPlacesRefreshHintDismissed value)  placesRefreshHintDismissed,required TResult Function( _MapEventMapReady value)  mapReady,required TResult Function( _MapEventMapErrorReported value)  mapErrorReported,required TResult Function( _MapEventSavePlaceRequested value)  savePlaceRequested,required TResult Function( _MapEventTypeFilterToggled value)  typeFilterToggled,required TResult Function( _MapEventTypeFilterCleared value)  typeFilterCleared,required TResult Function( _MapEventSavePlaceHandled value)  savePlaceHandled,required TResult Function( _MapEventPlacesChanged value)  placesChanged,required TResult Function( _MapEventMarkerSelected value)  markerSelected,required TResult Function( _MapEventMarkerSelectionCleared value)  markerSelectionCleared,required TResult Function( _MapEventFocusPlaceRequested value)  focusPlaceRequested,required TResult Function( _MapEventRetryPressed value)  retryPressed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _MapEventStarted value)  started,required TResult Function( _MapEventPlacesRefreshRequested value)  placesRefreshRequested,required TResult Function( _MapEventPlacesRefreshHintDismissed value)  placesRefreshHintDismissed,required TResult Function( _MapEventMapReady value)  mapReady,required TResult Function( _MapEventMapErrorReported value)  mapErrorReported,required TResult Function( _MapEventSavePlaceRequested value)  savePlaceRequested,required TResult Function( _MapEventTypeFilterToggled value)  typeFilterToggled,required TResult Function( _MapEventTypeFilterCleared value)  typeFilterCleared,required TResult Function( _MapEventSavePlaceHandled value)  savePlaceHandled,required TResult Function( _MapEventPlacesChanged value)  placesChanged,required TResult Function( _MapEventMarkerSelected value)  markerSelected,required TResult Function( _MapEventMarkerSelectionCleared value)  markerSelectionCleared,required TResult Function( _MapEventFocusPlaceRequested value)  focusPlaceRequested,required TResult Function( _MapEventCreateDraftStarted value)  createDraftStarted,required TResult Function( _MapEventCreateDraftCleared value)  createDraftCleared,required TResult Function( _MapEventRetryPressed value)  retryPressed,}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted():
@@ -107,7 +109,9 @@ return savePlaceHandled(_that);case _MapEventPlacesChanged():
 return placesChanged(_that);case _MapEventMarkerSelected():
 return markerSelected(_that);case _MapEventMarkerSelectionCleared():
 return markerSelectionCleared(_that);case _MapEventFocusPlaceRequested():
-return focusPlaceRequested(_that);case _MapEventRetryPressed():
+return focusPlaceRequested(_that);case _MapEventCreateDraftStarted():
+return createDraftStarted(_that);case _MapEventCreateDraftCleared():
+return createDraftCleared(_that);case _MapEventRetryPressed():
 return retryPressed(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -125,7 +129,7 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _MapEventStarted value)?  started,TResult? Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult? Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult? Function( _MapEventMapReady value)?  mapReady,TResult? Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult? Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult? Function( _MapEventTypeFilterToggled value)?  typeFilterToggled,TResult? Function( _MapEventTypeFilterCleared value)?  typeFilterCleared,TResult? Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult? Function( _MapEventPlacesChanged value)?  placesChanged,TResult? Function( _MapEventMarkerSelected value)?  markerSelected,TResult? Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult? Function( _MapEventFocusPlaceRequested value)?  focusPlaceRequested,TResult? Function( _MapEventRetryPressed value)?  retryPressed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _MapEventStarted value)?  started,TResult? Function( _MapEventPlacesRefreshRequested value)?  placesRefreshRequested,TResult? Function( _MapEventPlacesRefreshHintDismissed value)?  placesRefreshHintDismissed,TResult? Function( _MapEventMapReady value)?  mapReady,TResult? Function( _MapEventMapErrorReported value)?  mapErrorReported,TResult? Function( _MapEventSavePlaceRequested value)?  savePlaceRequested,TResult? Function( _MapEventTypeFilterToggled value)?  typeFilterToggled,TResult? Function( _MapEventTypeFilterCleared value)?  typeFilterCleared,TResult? Function( _MapEventSavePlaceHandled value)?  savePlaceHandled,TResult? Function( _MapEventPlacesChanged value)?  placesChanged,TResult? Function( _MapEventMarkerSelected value)?  markerSelected,TResult? Function( _MapEventMarkerSelectionCleared value)?  markerSelectionCleared,TResult? Function( _MapEventFocusPlaceRequested value)?  focusPlaceRequested,TResult? Function( _MapEventCreateDraftStarted value)?  createDraftStarted,TResult? Function( _MapEventCreateDraftCleared value)?  createDraftCleared,TResult? Function( _MapEventRetryPressed value)?  retryPressed,}){
 final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
@@ -141,7 +145,9 @@ return savePlaceHandled(_that);case _MapEventPlacesChanged() when placesChanged 
 return placesChanged(_that);case _MapEventMarkerSelected() when markerSelected != null:
 return markerSelected(_that);case _MapEventMarkerSelectionCleared() when markerSelectionCleared != null:
 return markerSelectionCleared(_that);case _MapEventFocusPlaceRequested() when focusPlaceRequested != null:
-return focusPlaceRequested(_that);case _MapEventRetryPressed() when retryPressed != null:
+return focusPlaceRequested(_that);case _MapEventCreateDraftStarted() when createDraftStarted != null:
+return createDraftStarted(_that);case _MapEventCreateDraftCleared() when createDraftCleared != null:
+return createDraftCleared(_that);case _MapEventRetryPressed() when retryPressed != null:
 return retryPressed(_that);case _:
   return null;
 
@@ -159,7 +165,7 @@ return retryPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  placesRefreshRequested,TResult Function()?  placesRefreshHintDismissed,TResult Function()?  mapReady,TResult Function( String code,  String message)?  mapErrorReported,TResult Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  savePlaceRequested,TResult Function( PlaceType type)?  typeFilterToggled,TResult Function()?  typeFilterCleared,TResult Function()?  savePlaceHandled,TResult Function( PlacesChange change)?  placesChanged,TResult Function( String placeId)?  markerSelected,TResult Function()?  markerSelectionCleared,TResult Function( String placeId)?  focusPlaceRequested,TResult Function()?  retryPressed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  placesRefreshRequested,TResult Function()?  placesRefreshHintDismissed,TResult Function()?  mapReady,TResult Function( String code,  String message)?  mapErrorReported,TResult Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  savePlaceRequested,TResult Function( PlaceType type)?  typeFilterToggled,TResult Function()?  typeFilterCleared,TResult Function()?  savePlaceHandled,TResult Function( PlacesChange change)?  placesChanged,TResult Function( String placeId)?  markerSelected,TResult Function()?  markerSelectionCleared,TResult Function( String placeId)?  focusPlaceRequested,TResult Function( double lat,  double lng)?  createDraftStarted,TResult Function()?  createDraftCleared,TResult Function()?  retryPressed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
 return started();case _MapEventPlacesRefreshRequested() when placesRefreshRequested != null:
@@ -174,7 +180,9 @@ return savePlaceHandled();case _MapEventPlacesChanged() when placesChanged != nu
 return placesChanged(_that.change);case _MapEventMarkerSelected() when markerSelected != null:
 return markerSelected(_that.placeId);case _MapEventMarkerSelectionCleared() when markerSelectionCleared != null:
 return markerSelectionCleared();case _MapEventFocusPlaceRequested() when focusPlaceRequested != null:
-return focusPlaceRequested(_that.placeId);case _MapEventRetryPressed() when retryPressed != null:
+return focusPlaceRequested(_that.placeId);case _MapEventCreateDraftStarted() when createDraftStarted != null:
+return createDraftStarted(_that.lat,_that.lng);case _MapEventCreateDraftCleared() when createDraftCleared != null:
+return createDraftCleared();case _MapEventRetryPressed() when retryPressed != null:
 return retryPressed();case _:
   return orElse();
 
@@ -193,7 +201,7 @@ return retryPressed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  placesRefreshRequested,required TResult Function()  placesRefreshHintDismissed,required TResult Function()  mapReady,required TResult Function( String code,  String message)  mapErrorReported,required TResult Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)  savePlaceRequested,required TResult Function( PlaceType type)  typeFilterToggled,required TResult Function()  typeFilterCleared,required TResult Function()  savePlaceHandled,required TResult Function( PlacesChange change)  placesChanged,required TResult Function( String placeId)  markerSelected,required TResult Function()  markerSelectionCleared,required TResult Function( String placeId)  focusPlaceRequested,required TResult Function()  retryPressed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  placesRefreshRequested,required TResult Function()  placesRefreshHintDismissed,required TResult Function()  mapReady,required TResult Function( String code,  String message)  mapErrorReported,required TResult Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)  savePlaceRequested,required TResult Function( PlaceType type)  typeFilterToggled,required TResult Function()  typeFilterCleared,required TResult Function()  savePlaceHandled,required TResult Function( PlacesChange change)  placesChanged,required TResult Function( String placeId)  markerSelected,required TResult Function()  markerSelectionCleared,required TResult Function( String placeId)  focusPlaceRequested,required TResult Function( double lat,  double lng)  createDraftStarted,required TResult Function()  createDraftCleared,required TResult Function()  retryPressed,}) {final _that = this;
 switch (_that) {
 case _MapEventStarted():
 return started();case _MapEventPlacesRefreshRequested():
@@ -208,7 +216,9 @@ return savePlaceHandled();case _MapEventPlacesChanged():
 return placesChanged(_that.change);case _MapEventMarkerSelected():
 return markerSelected(_that.placeId);case _MapEventMarkerSelectionCleared():
 return markerSelectionCleared();case _MapEventFocusPlaceRequested():
-return focusPlaceRequested(_that.placeId);case _MapEventRetryPressed():
+return focusPlaceRequested(_that.placeId);case _MapEventCreateDraftStarted():
+return createDraftStarted(_that.lat,_that.lng);case _MapEventCreateDraftCleared():
+return createDraftCleared();case _MapEventRetryPressed():
 return retryPressed();case _:
   throw StateError('Unexpected subclass');
 
@@ -226,7 +236,7 @@ return retryPressed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  placesRefreshRequested,TResult? Function()?  placesRefreshHintDismissed,TResult? Function()?  mapReady,TResult? Function( String code,  String message)?  mapErrorReported,TResult? Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  savePlaceRequested,TResult? Function( PlaceType type)?  typeFilterToggled,TResult? Function()?  typeFilterCleared,TResult? Function()?  savePlaceHandled,TResult? Function( PlacesChange change)?  placesChanged,TResult? Function( String placeId)?  markerSelected,TResult? Function()?  markerSelectionCleared,TResult? Function( String placeId)?  focusPlaceRequested,TResult? Function()?  retryPressed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  placesRefreshRequested,TResult? Function()?  placesRefreshHintDismissed,TResult? Function()?  mapReady,TResult? Function( String code,  String message)?  mapErrorReported,TResult? Function( String title,  String description,  double lat,  double lng,  List<PlaceType> types)?  savePlaceRequested,TResult? Function( PlaceType type)?  typeFilterToggled,TResult? Function()?  typeFilterCleared,TResult? Function()?  savePlaceHandled,TResult? Function( PlacesChange change)?  placesChanged,TResult? Function( String placeId)?  markerSelected,TResult? Function()?  markerSelectionCleared,TResult? Function( String placeId)?  focusPlaceRequested,TResult? Function( double lat,  double lng)?  createDraftStarted,TResult? Function()?  createDraftCleared,TResult? Function()?  retryPressed,}) {final _that = this;
 switch (_that) {
 case _MapEventStarted() when started != null:
 return started();case _MapEventPlacesRefreshRequested() when placesRefreshRequested != null:
@@ -241,7 +251,9 @@ return savePlaceHandled();case _MapEventPlacesChanged() when placesChanged != nu
 return placesChanged(_that.change);case _MapEventMarkerSelected() when markerSelected != null:
 return markerSelected(_that.placeId);case _MapEventMarkerSelectionCleared() when markerSelectionCleared != null:
 return markerSelectionCleared();case _MapEventFocusPlaceRequested() when focusPlaceRequested != null:
-return focusPlaceRequested(_that.placeId);case _MapEventRetryPressed() when retryPressed != null:
+return focusPlaceRequested(_that.placeId);case _MapEventCreateDraftStarted() when createDraftStarted != null:
+return createDraftStarted(_that.lat,_that.lng);case _MapEventCreateDraftCleared() when createDraftCleared != null:
+return createDraftCleared();case _MapEventRetryPressed() when retryPressed != null:
 return retryPressed();case _:
   return null;
 
@@ -898,6 +910,106 @@ as String,
 /// @nodoc
 
 
+class _MapEventCreateDraftStarted implements MapEvent {
+  const _MapEventCreateDraftStarted({required this.lat, required this.lng});
+  
+
+ final  double lat;
+ final  double lng;
+
+/// Create a copy of MapEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$MapEventCreateDraftStartedCopyWith<_MapEventCreateDraftStarted> get copyWith => __$MapEventCreateDraftStartedCopyWithImpl<_MapEventCreateDraftStarted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapEventCreateDraftStarted&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,lat,lng);
+
+@override
+String toString() {
+  return 'MapEvent.createDraftStarted(lat: $lat, lng: $lng)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$MapEventCreateDraftStartedCopyWith<$Res> implements $MapEventCopyWith<$Res> {
+  factory _$MapEventCreateDraftStartedCopyWith(_MapEventCreateDraftStarted value, $Res Function(_MapEventCreateDraftStarted) _then) = __$MapEventCreateDraftStartedCopyWithImpl;
+@useResult
+$Res call({
+ double lat, double lng
+});
+
+
+
+
+}
+/// @nodoc
+class __$MapEventCreateDraftStartedCopyWithImpl<$Res>
+    implements _$MapEventCreateDraftStartedCopyWith<$Res> {
+  __$MapEventCreateDraftStartedCopyWithImpl(this._self, this._then);
+
+  final _MapEventCreateDraftStarted _self;
+  final $Res Function(_MapEventCreateDraftStarted) _then;
+
+/// Create a copy of MapEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? lat = null,Object? lng = null,}) {
+  return _then(_MapEventCreateDraftStarted(
+lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
+as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _MapEventCreateDraftCleared implements MapEvent {
+  const _MapEventCreateDraftCleared();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapEventCreateDraftCleared);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'MapEvent.createDraftCleared()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class _MapEventRetryPressed implements MapEvent {
   const _MapEventRetryPressed();
   
@@ -1358,13 +1470,14 @@ extension PlaceMapPatchPatterns on PlaceMapPatch {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PlaceMapPatchRemoved value)?  removed,TResult Function( PlaceMapPatchUpserted value)?  upserted,TResult Function( PlaceMapPatchReplaced value)?  replaced,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PlaceMapPatchRemoved value)?  removed,TResult Function( PlaceMapPatchUpserted value)?  upserted,TResult Function( PlaceMapPatchReplaced value)?  replaced,TResult Function( PlaceMapPatchDraftCommitted value)?  draftCommitted,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case PlaceMapPatchRemoved() when removed != null:
 return removed(_that);case PlaceMapPatchUpserted() when upserted != null:
 return upserted(_that);case PlaceMapPatchReplaced() when replaced != null:
-return replaced(_that);case _:
+return replaced(_that);case PlaceMapPatchDraftCommitted() when draftCommitted != null:
+return draftCommitted(_that);case _:
   return orElse();
 
 }
@@ -1382,13 +1495,14 @@ return replaced(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PlaceMapPatchRemoved value)  removed,required TResult Function( PlaceMapPatchUpserted value)  upserted,required TResult Function( PlaceMapPatchReplaced value)  replaced,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PlaceMapPatchRemoved value)  removed,required TResult Function( PlaceMapPatchUpserted value)  upserted,required TResult Function( PlaceMapPatchReplaced value)  replaced,required TResult Function( PlaceMapPatchDraftCommitted value)  draftCommitted,}){
 final _that = this;
 switch (_that) {
 case PlaceMapPatchRemoved():
 return removed(_that);case PlaceMapPatchUpserted():
 return upserted(_that);case PlaceMapPatchReplaced():
-return replaced(_that);}
+return replaced(_that);case PlaceMapPatchDraftCommitted():
+return draftCommitted(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -1402,13 +1516,14 @@ return replaced(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PlaceMapPatchRemoved value)?  removed,TResult? Function( PlaceMapPatchUpserted value)?  upserted,TResult? Function( PlaceMapPatchReplaced value)?  replaced,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PlaceMapPatchRemoved value)?  removed,TResult? Function( PlaceMapPatchUpserted value)?  upserted,TResult? Function( PlaceMapPatchReplaced value)?  replaced,TResult? Function( PlaceMapPatchDraftCommitted value)?  draftCommitted,}){
 final _that = this;
 switch (_that) {
 case PlaceMapPatchRemoved() when removed != null:
 return removed(_that);case PlaceMapPatchUpserted() when upserted != null:
 return upserted(_that);case PlaceMapPatchReplaced() when replaced != null:
-return replaced(_that);case _:
+return replaced(_that);case PlaceMapPatchDraftCommitted() when draftCommitted != null:
+return draftCommitted(_that);case _:
   return null;
 
 }
@@ -1425,12 +1540,13 @@ return replaced(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String placeId)?  removed,TResult Function( Place place)?  upserted,TResult Function( List<Place> places)?  replaced,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String placeId)?  removed,TResult Function( Place place)?  upserted,TResult Function( List<Place> places)?  replaced,TResult Function( String draftId,  Place place)?  draftCommitted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PlaceMapPatchRemoved() when removed != null:
 return removed(_that.placeId);case PlaceMapPatchUpserted() when upserted != null:
 return upserted(_that.place);case PlaceMapPatchReplaced() when replaced != null:
-return replaced(_that.places);case _:
+return replaced(_that.places);case PlaceMapPatchDraftCommitted() when draftCommitted != null:
+return draftCommitted(_that.draftId,_that.place);case _:
   return orElse();
 
 }
@@ -1448,12 +1564,13 @@ return replaced(_that.places);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String placeId)  removed,required TResult Function( Place place)  upserted,required TResult Function( List<Place> places)  replaced,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String placeId)  removed,required TResult Function( Place place)  upserted,required TResult Function( List<Place> places)  replaced,required TResult Function( String draftId,  Place place)  draftCommitted,}) {final _that = this;
 switch (_that) {
 case PlaceMapPatchRemoved():
 return removed(_that.placeId);case PlaceMapPatchUpserted():
 return upserted(_that.place);case PlaceMapPatchReplaced():
-return replaced(_that.places);}
+return replaced(_that.places);case PlaceMapPatchDraftCommitted():
+return draftCommitted(_that.draftId,_that.place);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1467,12 +1584,13 @@ return replaced(_that.places);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String placeId)?  removed,TResult? Function( Place place)?  upserted,TResult? Function( List<Place> places)?  replaced,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String placeId)?  removed,TResult? Function( Place place)?  upserted,TResult? Function( List<Place> places)?  replaced,TResult? Function( String draftId,  Place place)?  draftCommitted,}) {final _that = this;
 switch (_that) {
 case PlaceMapPatchRemoved() when removed != null:
 return removed(_that.placeId);case PlaceMapPatchUpserted() when upserted != null:
 return upserted(_that.place);case PlaceMapPatchReplaced() when replaced != null:
-return replaced(_that.places);case _:
+return replaced(_that.places);case PlaceMapPatchDraftCommitted() when draftCommitted != null:
+return draftCommitted(_that.draftId,_that.place);case _:
   return null;
 
 }
@@ -1691,6 +1809,83 @@ as List<Place>,
 }
 
 
+}
+
+/// @nodoc
+
+
+class PlaceMapPatchDraftCommitted implements PlaceMapPatch {
+  const PlaceMapPatchDraftCommitted({required this.draftId, required this.place});
+  
+
+ final  String draftId;
+ final  Place place;
+
+/// Create a copy of PlaceMapPatch
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PlaceMapPatchDraftCommittedCopyWith<PlaceMapPatchDraftCommitted> get copyWith => _$PlaceMapPatchDraftCommittedCopyWithImpl<PlaceMapPatchDraftCommitted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaceMapPatchDraftCommitted&&(identical(other.draftId, draftId) || other.draftId == draftId)&&(identical(other.place, place) || other.place == place));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,draftId,place);
+
+@override
+String toString() {
+  return 'PlaceMapPatch.draftCommitted(draftId: $draftId, place: $place)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PlaceMapPatchDraftCommittedCopyWith<$Res> implements $PlaceMapPatchCopyWith<$Res> {
+  factory $PlaceMapPatchDraftCommittedCopyWith(PlaceMapPatchDraftCommitted value, $Res Function(PlaceMapPatchDraftCommitted) _then) = _$PlaceMapPatchDraftCommittedCopyWithImpl;
+@useResult
+$Res call({
+ String draftId, Place place
+});
+
+
+$PlaceCopyWith<$Res> get place;
+
+}
+/// @nodoc
+class _$PlaceMapPatchDraftCommittedCopyWithImpl<$Res>
+    implements $PlaceMapPatchDraftCommittedCopyWith<$Res> {
+  _$PlaceMapPatchDraftCommittedCopyWithImpl(this._self, this._then);
+
+  final PlaceMapPatchDraftCommitted _self;
+  final $Res Function(PlaceMapPatchDraftCommitted) _then;
+
+/// Create a copy of PlaceMapPatch
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? draftId = null,Object? place = null,}) {
+  return _then(PlaceMapPatchDraftCommitted(
+draftId: null == draftId ? _self.draftId : draftId // ignore: cast_nullable_to_non_nullable
+as String,place: null == place ? _self.place : place // ignore: cast_nullable_to_non_nullable
+as Place,
+  ));
+}
+
+/// Create a copy of PlaceMapPatch
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PlaceCopyWith<$Res> get place {
+  
+  return $PlaceCopyWith<$Res>(_self.place, (value) {
+    return _then(_self.copyWith(place: value));
+  });
+}
 }
 
 // dart format on

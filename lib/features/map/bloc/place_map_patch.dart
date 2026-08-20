@@ -8,4 +8,10 @@ sealed class PlaceMapPatch with _$PlaceMapPatch {
       PlaceMapPatchUpserted;
   const factory PlaceMapPatch.replaced({required List<Place> places}) =
       PlaceMapPatchReplaced;
+
+  /// Rebind native overlay from [draftId] to [place] without remove+add flash.
+  const factory PlaceMapPatch.draftCommitted({
+    required String draftId,
+    required Place place,
+  }) = PlaceMapPatchDraftCommitted;
 }

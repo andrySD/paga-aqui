@@ -32,7 +32,9 @@ abstract class MapState with _$MapState {
     if (filter.isEmpty) return places;
     return [
       for (final place in places)
-        if (place.types.any(filter.contains)) place,
+        if (place.id == MapBloc.createDraftPlaceId ||
+            place.types.any(filter.contains))
+          place,
     ];
   }
 

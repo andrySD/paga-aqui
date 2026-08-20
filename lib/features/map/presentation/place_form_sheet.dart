@@ -39,7 +39,15 @@ class PlaceFormSheet extends StatefulWidget {
       context,
       wrap: (child) => BlocProvider.value(value: bloc, child: child),
       child: PlaceFormSheet.create(lat: lat, lng: lng),
-    );
+    ).whenComplete(() {
+      if (bloc.isClosed) return;
+      final hasDraft = bloc.state.places.any(
+        (place) => place.id == MapBloc.createDraftPlaceId,
+      );
+      if (hasDraft) {
+        bloc.add(const MapEvent.createDraftCleared());
+      }
+    });
   }
 
   static Future<void> showEdit(BuildContext context, {required Place place}) {
