@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -25,6 +26,8 @@ import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/startup/app_startup_splash_controller.dart';
 import 'package:paga_aqui/features/app/startup/maintenance_gate_notifier.dart';
 import 'package:paga_aqui/features/app/startup/startup_splash_gate.dart';
+import 'package:paga_aqui/features/app_update/app_upgrade_alert.dart';
+import 'package:paga_aqui/features/app_update/app_upgrader.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
@@ -33,6 +36,7 @@ import 'package:paga_aqui/features/license/license_resume_gate.dart';
 import 'package:paga_aqui/features/profile/bloc/creator_alerts_cubit.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
+import 'package:upgrader/upgrader.dart';
 
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +86,11 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     onboardingRepository: _onboardingRepository,
     urlLauncher: di<AppUrlLauncher>(),
     gateNotifier: _gateNotifier,
+  );
+
+  late final Upgrader _upgrader = AppUpgrader(
+    env: di<AppEnv>(),
+    debugLogging: kDebugMode,
   );
 
   // Keep a single router instance — recreating it in build() resets navigation.
@@ -264,6 +273,15 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
                     ),
                     themeMode: themeState.overrideMode ?? ThemeMode.system,
                     routerConfig: _router,
+                    builder: (context, child) {
+                      return AppUpgradeAlert(
+                        upgrader: _upgrader,
+                        navigatorKey: rootNavigatorKey,
+                        barrierDismissible: false,
+                        shouldPopScope: () => false,
+                        child: child ?? const SizedBox.shrink(),
+                      );
+                    },
                   );
                 },
               );
