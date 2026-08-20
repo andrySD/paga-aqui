@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   bump:
-    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.title, 'chore: bump version') == false
+    if: "${{ github.event.pull_request.merged == true && startsWith(github.event.pull_request.title, 'chore: bump version') == false }}"
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -32,7 +32,8 @@ jobs:
 
       - name: Commit and push
         env:
-          BUMP_COMMIT_MESSAGE: chore: bump version
+          BUMP_COMMIT_MESSAGE: "chore: bump version"
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
