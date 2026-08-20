@@ -279,6 +279,60 @@ class MapsforgePlaceMarkerLayer(
         }
     }
 
+    /**
+     * Moves an existing overlay from [oldId] to [place.id] without destroy/recreate
+     * when coordinates match — used to commit a create-draft pin to the server id.
+     */
+    fun rebindPlaceId(oldId: String, place: PlaceMarker, redraw: Boolean = true) {
+        if (disposed) return
+        if (oldId == place.id) {
+            upsertPlace(place, redraw = redraw)
+            return
+        }
+
+        val existing = markersById[oldId]
+        val previous = placesById[oldId]
+        if (existing == null || previous == null) {
+            upsertPlace(place, redraw = redraw)
+            return
+        }
+
+        if (previous.lat != place.lat || previous.lng != place.lng) {
+            removePlace(oldId, redraw = false)
+            upsertPlace(place, redraw = redraw)
+            return
+        }
+
+        val wasLooping =
+            loopingPlaceId == oldId || bounceSession.isBouncing(oldId)
+
+        if (markersById.containsKey(place.id)) {
+            removePlace(place.id, redraw = false)
+        }
+
+        markersById.remove(oldId)
+        placesById.remove(oldId)
+        existing.placeId = place.id
+        markersById[place.id] = existing
+        placesById[place.id] = place
+
+        if (previous.title != place.title ||
+            previous.needsAttention != place.needsAttention
+        ) {
+            applyBitmap(existing, place.title, needsAttention = place.needsAttention)
+        }
+
+        if (wasLooping) {
+            loopingPlaceId = place.id
+            // Restart so the animator captures the rebound id.
+            startLoop(place.id)
+        }
+
+        if (redraw) {
+            mapView.layerManager.redrawLayers()
+        }
+    }
+
     fun clear() {
         loopingPlaceId = null
         cancelBounceAnimator()
@@ -400,7 +454,7 @@ class MapsforgePlaceMarkerLayer(
     private inner class PlaceMarkerOverlay(
         latLong: LatLong,
         bitmap: MfBitmap,
-        private val placeId: String,
+        var placeId: String,
     ) : Marker(latLong, bitmap, 0, -bitmap.height / 2) {
         var liftPx: Int = 0
         var shadowLiftFraction: Float = 0f
@@ -481,7 +535,8 @@ class MapsforgePlaceMarkerLayer(
         val pinSize = (zoomStyle.pinSizeDp * density).toInt().coerceAtLeast(12)
 
         val androidBitmap: Bitmap
-        if (zoomStyle.showLabel) {
+        // Blank titles (create-draft preview) are pin-only; label appears after save.
+        if (shouldDrawLabel(zoomStyle.showLabel, title)) {
             val labelMaxWidth = (zoomStyle.labelMaxWidthDp * density).toInt()
             val paddingH = (zoomStyle.paddingHDp * density).toInt()
             val paddingV = (zoomStyle.paddingVDp * density).toInt()
@@ -719,6 +774,10 @@ class MapsforgePlaceMarkerLayer(
             zoom < NEAR_ZOOM -> BAND_MID
             else -> BAND_NEAR
         }
+
+        /** Label chip only when the zoom band allows it and [title] is non-blank. */
+        fun shouldDrawLabel(showLabelForBand: Boolean, title: String): Boolean =
+            showLabelForBand && title.isNotBlank()
 
         fun styleForBand(band: Int): MarkerZoomStyle = when (band) {
             BAND_FAR -> MarkerZoomStyle(

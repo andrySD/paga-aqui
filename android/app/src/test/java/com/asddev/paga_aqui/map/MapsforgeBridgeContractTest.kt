@@ -38,6 +38,11 @@ class MapsforgeBridgeContractTest {
     }
 
     @Test
+    fun rebindPlaceIdMethodMatchesFlutterContract() {
+        assertEquals("rebindPlaceId", MapsforgeMapPlatformView.REBIND_PLACE_ID_METHOD)
+    }
+
+    @Test
     fun placeMarkerPayloadKeepsLatLngOrder() {
         val place = MapsforgePlaceMarkerLayer.PlaceMarker(
             id = "p1",
@@ -117,6 +122,22 @@ class MapsforgeBridgeContractTest {
         assertTrue(mid.pinSizeDp <= near.pinSizeDp)
         assertTrue(mid.labelMaxWidthDp <= near.labelMaxWidthDp)
         assertTrue(mid.textSizeDp <= near.textSizeDp)
+    }
+
+    @Test
+    fun blankTitleSkipsLabelEvenWhenZoomBandWouldShowIt() {
+        assertFalse(
+            MapsforgePlaceMarkerLayer.shouldDrawLabel(showLabelForBand = true, title = ""),
+        )
+        assertFalse(
+            MapsforgePlaceMarkerLayer.shouldDrawLabel(showLabelForBand = true, title = "   "),
+        )
+        assertTrue(
+            MapsforgePlaceMarkerLayer.shouldDrawLabel(showLabelForBand = true, title = "Cafe"),
+        )
+        assertFalse(
+            MapsforgePlaceMarkerLayer.shouldDrawLabel(showLabelForBand = false, title = "Cafe"),
+        )
     }
 
     @Test
