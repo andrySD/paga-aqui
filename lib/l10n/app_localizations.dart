@@ -1309,6 +1309,52 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión a internet'**
   String get connectionErrorAnimationSemantics;
+
+  /// No description provided for @upgradeDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza Paga Aquí'**
+  String get upgradeDialogTitle;
+
+  /// No description provided for @upgradeDialogBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una nueva versión de {appName}. Versión {storeVersion} disponible (tienes {installedVersion}).'**
+  String upgradeDialogBody(
+    String appName,
+    String storeVersion,
+    String installedVersion,
+  );
+
+  /// No description provided for @upgradeDialogPrompt.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres actualizar ahora?'**
+  String get upgradeDialogPrompt;
+
+  /// No description provided for @upgradeDialogReleaseNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades'**
+  String get upgradeDialogReleaseNotes;
+
+  /// No description provided for @upgradeDialogIgnore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ignorar'**
+  String get upgradeDialogIgnore;
+
+  /// No description provided for @upgradeDialogLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Más tarde'**
+  String get upgradeDialogLater;
+
+  /// No description provided for @upgradeDialogUpdate.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get upgradeDialogUpdate;
 }
 
 class _AppLocalizationsDelegate

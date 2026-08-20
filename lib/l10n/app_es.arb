@@ -215,5 +215,19 @@
   "maintenanceBody": "Estamos haciendo correcciones en Paga Aquí. Por ahora la app no está disponible.",
   "maintenanceAnimationSemantics": "Mantenimiento",
   "connectionErrorTitle": "Sin conexión",
-  "connectionErrorAnimationSemantics": "Sin conexión a internet"
+  "connectionErrorAnimationSemantics": "Sin conexión a internet",
+  "upgradeDialogTitle": "Actualiza Paga Aquí",
+  "upgradeDialogBody": "Hay una nueva versión de {appName}. Versión {storeVersion} disponible (tienes {installedVersion}).",
+  "@upgradeDialogBody": {
+    "placeholders": {
+      "appName": {"type": "String"},
+      "storeVersion": {"type": "String"},
+      "installedVersion": {"type": "String"}
+    }
+  },
+  "upgradeDialogPrompt": "¿Quieres actualizar ahora?",
+  "upgradeDialogReleaseNotes": "Novedades",
+  "upgradeDialogIgnore": "Ignorar",
+  "upgradeDialogLater": "Más tarde",
+  "upgradeDialogUpdate": "Actualizar"
 }

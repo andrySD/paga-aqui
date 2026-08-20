@@ -668,4 +668,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connectionErrorAnimationSemantics => 'Sin conexión a internet';
+
+  @override
+  String get upgradeDialogTitle => 'Actualiza Paga Aquí';
+
+  @override
+  String upgradeDialogBody(
+    String appName,
+    String storeVersion,
+    String installedVersion,
+  ) {
+    return 'Hay una nueva versión de $appName. Versión $storeVersion disponible (tienes $installedVersion).';
+  }
+
+  @override
+  String get upgradeDialogPrompt => '¿Quieres actualizar ahora?';
+
+  @override
+  String get upgradeDialogReleaseNotes => 'Novedades';
+
+  @override
+  String get upgradeDialogIgnore => 'Ignorar';
+
+  @override
+  String get upgradeDialogLater => 'Más tarde';
+
+  @override
+  String get upgradeDialogUpdate => 'Actualizar';
 }
