@@ -11,6 +11,8 @@ import 'package:upgrader/upgrader.dart';
 /// shown, so killing the app while the dialog is open suppresses optional
 /// updates for [Upgrader.durationUntilAlertAgain] (default 3 days). Critical
 /// updates still always show via [Upgrader.blocked].
+///
+/// Also hides the "update now?" prompt when the update is mandatory.
 final class AppUpgradeAlert extends UpgradeAlert {
   AppUpgradeAlert({
     super.key,
@@ -41,6 +43,103 @@ final class _AppUpgradeAlertState extends UpgradeAlertState {
     // Only "Más tarde" starts the snooze window — not merely showing the dialog.
     widget.upgrader.saveLastAlerted();
     super.onUserLater(context, shouldPop);
+  }
+
+  @override
+  Widget alertDialog(
+    Key? key,
+    String title,
+    String message,
+    String? releaseNotes,
+    BuildContext context,
+    bool cupertino,
+    UpgraderMessages messages,
+  ) {
+    final isBlocked = widget.upgrader.blocked();
+    final showIgnore = isBlocked ? false : widget.showIgnore;
+    final showLater = isBlocked ? false : widget.showLater;
+    // Mandatory updates are not a choice — omit "¿Quieres actualizar ahora?".
+    final showPrompt = isBlocked ? false : widget.showPrompt;
+
+    Widget? notes;
+    if (releaseNotes != null) {
+      notes = Padding(
+        padding: const EdgeInsets.only(top: 15.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: cupertino
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              messages.message(UpgraderMessage.releaseNotes) ?? '',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            Text(releaseNotes),
+          ],
+        ),
+      );
+    }
+    final textTitle = Text(title, key: const Key('upgrader.dialog.title'));
+    final content = Container(
+      constraints: const BoxConstraints(maxHeight: 400),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: cupertino
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(message),
+            if (showPrompt)
+              Padding(
+                padding: const EdgeInsets.only(top: 15.0),
+                child: Text(messages.message(UpgraderMessage.prompt) ?? ''),
+              ),
+            if (notes != null) notes,
+          ],
+        ),
+      ),
+    );
+    final actions = <Widget>[
+      if (showIgnore)
+        button(
+          cupertino: cupertino,
+          text: messages.message(UpgraderMessage.buttonTitleIgnore),
+          context: context,
+          onPressed: () => onUserIgnored(context, true),
+          isDefaultAction: false,
+        ),
+      if (showLater)
+        button(
+          cupertino: cupertino,
+          text: messages.message(UpgraderMessage.buttonTitleLater),
+          context: context,
+          onPressed: () => onUserLater(context, true),
+          isDefaultAction: false,
+        ),
+      button(
+        cupertino: cupertino,
+        text: messages.message(UpgraderMessage.buttonTitleUpdate),
+        context: context,
+        onPressed: () => onUserUpdated(context, !widget.upgrader.blocked()),
+        isDefaultAction: true,
+      ),
+    ];
+
+    return cupertino
+        ? CupertinoAlertDialog(
+            key: key,
+            title: textTitle,
+            content: content,
+            actions: actions,
+          )
+        : AlertDialog(
+            key: key,
+            title: textTitle,
+            content: content,
+            actions: actions,
+          );
   }
 
   @override
