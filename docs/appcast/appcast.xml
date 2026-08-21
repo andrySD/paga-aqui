@@ -14,12 +14,9 @@
 • Flavors dev/prod y animaciones más suaves en diálogos
 ]]></description>
       <pubDate>Thu, 20 Aug 2026 14:20:00 +0000</pubDate>
-      <sparkle:tags>
-        <sparkle:criticalUpdate />
-      </sparkle:tags>
       <enclosure
         url="https://www.apklis.cu/application/com.asddev.paga_aqui"
-        sparkle:version="0.2.0"
+        sparkle:version="0.0.0"
         sparkle:os="android"
         length="0"
         type="application/vnd.android.package-archive" />
