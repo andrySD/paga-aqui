@@ -159,18 +159,10 @@ That hides Ignore / Later. Network / fetch failures fail open (app still usable)
 
 **Release step (when shipping to Apklis):**
 
-1. Apply the Storage migration on **paga-aqui** and **paga-aqui-prod** if not already applied:
+The public Storage bucket `app-public` already exists on **paga-aqui** (dev) and **paga-aqui-prod**. Recreate it in Dashboard → Storage only if missing.
 
-```bash
-supabase login   # once
-./scripts/apply_app_public_storage.sh jbewqnpqcmlzugdyckpj
-./scripts/apply_app_public_storage.sh ymlndmhhupyusajxqoyt
-```
-
-Or paste [`supabase/migrations/20260820120000_app_public_storage_bucket.sql`](supabase/migrations/20260820120000_app_public_storage_bucket.sql) into each project’s SQL Editor.
-
-2. Bump `sparkle:version` / description in `docs/appcast/appcast.xml` (add `criticalUpdate` only when required).
-3. Upload (once: copy [`.env.publish.example`](.env.publish.example) → `.env.publish` and paste each project’s **service_role** from Dashboard → Settings → API). **Do not** put `service_role` in `.env.dev` / `.env.prod` — those files are Flutter assets and ship in the APK.
+1. Bump `sparkle:version` / description in `docs/appcast/appcast.xml` (add `criticalUpdate` only when required). `sparkle:version` must be **greater** than the installed app version or no dialog appears.
+2. Upload (once: copy [`.env.publish.example`](.env.publish.example) → `.env.publish` and paste each project’s **service_role** from Dashboard → Settings → API). **Do not** put `service_role` in `.env.dev` / `.env.prod` — those files are Flutter assets and ship in the APK.
 
 ```bash
 ./scripts/publish_appcast.sh --dev          # only paga-aqui
