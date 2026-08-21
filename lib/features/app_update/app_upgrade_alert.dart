@@ -96,7 +96,7 @@ final class _AppUpgradeAlertState extends UpgradeAlertState {
                 padding: const EdgeInsets.only(top: 15.0),
                 child: Text(messages.message(UpgraderMessage.prompt) ?? ''),
               ),
-            if (notes != null) notes,
+            ?notes,
           ],
         ),
       ),
