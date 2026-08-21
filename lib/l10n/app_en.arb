@@ -215,5 +215,19 @@
   "maintenanceBody": "We are making corrections in Paga Aquí. The app is temporarily unavailable.",
   "maintenanceAnimationSemantics": "Maintenance",
   "connectionErrorTitle": "No connection",
-  "connectionErrorAnimationSemantics": "No internet connection"
+  "connectionErrorAnimationSemantics": "No internet connection",
+  "upgradeDialogTitle": "Update Paga Aquí",
+  "upgradeDialogBody": "A new version of {appName} is available. Version {storeVersion} is available (you have {installedVersion}).",
+  "@upgradeDialogBody": {
+    "placeholders": {
+      "appName": {"type": "String"},
+      "storeVersion": {"type": "String"},
+      "installedVersion": {"type": "String"}
+    }
+  },
+  "upgradeDialogPrompt": "Would you like to update now?",
+  "upgradeDialogReleaseNotes": "Release notes",
+  "upgradeDialogIgnore": "Ignore",
+  "upgradeDialogLater": "Later",
+  "upgradeDialogUpdate": "Update now"
 }

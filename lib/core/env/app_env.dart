@@ -6,9 +6,25 @@ final class AppEnv {
     required this.googleWebClientId,
   });
 
+  /// Public Storage path for the Sparkle Appcast used by `upgrader`.
+  static const appcastObjectPath = 'app-public/appcast.xml';
+
   final String supabaseUrl;
   final String supabaseAnonKey;
   final String googleWebClientId;
+
+  /// `{SUPABASE_URL}/storage/v1/object/public/app-public/appcast.xml`
+  ///
+  /// Appends a short-lived cache-buster so Cloudflare/public Storage HITs do not
+  /// keep serving a stale Appcast after we republish.
+  String get appcastUrl {
+    final base = supabaseUrl.endsWith('/')
+        ? supabaseUrl.substring(0, supabaseUrl.length - 1)
+        : supabaseUrl;
+    final path = '$base/storage/v1/object/public/$appcastObjectPath';
+    final bust = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 30000;
+    return '$path?v=$bust';
+  }
 
   /// Reads keys from [env] (typically `dotenv.env`).
   ///

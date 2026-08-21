@@ -134,6 +134,43 @@ fvm flutter run --flavor prod --dart-define=FLAVOR=prod --dart-define=SKIP_APKLI
 
 Launch configs: `paga_aqui (dev, skip Apklis)` and `paga_aqui (prod, skip Apklis)`. Only works in debug builds (`kDebugMode`); `paga_aqui (prod, release)` cannot enable it. Never ship a debug APK.
 
+### App updates (Appcast)
+
+Optional / forced updates use [`upgrader`](https://pub.dev/packages/upgrader) with **`UpgraderAppcastStore` only** (never Play Store). The app opens Apklis:
+
+`https://www.apklis.cu/application/com.asddev.paga_aqui`
+
+| Flavor | Appcast URL |
+|--------|-------------|
+| `dev` | `https://jbewqnpqcmlzugdyckpj.supabase.co/storage/v1/object/public/app-public/appcast.xml` |
+| `prod` | `https://ymlndmhhupyusajxqoyt.supabase.co/storage/v1/object/public/app-public/appcast.xml` |
+
+Canonical XML: [`docs/appcast/appcast.xml`](docs/appcast/appcast.xml). Keep `sparkle:version` as valid semver (`MAJOR.MINOR.PATCH`). Baseline matches `pubspec` `0.1.0` so first installs do not prompt.
+
+**Force an update:** inside the `<item>`, add:
+
+```xml
+<sparkle:tags>
+  <sparkle:criticalUpdate />
+</sparkle:tags>
+```
+
+That hides Ignore / Later. Network / fetch failures fail open (app still usable).
+
+**Release step (when shipping to Apklis):**
+
+The public Storage bucket `app-public` already exists on **paga-aqui** (dev) and **paga-aqui-prod**. Recreate it in Dashboard → Storage only if missing.
+
+1. Bump `sparkle:version` / description in `docs/appcast/appcast.xml` (add `criticalUpdate` only when required). `sparkle:version` must be **greater** than the installed app version or no dialog appears.
+2. Upload (once: copy [`.env.publish.example`](.env.publish.example) → `.env.publish` and paste each project’s **service_role** from Dashboard → Settings → API). **Do not** put `service_role` in `.env.dev` / `.env.prod` — those files are Flutter assets and ship in the APK.
+
+```bash
+./scripts/publish_appcast.sh --dev          # only paga-aqui
+./scripts/publish_appcast.sh --dev --prod   # both
+```
+
+`.env.publish` is gitignored. Env vars already exported in the shell still override / work without the file.
+
 ## Offline map
 
 Android ships a bundled **Mapsforge** Cuba basemap
