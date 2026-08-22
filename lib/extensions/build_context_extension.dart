@@ -29,6 +29,11 @@ extension BuildContextX on BuildContext {
       AppError.sessionExpired => strings.errorSessionExpired,
       AppError.networkFailed => strings.errorNetworkFailed,
       AppError.alreadyReported => strings.reportAlreadyReported,
+      AppError.contentBlockedTitle ||
+      AppError.contentBlockedBoth => strings.errorContentBlockedTitle,
+      AppError.contentBlockedDescription =>
+        strings.errorContentBlockedDescription,
+      AppError.userBanned => strings.errorUserBanned,
       AppError.deleteAccountPlacesHidden =>
         strings.errorDeleteAccountPlacesHidden,
       AppError.licenseUnpaid => strings.errorLicenseUnpaid,
