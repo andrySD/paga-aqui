@@ -15,10 +15,13 @@ abstract class PlacesRepository {
   Stream<PlacesChange> get changes;
 
   /// Fetches visible places from remote and replaces the local cache on success.
+  /// Equivalent to [sync] with a full snapshot (ignores the incremental cursor).
   Future<UnionState<List<Place>>> fetchAll();
 
   /// Incremental sync from last cursor; bootstraps when no cursor exists.
-  Future<UnionState<List<Place>>> sync();
+  /// When [forceFull] is true, clears the cursor and replaces the cache with
+  /// the server's current visible places (hidden rows are dropped).
+  Future<UnionState<List<Place>>> sync({bool forceFull = false});
 
   Future<UnionState<Place>> insert({
     required String title,

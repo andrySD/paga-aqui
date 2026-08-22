@@ -480,6 +480,24 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ocurrió un error inesperado. Por favor, intenta de nuevo.';
 
   @override
+  String get errorContentBlockedTitle => 'Título no permitido.';
+
+  @override
+  String get errorContentBlockedDescription => 'Descripción no permitida.';
+
+  @override
+  String get errorUserBanned =>
+      'Tu usuario ha sido baneado de nuestra plataforma.';
+
+  @override
+  String get placeTitleTooLong =>
+      'El título es demasiado largo (máx. 80 caracteres).';
+
+  @override
+  String get placeDescriptionTooLong =>
+      'La descripción es demasiado larga (máx. 500 caracteres).';
+
+  @override
   String get errorNetworkFailed =>
       'Error de conexión. Verifica tu internet e intenta de nuevo.';
 

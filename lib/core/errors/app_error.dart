@@ -38,6 +38,18 @@ enum AppError {
   /// User already reported this place (unique constraint).
   alreadyReported('already_reported'),
 
+  /// Place title blocked by content moderation.
+  contentBlockedTitle('content_blocked_title'),
+
+  /// Place description blocked by content moderation.
+  contentBlockedDescription('content_blocked_description'),
+
+  /// Both title and description blocked by content moderation.
+  contentBlockedBoth('content_blocked_both'),
+
+  /// User permanently banned after repeated content_blocked rejects.
+  userBanned('user_banned'),
+
   /// Owned places were soft-hidden but auth user delete failed.
   deleteAccountPlacesHidden('delete_account_places_hidden'),
 

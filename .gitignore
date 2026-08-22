@@ -4,6 +4,7 @@
 *.log
 *.pyc
 *.swp
+.DS_Store
 .buildlog/
 .history
 
@@ -127,3 +128,6 @@ app.*.symbols
 
 # Offline basemap build intermediates (keep assets/maps/cuba.mbtiles)
 scripts/.build/
+
+# Supabase CLI local cache (project-ref, versions)
+supabase/.temp/

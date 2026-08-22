@@ -58,7 +58,7 @@ class _FakePlacesRepository implements PlacesRepository {
   }
 
   @override
-  Future<UnionState<List<Place>>> sync() async {
+  Future<UnionState<List<Place>>> sync({bool forceFull = false}) async {
     syncCalls++;
     if (syncShouldFail) {
       return const UnionState.error(code: 'networkFailed', message: 'offline');

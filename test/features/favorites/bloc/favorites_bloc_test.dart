@@ -140,7 +140,7 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<void> markRefreshHintSeen() async {}
 
   @override
-  Future<UnionState<List<Place>>> sync() async =>
+  Future<UnionState<List<Place>>> sync({bool forceFull = false}) async =>
       const UnionState.empty();
 
   @override

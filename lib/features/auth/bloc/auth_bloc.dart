@@ -20,6 +20,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<_AuthEventAuthSyncFailed>(_onAuthSyncFailed);
     on<_AuthEventGoogleSignInPressed>(_onGoogleSignInPressed);
     on<_AuthEventSignOutPressed>(_onSignOutPressed);
+    on<_AuthEventBanned>(_onBanned);
     on<_AuthEventDeleteAccountPressed>(_onDeleteAccountPressed);
     on<_AuthEventActionHandled>(_onActionHandled);
   }
@@ -131,6 +132,39 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(state.copyWith(action: const UnionState.loading()));
     final result = await _repository.signOut();
     // Always clear soft session so Profile can leave auth even offline.
+    emit(
+      state.copyWith(
+        user: null,
+        isSessionFresh: true,
+        action: result.isError
+            ? UnionState.error(
+                code: result.errorCode,
+                message: result.errorMessage,
+              )
+            : const UnionState.initial(),
+      ),
+    );
+  }
+
+  Future<void> _onBanned(
+    _AuthEventBanned event,
+    Emitter<AuthState> emit,
+  ) async {
+    final userId = state.user?.id;
+    emit(state.copyWith(action: const UnionState.loading()));
+
+    if (userId != null) {
+      try {
+        await _placesRepository.hideOwnedInCache(userId);
+      } catch (_) {
+        // Best-effort local cleanup; full sync below replaces cache from server.
+      }
+      // Full snapshot: soft-hidden places are absent remotely → dropped from
+      // disk. Incremental sync can miss deleted_ids and leave stale markers.
+      await _placesRepository.sync(forceFull: true);
+    }
+
+    final result = await _repository.signOut();
     emit(
       state.copyWith(
         user: null,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:paga_aqui/core/errors/app_error.dart';
@@ -34,6 +35,9 @@ AppError appErrorFromApklisLicenseResult(ApklisLicenseResult result) {
 /// Maps provider / network failures to [AppError] wire codes for UnionState.
 AppError appErrorFromObject(Object error) {
   if (error is AuthException) {
+    if (_authExceptionLooksBanned(error)) {
+      return AppError.userBanned;
+    }
     final code = error.code;
     if (code != null && code.isNotEmpty) {
       return AppError.fromCode(code);
@@ -54,6 +58,10 @@ AppError appErrorFromObject(Object error) {
     }
     if (_functionDetailsPlacesHidden(error.details)) {
       return AppError.deleteAccountPlacesHidden;
+    }
+    final moderation = _appErrorFromModerationFunctionDetails(error.details);
+    if (moderation != null) {
+      return moderation;
     }
   }
 
@@ -95,8 +103,74 @@ AppError appErrorFromObject(Object error) {
 }
 
 bool _functionDetailsPlacesHidden(Object? details) {
-  if (details is Map) {
-    return details['places_hidden'] == true;
+  final map = _asStringKeyMap(details);
+  return map?['places_hidden'] == true;
+}
+
+bool _authExceptionLooksBanned(AuthException error) {
+  final code = (error.code ?? '').toLowerCase();
+  final message = error.message.toLowerCase();
+  if (code == AppError.userBanned.code || code.contains('ban')) {
+    return true;
   }
-  return false;
+  return message.contains('ban');
+}
+
+/// Maps moderate-place Edge Function JSON (`code` + `reasons` + `fields`) to [AppError].
+AppError? _appErrorFromModerationFunctionDetails(Object? details) {
+  final map = _asStringKeyMap(details);
+  if (map == null) return null;
+  final code = map['code']?.toString();
+  if (code == 'user_banned') {
+    return AppError.userBanned;
+  }
+  if (code != 'content_blocked' && code != 'validation_error') {
+    return null;
+  }
+
+  final fields = _parseBlockedFields(map['fields']);
+  if (fields.contains('title') && fields.contains('description')) {
+    return AppError.contentBlockedBoth;
+  }
+  if (fields.contains('description') && !fields.contains('title')) {
+    return AppError.contentBlockedDescription;
+  }
+  if (fields.contains('title')) {
+    return AppError.contentBlockedTitle;
+  }
+
+  // Missing fields: show on both so we never blame title alone for a
+  // description-only reject (legacy payloads without fields[]).
+  return AppError.contentBlockedBoth;
+}
+
+List<String> _parseBlockedFields(Object? raw) {
+  if (raw is! List) return const [];
+  final out = <String>[];
+  for (final item in raw) {
+    final value = item.toString();
+    if ((value == 'title' || value == 'description') && !out.contains(value)) {
+      out.add(value);
+    }
+  }
+  return out;
+}
+
+Map<String, dynamic>? _asStringKeyMap(Object? details) {
+  if (details is Map) {
+    return Map<String, dynamic>.from(details);
+  }
+  if (details is String) {
+    final trimmed = details.trim();
+    if (trimmed.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(trimmed);
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {
+      return null;
+    }
+  }
+  return null;
 }

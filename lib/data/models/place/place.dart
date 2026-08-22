@@ -20,6 +20,7 @@ abstract class Place with _$Place {
     @JsonKey(name: 'updated_at') DateTime? updatedAt,
     @JsonKey(name: 'created_by') String? createdBy,
     @JsonKey(name: 'is_hidden') @Default(false) bool isHidden,
+    @JsonKey(name: 'needs_review') @Default(false) bool needsReview,
     @JsonKey(name: 'report_count') @Default(0) int reportCount,
     @JsonKey(name: 'report_threshold_at') DateTime? reportThresholdAt,
     @JsonKey(

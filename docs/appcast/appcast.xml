@@ -3,7 +3,7 @@
   <channel>
     <title>Paga Aqui</title>
     <item>
-      <title>Version 0.2.0</title>
+      <title>Version 1.0.0</title>
       <description><![CDATA[
 • Marcador con rebote al crear o seleccionar un lugar
 • Filtro por tipo de lugar en el mapa
@@ -13,10 +13,10 @@
 • Modo mantenimiento y verificación de licencia en el splash
 • Flavors dev/prod y animaciones más suaves en diálogos
 ]]></description>
-      <pubDate>Thu, 20 Aug 2026 14:20:00 +0000</pubDate>
+      <pubDate>Sat, 22 Aug 2026 21:30:00 +0000</pubDate>
       <enclosure
         url="https://www.apklis.cu/application/com.asddev.paga_aqui"
-        sparkle:version="0.0.0"
+        sparkle:version="1.0.0"
         sparkle:os="android"
         length="0"
         type="application/vnd.android.package-archive" />

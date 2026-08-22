@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
@@ -17,6 +18,10 @@ class _FakeAuthRepository implements AuthRepository {
   bool? lastHidePlaces;
   UnionState<bool> deleteAccountResult = const UnionState.data(true);
   Completer<UnionState<bool>>? deleteAccountDelay;
+  UnionState<supabase.User> signInResult = const UnionState.error(
+    code: 'unused',
+    message: '',
+  );
 
   @override
   supabase.Session? get currentSession => null;
@@ -28,8 +33,7 @@ class _FakeAuthRepository implements AuthRepository {
   Stream<supabase.AuthState> get onAuthStateChange => const Stream.empty();
 
   @override
-  Future<UnionState<supabase.User>> signInWithGoogle() async =>
-      const UnionState.error(code: 'unused', message: '');
+  Future<UnionState<supabase.User>> signInWithGoogle() async => signInResult;
 
   @override
   Future<UnionState<bool>> signOut() async => const UnionState.data(true);
@@ -47,6 +51,8 @@ class _FakePlacesRepository implements PlacesRepository {
   int hideOwnedInCacheCalls = 0;
   String? lastHideOwnedUserId;
   Object? hideOwnedError;
+  int syncCalls = 0;
+  bool? lastSyncForceFull;
 
   @override
   Stream<PlacesChange> get changes => const Stream.empty();
@@ -64,7 +70,11 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<UnionState<List<Place>>> fetchAll() async => const UnionState.empty();
 
   @override
-  Future<UnionState<List<Place>>> sync() async => const UnionState.empty();
+  Future<UnionState<List<Place>>> sync({bool forceFull = false}) async {
+    syncCalls++;
+    lastSyncForceFull = forceFull;
+    return const UnionState.empty();
+  }
 
   @override
   Future<UnionState<Place>> insert({
@@ -250,6 +260,38 @@ void main() {
     delay.complete(const UnionState.data(true));
     await bloc.stream.firstWhere((state) => !state.isAuthenticated);
     expect(auth.deleteAccountCalls, 1);
+    await bloc.close();
+  });
+
+  test('google sign-in banned keeps user null with user_banned action', () async {
+    final auth = _FakeAuthRepository()
+      ..signInResult = UnionState.error(code: AppError.userBanned.code);
+    final places = _FakePlacesRepository();
+    final bloc = _bloc(auth, places);
+    await bloc.stream.firstWhere((state) => !state.isAuthenticated);
+
+    bloc.add(const AuthEvent.googleSignInPressed());
+    await bloc.stream.firstWhere((state) => state.action.isError);
+
+    expect(bloc.state.isAuthenticated, isFalse);
+    expect(bloc.state.action.errorCode, AppError.userBanned.code);
+    await bloc.close();
+  });
+
+  test('banned hides owned cache, syncs, then signs out', () async {
+    final auth = _FakeAuthRepository(user: _user(id: 'banned-1'));
+    final places = _FakePlacesRepository();
+    final bloc = _bloc(auth, places);
+    await bloc.stream.firstWhere((state) => state.isAuthenticated);
+
+    bloc.add(const AuthEvent.banned());
+    await bloc.stream.firstWhere((state) => !state.isAuthenticated);
+
+    expect(places.hideOwnedInCacheCalls, 1);
+    expect(places.lastHideOwnedUserId, 'banned-1');
+    expect(places.syncCalls, 1);
+    expect(places.lastSyncForceFull, isTrue);
+    expect(bloc.state.isAuthenticated, isFalse);
     await bloc.close();
   });
 }
