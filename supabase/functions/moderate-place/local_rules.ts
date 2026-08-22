@@ -78,6 +78,27 @@ const POLITICAL_BLOCKLIST: readonly string[] = [
   "vivafidel",
   "abajo fidel",
   "abajo castro",
+  // Cuban government / dictatorship slogans (phrase-level to avoid business FP).
+  "dictadura",
+  "dictaduras",
+  "dictador",
+  "dictadores",
+  "tirania",
+  "tiranias",
+  "tirano",
+  "tiranos",
+  "gobierno cubano",
+  "regimen cubano",
+  "regimen de cuba",
+  "abajo el gobierno",
+  "abajo la dictadura",
+  "abajo el regimen",
+  "fidel castro",
+  "raul castro",
+  "diaz canel",
+  "diazcanel",
+  "miguel diaz canel",
+  "partido comunista",
 ];
 
 /** Soft normalize: lowercase, accents, collapse whitespace. */
