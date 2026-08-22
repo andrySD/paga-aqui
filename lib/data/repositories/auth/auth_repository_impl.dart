@@ -91,8 +91,8 @@ class AuthRepositoryImpl implements AuthRepository {
     StackTrace stackTrace,
   ) {
     _logAuthError(actionName, e, stackTrace);
-    final code = AppError.fromCode(e.code ?? AppError.unknown.code).code;
-    return UnionState.error(code: code, message: e.message);
+    final appError = appErrorFromObject(e);
+    return UnionState.error(code: appError.code, message: e.message);
   }
 
   void _logAuthError(String actionName, Object error, StackTrace stackTrace) {
