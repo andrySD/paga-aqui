@@ -123,15 +123,17 @@ Respond with ONLY valid JSON.
 Do not include markdown, explanations, comments, or additional fields.
 
 Exact schema:
-{"allowed":true|false,"reasons":["political"|"offensive"|"other"]}
+{"allowed":true|false,"reasons":["political"|"offensive"|"other"],"fields":["title"|"description"]}
 
 Rules for reasons:
 - Use "political" for political advocacy, propaganda, partisan content, electioneering, or political attacks.
 - Use "offensive" for insults, hate speech, slurs, abusive profanity, sexual content, threats, violence, or harassment.
 - Use "other" for prohibited content that does not fit the above categories.
-- If allowed is true, reasons MUST be [].
+- If allowed is true, reasons MUST be [] and fields MUST be [].
 - If allowed is false, include one or more applicable reasons.
-- Do not include any reason outside: "political", "offensive", "other".`;
+- If allowed is false, fields MUST list every TITLE/DESCRIPTION part that contains prohibited content (one or both of "title", "description").
+- Do not include any reason outside: "political", "offensive", "other".
+- Do not include any field outside: "title", "description".`;
 
 export function buildGeminiUserPrompt(title: string, description: string): string {
   return `TITLE:\n${title}\n\nDESCRIPTION:\n${description || "(empty)"}`;
