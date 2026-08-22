@@ -25,6 +25,48 @@ Deno.test("local: blocklist → content_blocked offensive", () => {
   if (!r.ok) {
     assertEquals(r.code, "content_blocked");
     assertEquals(r.reasons, ["offensive"]);
+    assertEquals(r.fields, ["title"]);
+  }
+});
+
+Deno.test("local: blocklist on description only", () => {
+  const r = applyLocalRules("Cafetería El Faro", "texto puta aqui");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.code, "content_blocked");
+    assertEquals(r.fields, ["description"]);
+  }
+});
+
+Deno.test("local: obfuscated comunista in description is political", () => {
+  const r = applyLocalRules("Sibarita", "pero c0m.u.n&sta");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.code, "content_blocked");
+    assertEquals(r.reasons, ["political"]);
+    assertEquals(r.fields, ["description"]);
+  }
+});
+
+Deno.test("local: plain comunista is political", () => {
+  const r = applyLocalRules("Cafe", "somos comunistas");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.reasons.includes("political"), true);
+    assertEquals(r.fields, ["description"]);
+  }
+});
+
+Deno.test("local: normal business not political FP", () => {
+  const r = applyLocalRules("Comunidad La Esperanza", "Aceptamos Transfermóvil");
+  assertEquals(r.ok, true);
+});
+
+Deno.test("local: blocklist on both fields", () => {
+  const r = applyLocalRules("puta cafe", "singao");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.fields, ["title", "description"]);
   }
 });
 
