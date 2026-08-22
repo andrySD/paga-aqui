@@ -31,6 +31,8 @@ Block political messaging regardless of viewpoint, including:
 - ideology labels used as messaging, including "comunista", "comunismo",
   "castrista", and equivalent variants;
 - Cuban political slogans such as "Patria y vida";
+- references to the Cuban government or dictatorship, including "dictadura",
+  "gobierno cubano", "Díaz Canel", and "Fidel Castro";
 - political messaging disguised as a business/place name.
 
 Do not block a neutral factual address or a credible real place name merely
@@ -81,7 +83,8 @@ Before deciding, mentally normalize:
 Examples that MUST be BLOCKED as political:
 - "comunista", "comunismo", "c0munista";
 - "c0m.u.n&sta", "pero c0m.u.n&sta";
-- "Patria y vida", "patriayvida".
+- "Patria y vida", "patriayvida";
+- "dictadura", "gobierno cubano", "Díaz Canel", "Fidel Castro".
 
 FIELD ATTRIBUTION
 - Evaluate TITLE and DESCRIPTION separately.
