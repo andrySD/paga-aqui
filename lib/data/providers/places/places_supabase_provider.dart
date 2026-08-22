@@ -51,20 +51,18 @@ class PlacesSupabaseProvider implements PlacesProvider {
       );
     }
 
-    final row = await _client
-        .from(_table)
-        .insert({
-          'title': title,
-          'description': description,
-          'lat': lat,
-          'lng': lng,
-          'created_by': userId,
-          'is_hidden': false,
-          'types': placeTypesToJson(types),
-        })
-        .select()
-        .single();
-    return Map<String, dynamic>.from(row);
+    final response = await _client.functions.invoke(
+      'moderate-place',
+      body: {
+        'action': 'insert',
+        'title': title,
+        'description': description,
+        'lat': lat,
+        'lng': lng,
+        'types': placeTypesToJson(types),
+      },
+    );
+    return _placeRowFromModerateResponse(response);
   }
 
   @override
@@ -84,20 +82,36 @@ class PlacesSupabaseProvider implements PlacesProvider {
       );
     }
 
-    final row = await _client
-        .from(_table)
-        .update({
-          'title': title,
-          'description': description,
-          'lat': lat,
-          'lng': lng,
-          'types': placeTypesToJson(types),
-        })
-        .eq('id', id)
-        .eq('created_by', userId)
-        .select()
-        .single();
-    return Map<String, dynamic>.from(row);
+    final response = await _client.functions.invoke(
+      'moderate-place',
+      body: {
+        'action': 'update',
+        'id': id,
+        'title': title,
+        'description': description,
+        'lat': lat,
+        'lng': lng,
+        'types': placeTypesToJson(types),
+      },
+    );
+    return _placeRowFromModerateResponse(response);
+  }
+
+  Map<String, dynamic> _placeRowFromModerateResponse(
+    FunctionResponse response,
+  ) {
+    if (response.status < 200 || response.status >= 300) {
+      throw FunctionException(status: response.status, details: response.data);
+    }
+    final data = response.data;
+    if (data is! Map) {
+      throw const FormatException('moderate-place returned unexpected shape');
+    }
+    final place = data['place'];
+    if (place is! Map) {
+      throw const FormatException('moderate-place missing place row');
+    }
+    return Map<String, dynamic>.from(place);
   }
 
   @override
