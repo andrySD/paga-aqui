@@ -4,25 +4,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
+import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
+import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/place_form_sheet.dart';
 import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
 import 'package:paga_aqui/features/map/presentation/place_type_picker_sheet.dart';
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class _RecordingPlacesRepository implements PlacesRepository {
-  _RecordingPlacesRepository({List<Place> cached = const []})
-    : cached = List<Place>.from(cached);
+  _RecordingPlacesRepository({
+    List<Place> cached = const [],
+    this.insertErrorCode,
+  }) : cached = List<Place>.from(cached);
 
   List<Place> cached;
   List<PlaceType>? lastInsertTypes;
   List<PlaceType>? lastUpdateTypes;
+  final String? insertErrorCode;
   final _changes = StreamController<PlacesChange>.broadcast();
 
   Place _place({
@@ -71,6 +78,10 @@ class _RecordingPlacesRepository implements PlacesRepository {
     List<PlaceType> types = const [],
   }) async {
     lastInsertTypes = types;
+    final errorCode = insertErrorCode;
+    if (errorCode != null) {
+      return UnionState.error(code: errorCode, message: errorCode);
+    }
     final place = _place(
       id: 'new',
       title: title,
@@ -123,6 +134,46 @@ class _RecordingPlacesRepository implements PlacesRepository {
   @override
   Future<void> hideOwnedInCache(String userId) async {}
 }
+
+class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository({this.user});
+
+  supabase.User? user;
+  int signOutCalls = 0;
+
+  @override
+  supabase.Session? get currentSession => null;
+
+  @override
+  supabase.User? get currentUser => user;
+
+  @override
+  Stream<supabase.AuthState> get onAuthStateChange => const Stream.empty();
+
+  @override
+  Future<UnionState<supabase.User>> signInWithGoogle() async =>
+      const UnionState.error(code: 'unused', message: '');
+
+  @override
+  Future<UnionState<bool>> signOut() async {
+    signOutCalls++;
+    user = null;
+    return const UnionState.data(true);
+  }
+
+  @override
+  Future<UnionState<bool>> deleteAccount({required bool hidePlaces}) async =>
+      const UnionState.data(true);
+}
+
+supabase.User _authUser({String id = 'u1'}) => supabase.User(
+  id: id,
+  appMetadata: const {},
+  userMetadata: const {},
+  aud: 'authenticated',
+  createdAt: DateTime.utc(2026, 1, 1).toIso8601String(),
+  email: 'user@example.com',
+);
 
 Widget _app({
   required Widget Function(Widget child) wrap,
@@ -391,4 +442,134 @@ void main() {
 
     expect(repo.lastInsertTypes, isEmpty);
   });
+
+  testWidgets(
+    'content blocked shows title field error and no snackbar',
+    (tester) async {
+      final repo = _RecordingPlacesRepository(
+        insertErrorCode: AppError.contentBlockedOffensive.code,
+      );
+      final mapBloc = MapBloc(repo);
+      addTearDown(mapBloc.close);
+
+      await tester.pumpWidget(
+        _app(
+          wrap: (child) => BlocProvider.value(value: mapBloc, child: child),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () =>
+                    PlaceFormSheet.showCreate(context, lat: 23.1, lng: -82.4),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await _openCreate(tester);
+      await tester.enterText(find.byType(TextFormField).first, 'puta');
+      await _tapSave(tester);
+
+      expect(
+        find.text('Title/description not allowed.'),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Save'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField).first, 'Cafe Havana');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Title/description not allowed.'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'non-moderation save error still uses snackbar',
+    (tester) async {
+      final repo = _RecordingPlacesRepository(
+        insertErrorCode: AppError.networkFailed.code,
+      );
+      final mapBloc = MapBloc(repo);
+      addTearDown(mapBloc.close);
+
+      await tester.pumpWidget(
+        _app(
+          wrap: (child) => BlocProvider.value(value: mapBloc, child: child),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () =>
+                    PlaceFormSheet.showCreate(context, lat: 23.1, lng: -82.4),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await _openCreate(tester);
+      await tester.enterText(find.byType(TextFormField).first, 'Cafe Havana');
+      await _tapSave(tester);
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        find.text('Title/description not allowed.'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'user_banned closes sheet, signs out, and shows ban snackbar',
+    (tester) async {
+      final placesRepo = _RecordingPlacesRepository(
+        insertErrorCode: AppError.userBanned.code,
+      );
+      final authRepo = _FakeAuthRepository(user: _authUser());
+      final mapBloc = MapBloc(placesRepo);
+      final authBloc = AuthBloc(authRepo, placesRepository: placesRepo)
+        ..add(const AuthEvent.started());
+      addTearDown(mapBloc.close);
+      addTearDown(authBloc.close);
+      await authBloc.stream.firstWhere((s) => s.isAuthenticated);
+
+      await tester.pumpWidget(
+        _app(
+          wrap: (child) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: mapBloc),
+              BlocProvider.value(value: authBloc),
+            ],
+            child: child,
+          ),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () =>
+                    PlaceFormSheet.showCreate(context, lat: 23.1, lng: -82.4),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await _openCreate(tester);
+      await tester.enterText(find.byType(TextFormField).first, 'bad title');
+      await _tapSave(tester);
+
+      expect(find.text('Save'), findsNothing);
+      expect(authRepo.signOutCalls, 1);
+      expect(authBloc.state.isAuthenticated, isFalse);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        find.text('Your account has been banned from our platform.'),
+        findsOneWidget,
+      );
+    },
+  );
 }

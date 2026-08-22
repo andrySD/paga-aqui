@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
@@ -17,6 +18,10 @@ class _FakeAuthRepository implements AuthRepository {
   bool? lastHidePlaces;
   UnionState<bool> deleteAccountResult = const UnionState.data(true);
   Completer<UnionState<bool>>? deleteAccountDelay;
+  UnionState<supabase.User> signInResult = const UnionState.error(
+    code: 'unused',
+    message: '',
+  );
 
   @override
   supabase.Session? get currentSession => null;
@@ -28,8 +33,7 @@ class _FakeAuthRepository implements AuthRepository {
   Stream<supabase.AuthState> get onAuthStateChange => const Stream.empty();
 
   @override
-  Future<UnionState<supabase.User>> signInWithGoogle() async =>
-      const UnionState.error(code: 'unused', message: '');
+  Future<UnionState<supabase.User>> signInWithGoogle() async => signInResult;
 
   @override
   Future<UnionState<bool>> signOut() async => const UnionState.data(true);
@@ -250,6 +254,21 @@ void main() {
     delay.complete(const UnionState.data(true));
     await bloc.stream.firstWhere((state) => !state.isAuthenticated);
     expect(auth.deleteAccountCalls, 1);
+    await bloc.close();
+  });
+
+  test('google sign-in banned keeps user null with user_banned action', () async {
+    final auth = _FakeAuthRepository()
+      ..signInResult = UnionState.error(code: AppError.userBanned.code);
+    final places = _FakePlacesRepository();
+    final bloc = _bloc(auth, places);
+    await bloc.stream.firstWhere((state) => !state.isAuthenticated);
+
+    bloc.add(const AuthEvent.googleSignInPressed());
+    await bloc.stream.firstWhere((state) => state.action.isError);
+
+    expect(bloc.state.isAuthenticated, isFalse);
+    expect(bloc.state.action.errorCode, AppError.userBanned.code);
     await bloc.close();
   });
 }
