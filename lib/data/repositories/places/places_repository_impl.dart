@@ -31,12 +31,15 @@ class PlacesRepositoryImpl implements PlacesRepository {
   Future<void> markRefreshHintSeen() => _localCache.markRefreshHintSeen();
 
   @override
-  Future<UnionState<List<Place>>> fetchAll() => sync();
+  Future<UnionState<List<Place>>> fetchAll() => sync(forceFull: true);
 
   @override
-  Future<UnionState<List<Place>>> sync() async {
+  Future<UnionState<List<Place>>> sync({bool forceFull = false}) async {
     try {
       await _localCache.bindBackend();
+      if (forceFull) {
+        await _localCache.writeLastSyncedAt(null);
+      }
       final cursor = _localCache.readLastSyncedAt();
       final result = await _provider.syncSince(cursor);
       final visibleUpserts = result.upserts
@@ -45,6 +48,8 @@ class PlacesRepositoryImpl implements PlacesRepository {
 
       final List<Place> merged;
       if (cursor == null) {
+        // Full snapshot: cache becomes exactly the visible remote set.
+        // Soft-hidden / deleted places are absent → dropped from disk.
         merged = visibleUpserts;
         await _localCache.write(merged);
       } else {
