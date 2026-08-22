@@ -41,7 +41,7 @@ void main() {
       expect(appErrorFromObject(error), AppError.contentBlockedBoth);
     });
 
-    test('maps missing fields to contentBlockedTitle', () {
+    test('maps missing fields to contentBlockedBoth', () {
       final error = FunctionException(
         status: 422,
         details: {
@@ -49,7 +49,7 @@ void main() {
           'reasons': ['other'],
         },
       );
-      expect(appErrorFromObject(error), AppError.contentBlockedTitle);
+      expect(appErrorFromObject(error), AppError.contentBlockedBoth);
     });
 
     test('maps validation_error with title field', () {

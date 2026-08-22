@@ -51,6 +51,8 @@ class _FakePlacesRepository implements PlacesRepository {
   int hideOwnedInCacheCalls = 0;
   String? lastHideOwnedUserId;
   Object? hideOwnedError;
+  int syncCalls = 0;
+  bool? lastSyncForceFull;
 
   @override
   Stream<PlacesChange> get changes => const Stream.empty();
@@ -68,7 +70,11 @@ class _FakePlacesRepository implements PlacesRepository {
   Future<UnionState<List<Place>>> fetchAll() async => const UnionState.empty();
 
   @override
-  Future<UnionState<List<Place>>> sync() async => const UnionState.empty();
+  Future<UnionState<List<Place>>> sync({bool forceFull = false}) async {
+    syncCalls++;
+    lastSyncForceFull = forceFull;
+    return const UnionState.empty();
+  }
 
   @override
   Future<UnionState<Place>> insert({
@@ -269,6 +275,23 @@ void main() {
 
     expect(bloc.state.isAuthenticated, isFalse);
     expect(bloc.state.action.errorCode, AppError.userBanned.code);
+    await bloc.close();
+  });
+
+  test('banned hides owned cache, syncs, then signs out', () async {
+    final auth = _FakeAuthRepository(user: _user(id: 'banned-1'));
+    final places = _FakePlacesRepository();
+    final bloc = _bloc(auth, places);
+    await bloc.stream.firstWhere((state) => state.isAuthenticated);
+
+    bloc.add(const AuthEvent.banned());
+    await bloc.stream.firstWhere((state) => !state.isAuthenticated);
+
+    expect(places.hideOwnedInCacheCalls, 1);
+    expect(places.lastHideOwnedUserId, 'banned-1');
+    expect(places.syncCalls, 1);
+    expect(places.lastSyncForceFull, isTrue);
+    expect(bloc.state.isAuthenticated, isFalse);
     await bloc.close();
   });
 }
