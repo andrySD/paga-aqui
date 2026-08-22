@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
+import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/components/place_form_types/bloc/place_form_types_cubit.dart';
 import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
@@ -111,6 +114,17 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
   late final ScrollController _scrollController;
   late final PlaceFormTypesCubit _typesCubit;
   final _formKey = GlobalKey<FormState>();
+  final _titleModerationError = ValueNotifier<String?>(null);
+  final _descriptionModerationError = ValueNotifier<String?>(null);
+
+  static bool _isContentModerationError(String code) {
+    return switch (AppError.fromCode(code)) {
+      AppError.contentBlockedTitle ||
+      AppError.contentBlockedDescription ||
+      AppError.contentBlockedBoth => true,
+      _ => false,
+    };
+  }
 
   @override
   void initState() {
@@ -122,18 +136,42 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
     );
     _scrollController = ScrollController();
     _typesCubit = PlaceFormTypesCubit(initial: place?.types ?? const []);
+    _titleController.addListener(_clearTitleModerationError);
+    _descriptionController.addListener(_clearDescriptionModerationError);
   }
 
   @override
   void dispose() {
+    _titleController.removeListener(_clearTitleModerationError);
+    _descriptionController.removeListener(_clearDescriptionModerationError);
     _titleController.dispose();
     _descriptionController.dispose();
     _scrollController.dispose();
+    _titleModerationError.dispose();
+    _descriptionModerationError.dispose();
     _typesCubit.close();
     super.dispose();
   }
 
+  void _clearTitleModerationError() {
+    if (_titleModerationError.value != null) {
+      _titleModerationError.value = null;
+    }
+  }
+
+  void _clearDescriptionModerationError() {
+    if (_descriptionModerationError.value != null) {
+      _descriptionModerationError.value = null;
+    }
+  }
+
+  void _clearModerationErrors() {
+    _clearTitleModerationError();
+    _clearDescriptionModerationError();
+  }
+
   void _onSave() {
+    _clearModerationErrors();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
@@ -163,6 +201,47 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
     );
   }
 
+  void _onSaveError({
+    required String code,
+    required String fallbackMessage,
+  }) {
+    final message = code.isNotEmpty
+        ? context.localizeError(code: code)
+        : fallbackMessage;
+    if (code.isNotEmpty && AppError.fromCode(code) == AppError.userBanned) {
+      // Capture before pop — sheet context is disposed after.
+      final messenger = ScaffoldMessenger.of(context);
+      final colors = context.colorScheme;
+      context.read<AuthBloc>().add(const AuthEvent.banned());
+      Navigator.of(context).pop();
+      const MapRoute().go(context);
+      messenger.showAppSnackbar(message, isError: true, colors: colors);
+      return;
+    }
+    if (code.isNotEmpty && _isContentModerationError(code)) {
+      final l10n = context.l10n;
+      final error = AppError.fromCode(code);
+      final showTitle = switch (error) {
+        AppError.contentBlockedDescription => false,
+        _ => true,
+      };
+      final showDescription = switch (error) {
+        AppError.contentBlockedDescription ||
+        AppError.contentBlockedBoth => true,
+        _ => false,
+      };
+      if (showTitle) {
+        _titleModerationError.value = l10n.errorContentBlockedTitle;
+      }
+      if (showDescription) {
+        _descriptionModerationError.value =
+            l10n.errorContentBlockedDescription;
+      }
+      return;
+    }
+    context.showSnackbar(message, isError: true);
+  }
+
   InputDecoration _fieldDecoration({
     required AppColorScheme colors,
     required String hint,
@@ -182,6 +261,8 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
       hintStyle: textTheme.bodyLarge?.copyWith(color: colors.inputHint),
       filled: true,
       fillColor: colors.inputFill,
+      // Keep maxLength enforcement without the "0/80" counter (saves layout space).
+      counterText: '',
       contentPadding: EdgeInsets.symmetric(
         horizontal: 16,
         vertical: maxLines > 1 ? 14 : 16,
@@ -367,22 +448,31 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _fieldLabel(l10n.placeTitleLabel, colors, textTheme),
-                        TextFormField(
-                          controller: _titleController,
-                          enabled: !isSaving,
-                          textInputAction: TextInputAction.next,
-                          textAlignVertical: TextAlignVertical.center,
-                          style: textTheme.bodyLarge,
-                          decoration: _fieldDecoration(
-                            colors: colors,
-                            hint: l10n.placeTitleHint,
-                            textTheme: textTheme,
-                          ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return l10n.placeTitleRequired;
-                            }
-                            return null;
+                        ValueListenableBuilder<String?>(
+                          valueListenable: _titleModerationError,
+                          builder: (context, moderationError, _) {
+                            return TextFormField(
+                              controller: _titleController,
+                              enabled: !isSaving,
+                              maxLength: 80,
+                              textInputAction: TextInputAction.next,
+                              textAlignVertical: TextAlignVertical.center,
+                              style: textTheme.bodyLarge,
+                              decoration: _fieldDecoration(
+                                colors: colors,
+                                hint: l10n.placeTitleHint,
+                                textTheme: textTheme,
+                              ).copyWith(errorText: moderationError),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return l10n.placeTitleRequired;
+                                }
+                                if (value.trim().length > 80) {
+                                  return l10n.placeTitleTooLong;
+                                }
+                                return null;
+                              },
+                            );
                           },
                         ),
                         const SizedBox(height: 16),
@@ -391,20 +481,33 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
                           colors,
                           textTheme,
                         ),
-                        TextFormField(
-                          controller: _descriptionController,
-                          enabled: !isSaving,
-                          maxLines: 4,
-                          minLines: 3,
-                          textInputAction: TextInputAction.newline,
-                          textAlignVertical: TextAlignVertical.top,
-                          style: textTheme.bodyLarge,
-                          decoration: _fieldDecoration(
-                            colors: colors,
-                            hint: l10n.placeDescriptionHint,
-                            textTheme: textTheme,
-                            maxLines: 4,
-                          ),
+                        ValueListenableBuilder<String?>(
+                          valueListenable: _descriptionModerationError,
+                          builder: (context, moderationError, _) {
+                            return TextFormField(
+                              controller: _descriptionController,
+                              enabled: !isSaving,
+                              maxLength: 500,
+                              maxLines: 4,
+                              minLines: 3,
+                              textInputAction: TextInputAction.newline,
+                              textAlignVertical: TextAlignVertical.top,
+                              style: textTheme.bodyLarge,
+                              decoration: _fieldDecoration(
+                                colors: colors,
+                                hint: l10n.placeDescriptionHint,
+                                textTheme: textTheme,
+                                maxLines: 4,
+                              ).copyWith(errorText: moderationError),
+                              validator: (value) {
+                                if (value != null &&
+                                    value.trim().length > 500) {
+                                  return l10n.placeDescriptionTooLong;
+                                }
+                                return null;
+                              },
+                            );
+                          },
                         ),
                         const SizedBox(height: 16),
                         _fieldLabel(
@@ -449,11 +552,10 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
                 final save = state.placeSave;
                 final l10n = context.l10n;
                 if (save.isError) {
-                  final code = save.errorCode;
-                  final message = code.isNotEmpty
-                      ? context.localizeError(code: code)
-                      : l10n.placeUpdateError;
-                  context.showSnackbar(message, isError: true);
+                  _onSaveError(
+                    code: save.errorCode,
+                    fallbackMessage: l10n.placeUpdateError,
+                  );
                   context.read<MyPlacesBloc>().add(
                     const MyPlacesEvent.updatePlaceHandled(),
                   );
@@ -479,11 +581,10 @@ class _PlaceFormSheetState extends State<PlaceFormSheet> {
                 final save = state.placeSave;
                 final l10n = context.l10n;
                 if (save.isError) {
-                  final code = save.errorCode;
-                  final message = code.isNotEmpty
-                      ? context.localizeError(code: code)
-                      : l10n.mapPlaceSaveError;
-                  context.showSnackbar(message, isError: true);
+                  _onSaveError(
+                    code: save.errorCode,
+                    fallbackMessage: l10n.mapPlaceSaveError,
+                  );
                   context.read<MapBloc>().add(
                     const MapEvent.savePlaceHandled(),
                   );
