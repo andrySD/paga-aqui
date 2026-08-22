@@ -145,7 +145,7 @@ Optional / forced updates use [`upgrader`](https://pub.dev/packages/upgrader) wi
 | `dev` | `https://jbewqnpqcmlzugdyckpj.supabase.co/storage/v1/object/public/app-public/appcast.xml` |
 | `prod` | `https://ymlndmhhupyusajxqoyt.supabase.co/storage/v1/object/public/app-public/appcast.xml` |
 
-Canonical XML: [`docs/appcast/appcast.xml`](docs/appcast/appcast.xml). Keep `sparkle:version` as valid semver (`MAJOR.MINOR.PATCH`). Baseline matches `pubspec` `0.1.0` so first installs do not prompt.
+Canonical XML: [`docs/appcast/appcast.xml`](docs/appcast/appcast.xml). Keep `sparkle:version` as valid semver (`MAJOR.MINOR.PATCH`). Baseline matches `pubspec` `1.0.0` so first installs of this release do not prompt.
 
 **Force an update:** inside the `<item>`, add:
 
