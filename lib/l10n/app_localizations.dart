@@ -980,6 +980,36 @@ abstract class AppLocalizations {
   /// **'Ocurrió un error inesperado. Por favor, intenta de nuevo.'**
   String get errorUnknown;
 
+  /// No description provided for @errorContentBlockedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título no permitido.'**
+  String get errorContentBlockedTitle;
+
+  /// No description provided for @errorContentBlockedDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción no permitida.'**
+  String get errorContentBlockedDescription;
+
+  /// No description provided for @errorUserBanned.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu usuario ha sido baneado de nuestra plataforma.'**
+  String get errorUserBanned;
+
+  /// No description provided for @placeTitleTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El título es demasiado largo (máx. 80 caracteres).'**
+  String get placeTitleTooLong;
+
+  /// No description provided for @placeDescriptionTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La descripción es demasiado larga (máx. 500 caracteres).'**
+  String get placeDescriptionTooLong;
+
   /// No description provided for @errorNetworkFailed.
   ///
   /// In es, this message translates to:
