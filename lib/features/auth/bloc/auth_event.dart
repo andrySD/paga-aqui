@@ -18,6 +18,9 @@ class AuthEvent with _$AuthEvent {
 
   const factory AuthEvent.signOutPressed() = _AuthEventSignOutPressed;
 
+  /// Moderation ban: drop owned places from local cache, sync map, then sign out.
+  const factory AuthEvent.banned() = _AuthEventBanned;
+
   const factory AuthEvent.deleteAccountPressed({required bool hidePlaces}) =
       _AuthEventDeleteAccountPressed;
 
