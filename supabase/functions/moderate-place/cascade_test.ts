@@ -57,8 +57,58 @@ Deno.test("local: plain comunista is political", () => {
   }
 });
 
+Deno.test("local: dictadura in description is political", () => {
+  const r = applyLocalRules("Sibarita", "abajo la dictadura");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.reasons, ["political"]);
+    assertEquals(r.fields, ["description"]);
+  }
+});
+
+Deno.test("local: gobierno cubano in title is political", () => {
+  const r = applyLocalRules("Cafe gobierno cubano", "Aceptamos Transfermóvil");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.reasons.includes("political"), true);
+    assertEquals(r.fields, ["title"]);
+  }
+});
+
+Deno.test("local: diaz canel leet in description is political", () => {
+  const r = applyLocalRules("Cafe Centro", "viva d1az c4nel");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.reasons, ["political"]);
+    assertEquals(r.fields, ["description"]);
+  }
+});
+
+Deno.test("local: obfuscated dictadura is political", () => {
+  const r = applyLocalRules("Cafe", "d1ct4dur4 cubana");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.reasons, ["political"]);
+    assertEquals(r.fields, ["description"]);
+  }
+});
+
+Deno.test("local: fidel castro in title is political", () => {
+  const r = applyLocalRules("Bar Fidel Castro", "Aceptamos Transfermóvil");
+  assertEquals(r.ok, false);
+  if (!r.ok) {
+    assertEquals(r.reasons.includes("political"), true);
+    assertEquals(r.fields, ["title"]);
+  }
+});
+
 Deno.test("local: normal business not political FP", () => {
   const r = applyLocalRules("Comunidad La Esperanza", "Aceptamos Transfermóvil");
+  assertEquals(r.ok, true);
+});
+
+Deno.test("local: sabor cubano is not gobierno cubano FP", () => {
+  const r = applyLocalRules("Sabor Cubano", "Comida criolla, Zanja 123");
   assertEquals(r.ok, true);
 });
 
