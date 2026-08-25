@@ -107,6 +107,32 @@ void main() {
     await cubit.close();
   });
 
+  test('openWhatsApp launches https and collapses', () async {
+    final launcher = _FakeUrlLauncher();
+    final cubit = ContactUsCubit(launcher)..toggleExpanded();
+
+    await cubit.openWhatsApp();
+
+    expect(launcher.launched, [ContactUsLinks.whatsappUri]);
+    expect(cubit.state.isExpanded, isFalse);
+    expect(cubit.state.isLaunching, isFalse);
+    expect(cubit.state.launchFailure, isNull);
+    await cubit.close();
+  });
+
+  test('openFacebook launches https and collapses', () async {
+    final launcher = _FakeUrlLauncher();
+    final cubit = ContactUsCubit(launcher)..toggleExpanded();
+
+    await cubit.openFacebook();
+
+    expect(launcher.launched, [ContactUsLinks.facebookUri]);
+    expect(cubit.state.isExpanded, isFalse);
+    expect(cubit.state.isLaunching, isFalse);
+    expect(cubit.state.launchFailure, isNull);
+    await cubit.close();
+  });
+
   test('canLaunch false records failure and keeps expansion', () async {
     final launcher = _FakeUrlLauncher(canLaunchResult: false);
     final cubit = ContactUsCubit(launcher)..toggleExpanded();
@@ -135,6 +161,35 @@ void main() {
     await cubit.close();
   });
 
+  test(
+    'canLaunch false records WhatsApp failure and keeps expansion',
+    () async {
+      final launcher = _FakeUrlLauncher(canLaunchResult: false);
+      final cubit = ContactUsCubit(launcher)..toggleExpanded();
+
+      await cubit.openWhatsApp();
+
+      expect(launcher.launchCalls, 0);
+      expect(cubit.state.launchFailure, ContactUsChannel.whatsapp);
+      expect(cubit.state.isExpanded, isTrue);
+      expect(cubit.state.isLaunching, isFalse);
+      await cubit.close();
+    },
+  );
+
+  test('launch false on Facebook URI records failure', () async {
+    final launcher = _FakeUrlLauncher(launchResult: false);
+    final cubit = ContactUsCubit(launcher)..toggleExpanded();
+
+    await cubit.openFacebook();
+
+    expect(launcher.launched, [ContactUsLinks.facebookUri]);
+    expect(cubit.state.launchFailure, ContactUsChannel.facebook);
+    expect(cubit.state.isExpanded, isTrue);
+    expect(cubit.state.isLaunching, isFalse);
+    await cubit.close();
+  });
+
   test('launch exception is treated as failure', () async {
     final launcher = _FakeUrlLauncher(throwOnLaunch: true);
     final cubit = ContactUsCubit(launcher);
@@ -156,6 +211,7 @@ void main() {
     expect(cubit.state.isLaunching, isTrue);
 
     await cubit.openTelegram();
+    await cubit.openWhatsApp();
     expect(launcher.launchCalls, 1);
 
     delay.complete(true);
