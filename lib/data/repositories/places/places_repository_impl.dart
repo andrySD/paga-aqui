@@ -41,13 +41,24 @@ class PlacesRepositoryImpl implements PlacesRepository {
         await _localCache.writeLastSyncedAt(null);
       }
       final cursor = _localCache.readLastSyncedAt();
-      final result = await _provider.syncSince(cursor);
+      var syncSince = cursor;
+      var fullSnapshot = forceFull || cursor == null;
+      if (!fullSnapshot) {
+        final snapshot = await _localCache.readSnapshot();
+        if (!snapshot.isValid) {
+          // Heal missing/corrupt cache without clearing the persisted cursor
+          // until the replacement write succeeds.
+          fullSnapshot = true;
+          syncSince = null;
+        }
+      }
+      final result = await _provider.syncSince(syncSince);
       final visibleUpserts = result.upserts
           .where((p) => !p.isHidden)
           .toList(growable: false);
 
       final List<Place> merged;
-      if (cursor == null) {
+      if (fullSnapshot) {
         // Full snapshot: cache becomes exactly the visible remote set.
         // Soft-hidden / deleted places are absent → dropped from disk.
         merged = visibleUpserts;
@@ -60,7 +71,7 @@ class PlacesRepositoryImpl implements PlacesRepository {
       }
       await _localCache.writeLastSyncedAt(result.serverTime);
 
-      if (cursor == null) {
+      if (fullSnapshot) {
         _changesController.add(PlacesChange.replaced(places: merged));
       } else {
         for (final id in result.deletedIds) {
