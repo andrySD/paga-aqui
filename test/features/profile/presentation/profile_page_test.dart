@@ -704,6 +704,8 @@ void main() {
       await tester.tap(find.byKey(const Key('profileContact')));
       await tester.pumpAndSettle();
       expect(find.text(l10n.profileContactEmail), findsOneWidget);
+      expect(find.text(l10n.profileContactWhatsApp), findsOneWidget);
+      expect(find.text(l10n.profileContactFacebook), findsOneWidget);
       expect(find.text(ContactUsLinks.email), findsNothing);
 
       await tester.tap(find.byKey(const Key('profileContactEmail')));

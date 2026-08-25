@@ -13,12 +13,7 @@ class ContactUsCubit extends Cubit<ContactUsState> {
   final AppUrlLauncher _launcher;
 
   void toggleExpanded() {
-    emit(
-      state.copyWith(
-        isExpanded: !state.isExpanded,
-        launchFailure: null,
-      ),
-    );
+    emit(state.copyWith(isExpanded: !state.isExpanded, launchFailure: null));
   }
 
   void collapse() {
@@ -26,16 +21,20 @@ class ContactUsCubit extends Cubit<ContactUsState> {
     emit(state.copyWith(isExpanded: false, launchFailure: null));
   }
 
-  Future<void> openEmail() => _open(
-    ContactUsChannel.email,
-    [ContactUsLinks.emailUri],
-  );
+  Future<void> openEmail() =>
+      _open(ContactUsChannel.email, [ContactUsLinks.emailUri]);
 
   /// Prefer the native Telegram app (`tg://`), then fall back to `https://t.me/…`.
-  Future<void> openTelegram() => _open(
-    ContactUsChannel.telegram,
-    [ContactUsLinks.telegramAppUri, ContactUsLinks.telegramWebUri],
-  );
+  Future<void> openTelegram() => _open(ContactUsChannel.telegram, [
+    ContactUsLinks.telegramAppUri,
+    ContactUsLinks.telegramWebUri,
+  ]);
+
+  Future<void> openWhatsApp() =>
+      _open(ContactUsChannel.whatsapp, [ContactUsLinks.whatsappUri]);
+
+  Future<void> openFacebook() =>
+      _open(ContactUsChannel.facebook, [ContactUsLinks.facebookUri]);
 
   void launchFailureHandled() {
     if (state.launchFailure == null) return;
@@ -70,12 +69,7 @@ class ContactUsCubit extends Cubit<ContactUsState> {
       return;
     }
 
-    emit(
-      state.copyWith(
-        isLaunching: false,
-        launchFailure: channel,
-      ),
-    );
+    emit(state.copyWith(isLaunching: false, launchFailure: channel));
   }
 
   Future<bool> _tryLaunch(Uri uri) async {

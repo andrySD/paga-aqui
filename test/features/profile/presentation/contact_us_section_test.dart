@@ -54,7 +54,7 @@ Future<AppLocalizations> _l10n([Locale locale = const Locale('en')]) {
 }
 
 void main() {
-  testWidgets('starts collapsed without email or telegram options', (
+  testWidgets('starts collapsed without contact channel options', (
     tester,
   ) async {
     final l10n = await _l10n();
@@ -65,10 +65,12 @@ void main() {
     expect(find.byKey(const Key('profileContactOptions')), findsNothing);
     expect(find.text(l10n.profileContactEmail), findsNothing);
     expect(find.text(l10n.profileContactTelegram), findsNothing);
+    expect(find.text(l10n.profileContactWhatsApp), findsNothing);
+    expect(find.text(l10n.profileContactFacebook), findsNothing);
     expect(find.text(ContactUsLinks.email), findsNothing);
   });
 
-  testWidgets('tap expands with animation and shows both options', (
+  testWidgets('tap expands with animation and shows all channel options', (
     tester,
   ) async {
     final l10n = await _l10n();
@@ -82,7 +84,11 @@ void main() {
     expect(find.byKey(const Key('profileContactOptions')), findsOneWidget);
     expect(find.text(l10n.profileContactEmail), findsOneWidget);
     expect(find.text(l10n.profileContactTelegram), findsOneWidget);
+    expect(find.text(l10n.profileContactWhatsApp), findsOneWidget);
+    expect(find.text(l10n.profileContactFacebook), findsOneWidget);
     expect(find.text(ContactUsLinks.email), findsNothing);
+    expect(find.text(ContactUsLinks.whatsappUrl), findsNothing);
+    expect(find.text(ContactUsLinks.facebookUrl), findsNothing);
   });
 
   testWidgets('second tap collapses options', (tester) async {
@@ -127,6 +133,34 @@ void main() {
     expect(launcher.launched, [ContactUsLinks.telegramAppUri]);
   });
 
+  testWidgets('whatsapp option launches channel URI', (tester) async {
+    final launcher = _FakeUrlLauncher();
+    await tester.pumpWidget(_wrap(launcher));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profileContact')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profileContactWhatsApp')));
+    await tester.pumpAndSettle();
+
+    expect(launcher.launched, [ContactUsLinks.whatsappUri]);
+    expect(find.byKey(const Key('profileContactOptions')), findsNothing);
+  });
+
+  testWidgets('facebook option launches page URI', (tester) async {
+    final launcher = _FakeUrlLauncher();
+    await tester.pumpWidget(_wrap(launcher));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profileContact')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profileContactFacebook')));
+    await tester.pumpAndSettle();
+
+    expect(launcher.launched, [ContactUsLinks.facebookUri]);
+    expect(find.byKey(const Key('profileContactOptions')), findsNothing);
+  });
+
   testWidgets('launch failure shows snackbar and keeps menu expanded', (
     tester,
   ) async {
@@ -145,6 +179,26 @@ void main() {
     expect(launcher.launched, isEmpty);
   });
 
+  testWidgets(
+    'whatsapp launch failure shows snackbar and keeps menu expanded',
+    (tester) async {
+      final l10n = await _l10n();
+      final launcher = _FakeUrlLauncher(canLaunchResult: false);
+      await tester.pumpWidget(_wrap(launcher));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('profileContact')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profileContactWhatsApp')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.profileContactLaunchError), findsOneWidget);
+      expect(find.text(l10n.profileContactWhatsApp), findsOneWidget);
+      expect(find.text(l10n.profileContactFacebook), findsOneWidget);
+      expect(launcher.launched, isEmpty);
+    },
+  );
+
   testWidgets('spanish locale localizes contact actions', (tester) async {
     const locale = Locale('es');
     final l10n = await _l10n(locale);
@@ -157,6 +211,8 @@ void main() {
     expect(find.text(l10n.profileContact), findsOneWidget);
     expect(find.text(l10n.profileContactEmail), findsOneWidget);
     expect(find.text(l10n.profileContactTelegram), findsOneWidget);
+    expect(find.text(l10n.profileContactWhatsApp), findsOneWidget);
+    expect(find.text(l10n.profileContactFacebook), findsOneWidget);
     expect(find.text('Contact us'), findsNothing);
     expect(find.text('Email'), findsNothing);
   });
@@ -183,34 +239,41 @@ void main() {
     expect(emailTile.enabled, isFalse);
     expect(emailTile.onTap, isNull);
 
+    final whatsappTile = tester.widget<ListTile>(
+      find.descendant(
+        of: find.byKey(const Key('profileContactWhatsApp')),
+        matching: find.byType(ListTile),
+      ),
+    );
+    expect(whatsappTile.enabled, isFalse);
+    expect(whatsappTile.onTap, isNull);
+
     delay.complete(true);
     await tester.pumpAndSettle();
   });
 
-  testWidgets(
-    'contact us, email, and telegram use distinct rounded outline icons',
-    (tester) async {
-      await tester.pumpWidget(_wrap(_FakeUrlLauncher()));
-      await tester.pump();
+  testWidgets('contact channels use distinct rounded outline icons', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(_FakeUrlLauncher()));
+    await tester.pump();
 
-      await tester.tap(find.byKey(const Key('profileContact')));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profileContact')));
+    await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('profileContactIcon')), findsOneWidget);
-      expect(find.byKey(const Key('profileContactEmailIcon')), findsOneWidget);
-      expect(
-        find.byKey(const Key('profileContactTelegramIcon')),
-        findsOneWidget,
-      );
+    expect(find.byKey(const Key('profileContactIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileContactEmailIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileContactTelegramIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileContactWhatsAppIcon')), findsOneWidget);
+    expect(find.byKey(const Key('profileContactFacebookIcon')), findsOneWidget);
 
-      // Parent Contáctenos must not reuse the email/telegram Material mail icons.
-      expect(find.byIcon(Icons.mail_outline), findsNothing);
-      expect(find.byIcon(Icons.email_outlined), findsNothing);
-      expect(find.byIcon(Icons.send_outlined), findsNothing);
-      expect(find.byIcon(Icons.expand_more), findsNothing);
-      expect(find.byKey(const Key('profileContactExpandIcon')), findsOneWidget);
-    },
-  );
+    // Parent Contáctenos must not reuse the email/telegram Material mail icons.
+    expect(find.byIcon(Icons.mail_outline), findsNothing);
+    expect(find.byIcon(Icons.email_outlined), findsNothing);
+    expect(find.byIcon(Icons.send_outlined), findsNothing);
+    expect(find.byIcon(Icons.expand_more), findsNothing);
+    expect(find.byKey(const Key('profileContactExpandIcon')), findsOneWidget);
+  });
 
   testWidgets('contact chevron starts right and rotates down when expanded', (
     tester,

@@ -7,7 +7,7 @@ import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/profile/bloc/contact_us_cubit.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
-/// Expandable Profile row: Contact us → Email / Telegram.
+/// Expandable Profile row: Contact us → Email / Telegram / WhatsApp / Facebook.
 class ContactUsSection extends StatelessWidget {
   const ContactUsSection({super.key, AppUrlLauncher? urlLauncher})
     : _urlLauncher = urlLauncher;
@@ -98,6 +98,24 @@ class _ContactUsBody extends StatelessWidget {
                             enabled: !state.isLaunching,
                             onTap: () =>
                                 context.read<ContactUsCubit>().openTelegram(),
+                          ),
+                          _ContactActionTile(
+                            key: const Key('profileContactWhatsApp'),
+                            iconKey: const Key('profileContactWhatsAppIcon'),
+                            icon: Assets.icons.contactWhatsapp,
+                            title: l10n.profileContactWhatsApp,
+                            enabled: !state.isLaunching,
+                            onTap: () =>
+                                context.read<ContactUsCubit>().openWhatsApp(),
+                          ),
+                          _ContactActionTile(
+                            key: const Key('profileContactFacebook'),
+                            iconKey: const Key('profileContactFacebookIcon'),
+                            icon: Assets.icons.contactFacebook,
+                            title: l10n.profileContactFacebook,
+                            enabled: !state.isLaunching,
+                            onTap: () =>
+                                context.read<ContactUsCubit>().openFacebook(),
                           ),
                         ],
                       )
