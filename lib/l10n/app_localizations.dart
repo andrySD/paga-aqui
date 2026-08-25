@@ -728,10 +728,22 @@ abstract class AppLocalizations {
   /// **'Telegram'**
   String get profileContactTelegram;
 
+  /// No description provided for @profileContactWhatsApp.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp'**
+  String get profileContactWhatsApp;
+
+  /// No description provided for @profileContactFacebook.
+  ///
+  /// In es, this message translates to:
+  /// **'Facebook'**
+  String get profileContactFacebook;
+
   /// No description provided for @profileContactLaunchError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo abrir la app. Comprueba que tengas correo o Telegram instalado.'**
+  /// **'No se pudo abrir el enlace. Comprueba que tengas la app o el navegador disponible.'**
   String get profileContactLaunchError;
 
   /// No description provided for @profileChangeLanguage.

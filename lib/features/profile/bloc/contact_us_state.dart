@@ -1,7 +1,7 @@
 part of 'contact_us_cubit.dart';
 
 /// Which contact channel failed to open.
-enum ContactUsChannel { email, telegram }
+enum ContactUsChannel { email, telegram, whatsapp, facebook }
 
 @freezed
 abstract class ContactUsState with _$ContactUsState {

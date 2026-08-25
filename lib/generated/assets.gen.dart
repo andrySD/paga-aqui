@@ -37,12 +37,20 @@ class $AssetsIconsGen {
   SvgGenImage get contactEmail =>
       const SvgGenImage('assets/icons/contact_email.svg');
 
+  /// File path: assets/icons/contact_facebook.svg
+  SvgGenImage get contactFacebook =>
+      const SvgGenImage('assets/icons/contact_facebook.svg');
+
   /// File path: assets/icons/contact_telegram.svg
   SvgGenImage get contactTelegram =>
       const SvgGenImage('assets/icons/contact_telegram.svg');
 
   /// File path: assets/icons/contact_us.svg
   SvgGenImage get contactUs => const SvgGenImage('assets/icons/contact_us.svg');
+
+  /// File path: assets/icons/contact_whatsapp.svg
+  SvgGenImage get contactWhatsapp =>
+      const SvgGenImage('assets/icons/contact_whatsapp.svg');
 
   /// File path: assets/icons/flag.svg
   SvgGenImage get flag => const SvgGenImage('assets/icons/flag.svg');
@@ -149,8 +157,10 @@ class $AssetsIconsGen {
     clear,
     close,
     contactEmail,
+    contactFacebook,
     contactTelegram,
     contactUs,
+    contactWhatsapp,
     flag,
     flagFilled,
     info,

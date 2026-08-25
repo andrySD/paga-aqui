@@ -338,8 +338,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileContactTelegram => 'Telegram';
 
   @override
+  String get profileContactWhatsApp => 'WhatsApp';
+
+  @override
+  String get profileContactFacebook => 'Facebook';
+
+  @override
   String get profileContactLaunchError =>
-      'Could not open that app. Check that email or Telegram is installed.';
+      'Could not open that link. Check that the app or browser is available.';
 
   @override
   String get profileChangeLanguage => 'Change to Spanish';
