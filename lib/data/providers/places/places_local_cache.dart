@@ -9,6 +9,27 @@ import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+enum PlacesCacheStatus { valid, missing, corrupt }
+
+/// On-disk places snapshot plus whether the ciphertext was readable.
+class PlacesCacheSnapshot {
+  const PlacesCacheSnapshot.valid(this.places)
+    : status = PlacesCacheStatus.valid;
+
+  const PlacesCacheSnapshot.missing()
+    : status = PlacesCacheStatus.missing,
+      places = const [];
+
+  const PlacesCacheSnapshot.corrupt()
+    : status = PlacesCacheStatus.corrupt,
+      places = const [];
+
+  final PlacesCacheStatus status;
+  final List<Place> places;
+
+  bool get isValid => status == PlacesCacheStatus.valid;
+}
+
 /// Encrypted on-disk cache for places (AES-256-GCM).
 ///
 /// The AES key lives in [FlutterSecureStorage]; the ciphertext blob is a file
@@ -76,11 +97,21 @@ class PlacesLocalCache {
 
   /// Returns cached places, or an empty list if missing/corrupt.
   Future<List<Place>> read() async {
+    final snapshot = await readSnapshot();
+    return snapshot.isValid ? snapshot.places : const [];
+  }
+
+  /// Distinguishes a readable snapshot (including empty) from loss or corruption.
+  Future<PlacesCacheSnapshot> readSnapshot() async {
     try {
       final file = await _cacheFile();
-      if (!await file.exists()) return const [];
+      if (!await file.exists()) {
+        return const PlacesCacheSnapshot.missing();
+      }
       final blob = await file.readAsBytes();
-      if (blob.isEmpty) return const [];
+      if (blob.isEmpty) {
+        return const PlacesCacheSnapshot.corrupt();
+      }
 
       final key = await _loadOrCreateKey();
       final keyBytes = await key.extractBytes();
@@ -92,22 +123,17 @@ class PlacesLocalCache {
           macLength: AesGcm.with256bits().macAlgorithm.macLength,
         ),
       );
-      return maps.map(Place.fromJson).toList(growable: false);
+      return PlacesCacheSnapshot.valid(
+        maps.map(Place.fromJson).toList(growable: false),
+      );
     } catch (_) {
-      return const [];
+      return const PlacesCacheSnapshot.corrupt();
     }
   }
 
-  /// Replaces the entire cache. Empty list deletes the file.
+  /// Replaces the entire cache, including a valid encrypted empty snapshot.
   Future<void> write(List<Place> places) async {
     final file = await _cacheFile();
-    if (places.isEmpty) {
-      if (await file.exists()) {
-        await file.delete();
-      }
-      return;
-    }
-
     final key = await _loadOrCreateKey();
     final keyBytes = await key.extractBytes();
     final jsonMaps = places.map((p) => p.toJson()).toList(growable: false);
@@ -120,9 +146,6 @@ class PlacesLocalCache {
 
     final temp = File('${file.path}.tmp');
     await temp.writeAsBytes(blob, flush: true);
-    if (await file.exists()) {
-      await file.delete();
-    }
     await temp.rename(file.path);
   }
 

@@ -453,6 +453,130 @@ void main() {
   );
 
   test(
+    'missing cache with live cursor heals via full snapshot and emits replaced',
+    () async {
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+      provider.rows['p1'] = {
+        'id': 'p1',
+        'title': 'Recovered',
+        'description': 'd',
+        'lat': 1.0,
+        'lng': 2.0,
+        'created_at': DateTime.utc(2026, 1, 1).toIso8601String(),
+        'created_by': 'u1',
+        'is_hidden': false,
+        'report_count': 0,
+      };
+
+      expect((await cache.readSnapshot()).status, PlacesCacheStatus.missing);
+
+      final changes = repo.changes.take(1).toList();
+      final result = await repo.sync();
+      final emitted = await changes;
+
+      expect(result.isData, isTrue);
+      expect(result.data.single.title, 'Recovered');
+      expect(provider.lastSyncSince, isNull);
+      expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 1));
+      expect((await cache.readSnapshot()).status, PlacesCacheStatus.valid);
+      expect(
+        emitted.single,
+        isA<PlacesChangeReplaced>().having(
+          (c) => c.places.single.id,
+          'id',
+          'p1',
+        ),
+      );
+    },
+  );
+
+  test('corrupt cache with live cursor heals via full snapshot', () async {
+    await File(
+      '${tempDir.path}/places_cache.enc',
+    ).writeAsBytes(List<int>.filled(32, 7));
+    await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+    provider.rows['p1'] = {
+      'id': 'p1',
+      'title': 'Healed',
+      'description': 'd',
+      'lat': 1.0,
+      'lng': 2.0,
+      'created_at': DateTime.utc(2026, 1, 1).toIso8601String(),
+      'created_by': 'u1',
+      'is_hidden': false,
+      'report_count': 0,
+    };
+
+    expect((await cache.readSnapshot()).status, PlacesCacheStatus.corrupt);
+
+    final changes = repo.changes.take(1).toList();
+    final result = await repo.sync();
+    final emitted = await changes;
+
+    expect(result.isData, isTrue);
+    expect(result.data.single.title, 'Healed');
+    expect(provider.lastSyncSince, isNull);
+    expect((await cache.read()).single.title, 'Healed');
+    expect(
+      emitted.single,
+      isA<PlacesChangeReplaced>().having((c) => c.places.single.id, 'id', 'p1'),
+    );
+  });
+
+  test(
+    'failed recovery leaves persisted cursor and broken cache intact',
+    () async {
+      await File(
+        '${tempDir.path}/places_cache.enc',
+      ).writeAsBytes(List<int>.filled(32, 7));
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+      provider.syncError = Exception('offline');
+
+      final result = await repo.sync();
+
+      expect(result.isError, isTrue);
+      expect(provider.lastSyncSince, isNull);
+      expect(cache.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
+      expect((await cache.readSnapshot()).status, PlacesCacheStatus.corrupt);
+    },
+  );
+
+  test('valid empty snapshot with live cursor stays incremental', () async {
+    await cache.write(const []);
+    await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+
+    final result = await repo.sync();
+
+    expect(result.isEmpty, isTrue);
+    expect(provider.lastSyncSince, DateTime.utc(2026, 2, 1));
+    expect((await cache.readSnapshot()).status, PlacesCacheStatus.valid);
+    expect(await cache.read(), isEmpty);
+    expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 2));
+  });
+
+  test(
+    'legacy missing file with live cursor full-syncs once then stays incremental',
+    () async {
+      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+      expect((await cache.readSnapshot()).status, PlacesCacheStatus.missing);
+
+      final first = await repo.sync();
+
+      expect(first.isEmpty, isTrue);
+      expect(provider.lastSyncSince, isNull);
+      expect((await cache.readSnapshot()).status, PlacesCacheStatus.valid);
+      expect(await cache.read(), isEmpty);
+      expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 1));
+
+      final second = await repo.sync();
+
+      expect(second.isEmpty, isTrue);
+      expect(provider.lastSyncSince, DateTime.utc(2026, 3, 1));
+      expect(cache.readLastSyncedAt(), DateTime.utc(2026, 3, 2));
+    },
+  );
+
+  test(
     'loadCached keeps upgrade cache when backend id was never stored',
     () async {
       final prefs = await SharedPreferences.getInstance();
