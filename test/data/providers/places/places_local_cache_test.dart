@@ -45,7 +45,18 @@ void main() {
     }
   });
 
-  test('read returns empty when no file', () async {
+  test('readSnapshot is missing when no file', () async {
+    final snapshot = await cache.readSnapshot();
+    expect(snapshot.status, PlacesCacheStatus.missing);
+    expect(snapshot.places, isEmpty);
+    expect(await cache.read(), isEmpty);
+  });
+
+  test('readSnapshot is valid empty after write of empty list', () async {
+    await cache.write(const []);
+    final snapshot = await cache.readSnapshot();
+    expect(snapshot.status, PlacesCacheStatus.valid);
+    expect(snapshot.places, isEmpty);
     expect(await cache.read(), isEmpty);
   });
 
@@ -57,11 +68,18 @@ void main() {
     expect(secureStore.containsKey('places_aes_key'), isTrue);
   });
 
-  test('write empty deletes cache file', () async {
+  test('write empty persists encrypted empty snapshot', () async {
     await cache.write([place(1)]);
     expect(await File('${tempDir.path}/places_cache.enc').exists(), isTrue);
     await cache.write(const []);
-    expect(await File('${tempDir.path}/places_cache.enc').exists(), isFalse);
+    expect(await File('${tempDir.path}/places_cache.enc').exists(), isTrue);
+    expect(
+      await File('${tempDir.path}/places_cache.enc.tmp').exists(),
+      isFalse,
+    );
+    final snapshot = await cache.readSnapshot();
+    expect(snapshot.status, PlacesCacheStatus.valid);
+    expect(snapshot.places, isEmpty);
     expect(await cache.read(), isEmpty);
   });
 
@@ -86,12 +104,34 @@ void main() {
     expect(loaded.last, places.last);
   });
 
-  test('corrupt blob yields empty list', () async {
+  test('corrupt blob yields empty list and corrupt snapshot', () async {
     await File(
       '${tempDir.path}/places_cache.enc',
     ).writeAsBytes(List<int>.filled(32, 7));
     expect(await cache.read(), isEmpty);
+    expect((await cache.readSnapshot()).status, PlacesCacheStatus.corrupt);
   });
+
+  test('empty existing file is corrupt not missing', () async {
+    await File('${tempDir.path}/places_cache.enc').writeAsBytes(const []);
+    final snapshot = await cache.readSnapshot();
+    expect(snapshot.status, PlacesCacheStatus.corrupt);
+    expect(await cache.read(), isEmpty);
+  });
+
+  test(
+    'replacement write overwrites destination without leftover temp',
+    () async {
+      await cache.write([place(1)]);
+      await cache.write([place(2), place(3)]);
+
+      expect(await cache.read(), [place(2), place(3)]);
+      expect(
+        await File('${tempDir.path}/places_cache.enc.tmp').exists(),
+        isFalse,
+      );
+    },
+  );
 
   test('refresh hint flag', () async {
     expect(cache.isRefreshHintSeen, isFalse);
@@ -147,8 +187,9 @@ void main() {
       await other.bindBackend();
 
       expect(await other.read(), isEmpty);
+      expect((await other.readSnapshot()).status, PlacesCacheStatus.valid);
       expect(other.readLastSyncedAt(), isNull);
-      expect(await File('${tempDir.path}/places_cache.enc').exists(), isFalse);
+      expect(await File('${tempDir.path}/places_cache.enc').exists(), isTrue);
     },
   );
 
@@ -202,28 +243,25 @@ void main() {
     },
   );
 
-  test(
-    'bindBackend does not wipe when backendId is empty',
-    () async {
-      await cache.write([place(1)]);
-      await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
-      final prefs = await SharedPreferences.getInstance();
-      final blank = PlacesLocalCache(
-        secureStorage: const FlutterSecureStorage(),
-        prefs: prefs,
-        backendId: '',
-        documentsDirectory: () async => tempDir,
-        secureRead: (key) async => secureStore[key],
-        secureWrite: (key, value) async {
-          secureStore[key] = value;
-        },
-      );
+  test('bindBackend does not wipe when backendId is empty', () async {
+    await cache.write([place(1)]);
+    await cache.writeLastSyncedAt(DateTime.utc(2026, 2, 1));
+    final prefs = await SharedPreferences.getInstance();
+    final blank = PlacesLocalCache(
+      secureStorage: const FlutterSecureStorage(),
+      prefs: prefs,
+      backendId: '',
+      documentsDirectory: () async => tempDir,
+      secureRead: (key) async => secureStore[key],
+      secureWrite: (key, value) async {
+        secureStore[key] = value;
+      },
+    );
 
-      await blank.bindBackend();
+    await blank.bindBackend();
 
-      expect(await blank.read(), [place(1)]);
-      expect(blank.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
-      expect(prefs.getString('places_cache_backend_id'), isNull);
-    },
-  );
+    expect(await blank.read(), [place(1)]);
+    expect(blank.readLastSyncedAt(), DateTime.utc(2026, 2, 1));
+    expect(prefs.getString('places_cache_backend_id'), isNull);
+  });
 }
