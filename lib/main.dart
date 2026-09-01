@@ -10,6 +10,7 @@ import 'package:paga_aqui/core/env/app_env.dart';
 import 'package:paga_aqui/core/env/app_flavor.dart';
 import 'package:paga_aqui/core/l10n/app_locale.dart';
 import 'package:paga_aqui/core/l10n/locale_cubit.dart';
+import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/theme/theme_cubit.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
@@ -85,6 +86,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     licenseRepository: di<LicenseRepository>(),
     onboardingRepository: _onboardingRepository,
     urlLauncher: di<AppUrlLauncher>(),
+    androidAppLauncher: di<AndroidAppLauncher>(),
     gateNotifier: _gateNotifier,
   );
 

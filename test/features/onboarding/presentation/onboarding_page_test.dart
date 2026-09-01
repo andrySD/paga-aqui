@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
@@ -66,6 +67,7 @@ Widget _wrap({
     licenseRepository: _FakeLicenseRepository(),
     onboardingRepository: repo,
     urlLauncher: _FakeUrlLauncher(),
+    androidAppLauncher: const UnsupportedAndroidAppLauncher(),
     gateNotifier: LicenseGateNotifier(),
   );
   final router = GoRouter(

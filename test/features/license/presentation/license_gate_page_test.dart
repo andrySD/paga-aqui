@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
@@ -133,6 +134,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.started());
 
@@ -154,7 +156,9 @@ void main() {
     expect(find.text('1.'), findsNothing);
     expect(find.text('2.'), findsNothing);
     expect(find.text('3.'), findsNothing);
-    repo.verifyGate.complete(const ApklisLicenseResult(paid: false, statusCode: 402));
+    repo.verifyGate.complete(
+      const ApklisLicenseResult(paid: false, statusCode: 402),
+    );
     await tester.pump();
   });
 
@@ -166,6 +170,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
 
@@ -200,6 +205,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
 
@@ -279,6 +285,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
 
@@ -302,6 +309,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
 
@@ -322,6 +330,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
 
@@ -363,6 +372,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.started());
 
@@ -382,7 +392,9 @@ void main() {
     await _openTipsSheet(tester);
     expect(find.text('Entendido'), findsOneWidget);
     expect(find.textContaining('Transfermóvil puede demorar'), findsOneWidget);
-    repo.verifyGate.complete(const ApklisLicenseResult(paid: false, statusCode: 402));
+    repo.verifyGate.complete(
+      const ApklisLicenseResult(paid: false, statusCode: 402),
+    );
     await tester.pump();
   });
 
@@ -394,6 +406,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
 
@@ -426,6 +439,7 @@ void main() {
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _UrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
 
