@@ -58,11 +58,8 @@ class _FakeOnboardingRepository implements OnboardingRepository {
 class _FakeUrlLauncher implements AppUrlLauncher {
   _FakeUrlLauncher({
     this.canLaunchResult = true,
-    this.launchResult = true,
-    this.throwOnLaunch = false,
-    this.canLaunchSchemes,
     Set<Uri>? launchFailsFor,
-  }) : launchFailsFor = launchFailsFor ?? {};
+  }) : launchResult = true, throwOnLaunch = false, canLaunchSchemes = null, launchFailsFor = launchFailsFor ?? {};
 
   bool canLaunchResult;
   bool launchResult;
