@@ -1,6 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:paga_aqui/core/env/app_env.dart';
+import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/providers/app_config/app_config_provider.dart';
 import 'package:paga_aqui/data/providers/app_config/app_config_supabase_provider.dart';
@@ -83,6 +84,7 @@ Future<void> initInjection({required AppEnv env}) async {
 
   di.registerLazySingleton<LocationRepository>(LocationRepositoryImpl.new);
   di.registerLazySingleton<AppUrlLauncher>(UrlLauncherImpl.new);
+  di.registerLazySingleton<AndroidAppLauncher>(createAndroidAppLauncher);
 
   di.registerLazySingleton<LicenseGateNotifier>(LicenseGateNotifier.new);
   di.registerLazySingleton<AppConfigProvider>(AppConfigSupabaseProvider.new);
