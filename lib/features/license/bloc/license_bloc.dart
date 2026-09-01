@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:paga_aqui/core/errors/app_error_mapper.dart';
+import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
@@ -20,11 +21,13 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     required LicenseRepository licenseRepository,
     required OnboardingRepository onboardingRepository,
     required AppUrlLauncher urlLauncher,
+    required AndroidAppLauncher androidAppLauncher,
     required LicenseGateNotifier gateNotifier,
     Duration verifyTimeout = const Duration(seconds: 30),
   }) : _licenseRepository = licenseRepository,
        _onboardingRepository = onboardingRepository,
        _urlLauncher = urlLauncher,
+       _androidAppLauncher = androidAppLauncher,
        _gateNotifier = gateNotifier,
        _verifyTimeout = verifyTimeout,
        super(const LicenseState()) {
@@ -39,6 +42,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
   final LicenseRepository _licenseRepository;
   final OnboardingRepository _onboardingRepository;
   final AppUrlLauncher _urlLauncher;
+  final AndroidAppLauncher _androidAppLauncher;
   final LicenseGateNotifier _gateNotifier;
   final Duration _verifyTimeout;
 
@@ -78,11 +82,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     try {
       final result = await _licenseRepository.purchaseWithApklis();
       if (result.paid) {
-        _setUnlocked(
-          emit,
-          unlocked: true,
-          hasResolvedInitialDecision: true,
-        );
+        _setUnlocked(emit, unlocked: true, hasResolvedInitialDecision: true);
         return;
       }
       emit(
@@ -101,11 +101,49 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     _LicenseEventOpenApklisPressed event,
     Emitter<LicenseState> emit,
   ) async {
-    if (await _urlLauncher.canLaunch(ApklisLinks.appUri)) {
-      await _urlLauncher.launch(ApklisLinks.appUri);
+    if (state.isBusy) return;
+
+    if (await _tryLaunchUriInPackage(
+      uri: ApklisLinks.storePageUri,
+      packageName: ApklisLinks.apklisPackageName,
+    )) {
       return;
     }
-    await _urlLauncher.launch(ApklisLinks.storePageUri);
+
+    try {
+      if (await _androidAppLauncher.launchPackage(
+        ApklisLinks.apklisPackageName,
+      )) {
+        return;
+      }
+    } catch (_) {}
+
+    for (final uri in ApklisLinks.apklisFallbackUris) {
+      if (await _tryLaunchUri(uri)) return;
+    }
+  }
+
+  Future<bool> _tryLaunchUriInPackage({
+    required Uri uri,
+    required String packageName,
+  }) async {
+    try {
+      return await _androidAppLauncher.launchUriInPackage(
+        uri: uri,
+        packageName: packageName,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _tryLaunchUri(Uri uri) async {
+    try {
+      if (!await _urlLauncher.canLaunch(uri)) return false;
+      return await _urlLauncher.launch(uri);
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _onAppResumed(
@@ -115,11 +153,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     if (!_onboardingRepository.isCompleted) return;
     if (state.isBusy || _remoteInFlight) return;
     if (_licenseRepository.isGateBypassed) {
-      _setUnlocked(
-        emit,
-        unlocked: true,
-        hasResolvedInitialDecision: true,
-      );
+      _setUnlocked(emit, unlocked: true, hasResolvedInitialDecision: true);
       return;
     }
     await _verifyRemote(emit);
@@ -130,11 +164,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     required bool requireOnboarding,
   }) async {
     if (_licenseRepository.isGateBypassed) {
-      _setUnlocked(
-        emit,
-        unlocked: true,
-        hasResolvedInitialDecision: true,
-      );
+      _setUnlocked(emit, unlocked: true, hasResolvedInitialDecision: true);
       return;
     }
 
@@ -162,14 +192,14 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
         isChecking: true,
         paywallKind: null,
         errorCode: null,
-        hasResolvedInitialDecision: state.hasResolvedInitialDecision &&
-            !markInitialDecisionResolved,
+        hasResolvedInitialDecision:
+            state.hasResolvedInitialDecision && !markInitialDecisionResolved,
       ),
     );
     try {
-      final result = await _licenseRepository
-          .verifyWithApklis()
-          .timeout(_verifyTimeout);
+      final result = await _licenseRepository.verifyWithApklis().timeout(
+        _verifyTimeout,
+      );
       if (result.paid) {
         _setUnlocked(
           emit,
