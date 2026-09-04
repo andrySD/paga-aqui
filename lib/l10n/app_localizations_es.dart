@@ -422,6 +422,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportPlaceTooltip => 'Reportar un problema con este lugar';
 
   @override
+  String get placeShareTooltip => 'Compartir este lugar';
+
+  @override
+  String get placeShareAttribution => 'Compartido desde la app Paga Aquí';
+
+  @override
+  String get placeShareError => 'No se pudo compartir el lugar.';
+
+  @override
   String get placeDetailsDescriptionLabel => 'Descripción';
 
   @override

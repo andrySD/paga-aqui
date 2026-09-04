@@ -878,6 +878,24 @@ abstract class AppLocalizations {
   /// **'Reportar un problema con este lugar'**
   String get reportPlaceTooltip;
 
+  /// No description provided for @placeShareTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir este lugar'**
+  String get placeShareTooltip;
+
+  /// No description provided for @placeShareAttribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartido desde la app Paga Aquí'**
+  String get placeShareAttribution;
+
+  /// No description provided for @placeShareError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo compartir el lugar.'**
+  String get placeShareError;
+
   /// No description provided for @placeDetailsDescriptionLabel.
   ///
   /// In es, this message translates to:
