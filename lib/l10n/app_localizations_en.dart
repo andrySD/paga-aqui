@@ -417,6 +417,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportPlaceTooltip => 'Report a problem with this place';
 
   @override
+  String get placeShareTooltip => 'Share this place';
+
+  @override
+  String get placeShareAttribution => 'Shared from the Paga Aquí app';
+
+  @override
+  String get placeShareError => 'Could not share the place.';
+
+  @override
   String get placeDetailsDescriptionLabel => 'Description';
 
   @override
