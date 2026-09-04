@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
+import 'package:paga_aqui/core/share/app_share.dart';
 import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
@@ -15,6 +16,7 @@ import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
+import 'package:paga_aqui/features/map/bloc/place_share_cubit.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_sheet.dart';
 import 'package:paga_aqui/features/map/presentation/place_marker.dart';
 import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
@@ -154,10 +156,23 @@ class _FakePlacesRepository implements PlacesRepository {
   void dispose() => _changes.close();
 }
 
+class _FakeAppShare implements AppShare {
+  AppShareResult result = AppShareResult.dismissed;
+  Completer<AppShareResult>? pending;
+  final messages = <String>[];
+
+  @override
+  Future<AppShareResult> shareText(String text) {
+    messages.add(text);
+    return pending?.future ?? Future.value(result);
+  }
+}
+
 Widget _wrap(
   Widget child, {
   PlacesRepository? placesRepo,
   AuthRepository? authRepo,
+  AppShare? appShare,
   String? favoritesUserId,
   List<String> favoriteIds = const [],
 }) {
@@ -183,6 +198,7 @@ Widget _wrap(
         },
       ),
       BlocProvider(create: (_) => PlaceReportCubit(places)),
+      BlocProvider(create: (_) => PlaceShareCubit(appShare ?? _FakeAppShare())),
     ],
     child: MaterialApp(
       locale: const Locale('en'),
@@ -482,7 +498,106 @@ void main() {
       await tester.pump();
 
       expect(findAppSvg(Assets.icons.flag), findsNothing);
+      expect(findAppSvg(Assets.icons.share), findsOneWidget);
       expect(find.byIcon(Icons.flag_outlined), findsNothing);
+    });
+
+    testWidgets('shows share action while signed out', (tester) async {
+      await tester.pumpWidget(_wrap(PlaceDetailsSheet(place: _samplePlace())));
+
+      expect(findAppSvg(Assets.icons.share), findsOneWidget);
+      expect(find.byTooltip('Share this place'), findsOneWidget);
+    });
+
+    testWidgets('share sends localized place payload without authentication', (
+      tester,
+    ) async {
+      final appShare = _FakeAppShare();
+      await tester.pumpWidget(
+        _wrap(
+          PlaceDetailsSheet(place: _samplePlace(types: const [PlaceType.cafe])),
+          appShare: appShare,
+        ),
+      );
+
+      await tester.tap(findAppSvg(Assets.icons.share));
+      await tester.pump();
+
+      expect(appShare.messages, hasLength(1));
+      expect(appShare.messages.single, contains('Cafe La Habana\nCafé'));
+      expect(appShare.messages.single, contains('23.1%2C-82.4'));
+      expect(
+        appShare.messages.single,
+        endsWith('Shared from the Paga Aquí app'),
+      );
+    });
+
+    testWidgets('dismissed share stays silent and keeps details open', (
+      tester,
+    ) async {
+      final appShare = _FakeAppShare();
+      await tester.pumpWidget(
+        _wrap(PlaceDetailsSheet(place: _samplePlace()), appShare: appShare),
+      );
+
+      await tester.tap(findAppSvg(Assets.icons.share));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(PlaceDetailsSheet), findsOneWidget);
+    });
+
+    testWidgets('unavailable share closes details and shows error', (
+      tester,
+    ) async {
+      final placesRepo = _FakePlacesRepository();
+      final appShare = _FakeAppShare()..result = AppShareResult.unavailable;
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => PlaceDetailsSheet.show(
+                context,
+                place: _samplePlace(),
+                repository: placesRepo,
+                appShare: appShare,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+          placesRepo: placesRepo,
+        ),
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(findAppSvg(Assets.icons.share));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Could not share the place.'), findsOneWidget);
+      expect(find.byType(PlaceDetailsSheet), findsNothing);
+    });
+
+    testWidgets('double tap while sharing opens only one platform sheet', (
+      tester,
+    ) async {
+      final appShare = _FakeAppShare()..pending = Completer<AppShareResult>();
+      await tester.pumpWidget(
+        _wrap(PlaceDetailsSheet(place: _samplePlace()), appShare: appShare),
+      );
+
+      final shareIcon = findAppSvg(Assets.icons.share);
+      await tester.tap(shareIcon);
+      await tester.tap(shareIcon);
+      await tester.pump();
+
+      expect(appShare.messages, hasLength(1));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      appShare.pending!.complete(AppShareResult.success);
+      await tester.pumpAndSettle();
+
+      expect(findAppSvg(Assets.icons.share), findsOneWidget);
     });
 
     testWidgets('shows description label above description', (tester) async {
@@ -563,9 +678,7 @@ void main() {
       );
     });
 
-    testWidgets('shows report-status indicator when reported', (
-      tester,
-    ) async {
+    testWidgets('shows report-status indicator when reported', (tester) async {
       await tester.pumpWidget(
         _wrap(PlaceDetailsSheet(place: _samplePlace(reportCount: 11))),
       );
@@ -579,11 +692,13 @@ void main() {
       );
       expect(find.textContaining('accept transfers'), findsOneWidget);
       expect(
-        tester.getTopLeft(
-              find.text(
-                'Reports suggest this info may be outdated or this place may no longer accept transfers.',
-              ),
-            ).dy <
+        tester
+                .getTopLeft(
+                  find.text(
+                    'Reports suggest this info may be outdated or this place may no longer accept transfers.',
+                  ),
+                )
+                .dy <
             tester.getTopLeft(find.text('Cafe La Habana')).dy,
         isTrue,
       );
