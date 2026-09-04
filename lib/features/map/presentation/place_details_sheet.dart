@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:paga_aqui/core/share/app_share.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
@@ -12,6 +13,7 @@ import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/favorites/bloc/favorites_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/place_report_cubit.dart';
+import 'package:paga_aqui/features/map/bloc/place_share_cubit.dart';
 import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
 import 'package:paga_aqui/features/map/presentation/place_type_l10n.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
@@ -31,6 +33,7 @@ class PlaceDetailsSheet extends StatelessWidget {
     BuildContext context, {
     required Place place,
     PlacesRepository? repository,
+    AppShare? appShare,
   }) {
     final colors = context.colorScheme;
 
@@ -45,8 +48,21 @@ class PlaceDetailsSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(_radius)),
       ),
       builder: (sheetContext) {
-        return BlocProvider(
-          create: (_) => PlaceReportCubit(repository ?? di<PlacesRepository>()),
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  PlaceReportCubit(repository ?? di<PlacesRepository>()),
+            ),
+            BlocProvider(
+              create: (_) => PlaceShareCubit(
+                appShare ??
+                    (di.isRegistered<AppShare>()
+                        ? di<AppShare>()
+                        : const SharePlusAppShare()),
+              ),
+            ),
+          ],
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: Theme.of(sheetContext).colorScheme.surface,
@@ -264,6 +280,21 @@ class PlaceDetailsSheet extends StatelessWidget {
             );
           },
         ),
+        BlocListener<PlaceShareCubit, PlaceShareState>(
+          listenWhen: (previous, current) =>
+              !previous.shareFailure && current.shareFailure,
+          listener: (context, state) {
+            context.read<PlaceShareCubit>().shareFailureHandled();
+            final messenger = ScaffoldMessenger.of(context);
+            final colors = context.colorScheme;
+            Navigator.of(context).pop();
+            messenger.showAppSnackbar(
+              l10n.placeShareError,
+              isError: true,
+              colors: colors,
+            );
+          },
+        ),
       ],
       child: Padding(
         padding: EdgeInsets.fromLTRB(28, 12, 28, 24 + bottomInset),
@@ -329,6 +360,34 @@ class PlaceDetailsSheet extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                  ),
+                  BlocBuilder<PlaceShareCubit, PlaceShareState>(
+                    buildWhen: (previous, current) =>
+                        previous.isSharing != current.isSharing,
+                    builder: (context, state) {
+                      return IconButton(
+                        tooltip: l10n.placeShareTooltip,
+                        onPressed: state.isSharing
+                            ? null
+                            : () => context.read<PlaceShareCubit>().share(
+                                place,
+                                l10n,
+                              ),
+                        icon: state.isSharing
+                            ? SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: materialColors.primary,
+                                ),
+                              )
+                            : AppSvgIcon(
+                                asset: Assets.icons.share,
+                                color: materialColors.onSurfaceVariant,
+                              ),
+                      );
+                    },
                   ),
                   if (!isOwnPlace)
                     BlocBuilder<PlaceReportCubit, PlaceReportState>(
