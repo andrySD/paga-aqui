@@ -20,6 +20,7 @@ abstract class MapState with _$MapState {
     /// opening the details dialog (e.g. favorite → map navigation).
     @Default(false) bool centerOnSelection,
     @Default([]) List<PlaceType> typeFilter,
+    @Default('') String searchQuery,
     PlaceMapPatch? lastPatch,
   }) = _MapState;
 
@@ -34,6 +35,17 @@ abstract class MapState with _$MapState {
       for (final place in places)
         if (place.id == MapBloc.createDraftPlaceId ||
             place.types.any(filter.contains))
+          place,
+    ];
+  }
+
+  List<Place> get searchResults {
+    final query = searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return const [];
+    return [
+      for (final place in placesForMap)
+        if (place.id != MapBloc.createDraftPlaceId &&
+            place.title.toLowerCase().contains(query))
           place,
     ];
   }
