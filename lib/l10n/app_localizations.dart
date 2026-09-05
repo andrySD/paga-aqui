@@ -530,6 +530,18 @@ abstract class AppLocalizations {
   /// **'Elige una o más categorías. Toca de nuevo para quitar una.'**
   String get mapTypeFilterSheetSubtitle;
 
+  /// No description provided for @mapSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar lugares'**
+  String get mapSearchHint;
+
+  /// No description provided for @mapSearchNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontraron lugares'**
+  String get mapSearchNoResults;
+
   /// No description provided for @save.
   ///
   /// In es, this message translates to:

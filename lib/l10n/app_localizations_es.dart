@@ -237,6 +237,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elige una o más categorías. Toca de nuevo para quitar una.';
 
   @override
+  String get mapSearchHint => 'Buscar lugares';
+
+  @override
+  String get mapSearchNoResults => 'No se encontraron lugares';
+
+  @override
   String get save => 'Guardar';
 
   @override
