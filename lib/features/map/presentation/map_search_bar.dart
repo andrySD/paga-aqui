@@ -23,16 +23,19 @@ class MapSearchBar extends StatefulWidget {
 
 class _MapSearchBarState extends State<MapSearchBar> {
   late final TextEditingController _controller;
+  late final ScrollController _resultsScrollController;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController();
+    _resultsScrollController = ScrollController();
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _resultsScrollController.dispose();
     super.dispose();
   }
 
@@ -121,19 +124,30 @@ class _MapSearchBarState extends State<MapSearchBar> {
                             style: TextStyle(color: colors.inputHint),
                           ),
                         )
-                      : ListView.separated(
-                          shrinkWrap: true,
-                          padding: EdgeInsets.zero,
-                          itemCount: state.searchResults.length,
-                          separatorBuilder: (_, _) =>
-                              Divider(height: 1, color: colors.inputBorder),
-                          itemBuilder: (context, index) {
-                            final place = state.searchResults[index];
-                            return ListTile(
-                              title: Text(place.title),
-                              onTap: () => _selectPlace(place),
-                            );
-                          },
+                      : MediaQuery.removePadding(
+                          context: context,
+                          removeTop: true,
+                          removeBottom: true,
+                          child: Scrollbar(
+                            controller: _resultsScrollController,
+                            thumbVisibility: true,
+                            trackVisibility: true,
+                            child: ListView.separated(
+                              controller: _resultsScrollController,
+                              shrinkWrap: true,
+                              padding: const EdgeInsets.only(right: 12),
+                              itemCount: state.searchResults.length,
+                              separatorBuilder: (_, _) =>
+                                  Divider(height: 1, color: colors.inputBorder),
+                              itemBuilder: (context, index) {
+                                final place = state.searchResults[index];
+                                return ListTile(
+                                  title: Text(place.title),
+                                  onTap: () => _selectPlace(place),
+                                );
+                              },
+                            ),
+                          ),
                         ),
                 ),
               ),

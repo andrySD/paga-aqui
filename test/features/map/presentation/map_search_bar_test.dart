@@ -104,6 +104,7 @@ Widget _wrap(
       theme: ThemeData(
         useMaterial3: true,
         extensions: const [AppColorScheme.light],
+        scrollbarTheme: AppColorScheme.light.scrollbarTheme,
       ),
       home: Scaffold(body: MapSearchBar(onPlaceSelected: onPlaceSelected)),
     ),
@@ -240,5 +241,77 @@ void main() {
     expect(find.text('No places found'), findsOneWidget);
     expect(empty.width, closeTo(bar.width, 1));
     expect(empty.left, closeTo(bar.left, 1));
+    expect(find.byType(Scrollbar), findsNothing);
+  });
+
+  testWidgets('overflowing results show a scrollbar that can still move', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final places = [
+      for (var i = 0; i < 12; i++)
+        _place(id: 'cafe-$i', title: 'Cafe $i', type: PlaceType.cafe),
+    ];
+    final overflowBloc = MapBloc(_FakePlacesRepository(places))
+      ..add(const MapEvent.started());
+    addTearDown(overflowBloc.close);
+
+    await tester.pumpWidget(_wrap(overflowBloc, onPlaceSelected: (_) async {}));
+    await tester.pumpAndSettle();
+    await _enterSearch(tester, overflowBloc, 'cafe');
+
+    final scrollbar = tester.widget<Scrollbar>(find.byType(Scrollbar));
+    expect(scrollbar.thumbVisibility, isTrue);
+    expect(scrollbar.trackVisibility, isTrue);
+
+    final resultsScrollable = find.descendant(
+      of: find.byKey(MapSearchBar.resultsKey),
+      matching: find.byType(Scrollable),
+    );
+    final position = tester.state<ScrollableState>(resultsScrollable).position;
+    expect(position.maxScrollExtent, greaterThan(0));
+
+    await tester.drag(resultsScrollable, const Offset(0, -120));
+    await tester.pump();
+    expect(position.pixels, greaterThan(0));
+    expect(position.pixels, lessThanOrEqualTo(position.maxScrollExtent));
+  });
+
+  testWidgets('a short result list does not claim there is more to scroll', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(bloc, onPlaceSelected: (_) async {}));
+    await tester.pumpAndSettle();
+    await _enterSearch(tester, bloc, 'cafe');
+
+    expect(find.byType(Scrollbar), findsOneWidget);
+    final resultsScrollable = find.descendant(
+      of: find.byKey(MapSearchBar.resultsKey),
+      matching: find.byType(Scrollable),
+    );
+    final position = tester.state<ScrollableState>(resultsScrollable).position;
+    expect(position.maxScrollExtent, 0);
+  });
+
+  testWidgets('results scrollbar ignores inherited MediaQuery top padding', (
+    tester,
+  ) async {
+      tester.view.padding = const FakeViewPadding(top: 48);
+    addTearDown(tester.view.resetPadding);
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(_wrap(bloc, onPlaceSelected: (_) async {}));
+    await tester.pumpAndSettle();
+    await _enterSearch(tester, bloc, 'cafe');
+
+    final listMedia = MediaQuery.of(tester.element(find.byType(ListView)));
+    expect(listMedia.padding.top, 0);
+    expect(listMedia.padding.bottom, 0);
+
+    final panel = tester.getRect(find.byKey(MapSearchBar.resultsKey));
+    final firstTile = tester.getRect(find.byType(ListTile).first);
+    expect(firstTile.top - panel.top, lessThan(16));
   });
 }
