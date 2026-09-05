@@ -90,7 +90,7 @@ Widget _wrap(MapBloc bloc) {
 }
 
 Future<void> _openSheet(WidgetTester tester) async {
-  await tester.tap(find.byType(FloatingActionButton));
+  await tester.tap(find.byTooltip('Filter places by category'));
   await tester.pumpAndSettle();
 }
 
@@ -103,58 +103,57 @@ Future<void> _tapType(WidgetTester tester, String wire) async {
 }
 
 void main() {
-  testWidgets('badge is off until a type is chosen, then on, then off on clear', (
-    tester,
-  ) async {
-    final bloc = MapBloc(_FakePlacesRepository());
-    addTearDown(bloc.close);
+  testWidgets(
+    'badge is off until a type is chosen, then on, then off on clear',
+    (tester) async {
+      final bloc = MapBloc(_FakePlacesRepository());
+      addTearDown(bloc.close);
 
-    await tester.pumpWidget(_wrap(bloc));
-    expect(find.byType(AttentionBadge), findsNothing);
-    expect(find.byIcon(Icons.filter_list), findsNothing);
-    expect(find.byIcon(Icons.filter_alt), findsNothing);
+      await tester.pumpWidget(_wrap(bloc));
+      expect(find.byType(AttentionBadge), findsNothing);
+      expect(find.byIcon(Icons.filter_list), findsNothing);
+      expect(find.byIcon(Icons.filter_alt), findsNothing);
 
-    await _openSheet(tester);
-    expect(find.byType(MapTypeFilterSheet), findsOneWidget);
-    expect(find.text('🍽️ Food'), findsOneWidget);
-    expect(find.text('All'), findsNothing);
-    final cafeChip = find.byKey(const ValueKey('map-filter-type-cafe'));
-    final chipShadow = tester
-        .widget<DecoratedBox>(
-          find.descendant(of: cafeChip, matching: find.byType(DecoratedBox)),
-        )
-        .decoration;
-    expect(chipShadow, isA<BoxDecoration>());
-    expect((chipShadow as BoxDecoration).boxShadow, isNotEmpty);
-    expect(
-      tester
-          .widget<TextButton>(
-            find.byKey(MapTypeFilterSheet.clearButtonKey),
+      await _openSheet(tester);
+      expect(find.byType(MapTypeFilterSheet), findsOneWidget);
+      expect(find.text('🍽️ Food'), findsOneWidget);
+      expect(find.text('All'), findsNothing);
+      final cafeChip = find.byKey(const ValueKey('map-filter-type-cafe'));
+      final chipShadow = tester
+          .widget<DecoratedBox>(
+            find.descendant(of: cafeChip, matching: find.byType(DecoratedBox)),
           )
-          .onPressed,
-      isNull,
-    );
+          .decoration;
+      expect(chipShadow, isA<BoxDecoration>());
+      expect((chipShadow as BoxDecoration).boxShadow, isNotEmpty);
+      expect(
+        tester
+            .widget<TextButton>(find.byKey(MapTypeFilterSheet.clearButtonKey))
+            .onPressed,
+        isNull,
+      );
 
-    await tester.tap(find.byKey(const ValueKey('map-filter-type-cafe')));
-    await tester.pumpAndSettle();
-    expect(bloc.state.typeFilter, [PlaceType.cafe]);
+      await tester.tap(find.byKey(const ValueKey('map-filter-type-cafe')));
+      await tester.pumpAndSettle();
+      expect(bloc.state.typeFilter, [PlaceType.cafe]);
 
-    await tester.tap(find.byKey(MapTypeFilterSheet.doneButtonKey));
-    await tester.pumpAndSettle();
-    expect(find.byType(MapTypeFilterSheet), findsNothing);
-    expect(find.byType(AttentionBadge), findsOneWidget);
-    expect(find.bySemanticsLabel('Category filter active'), findsOneWidget);
+      await tester.tap(find.byKey(MapTypeFilterSheet.doneButtonKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(MapTypeFilterSheet), findsNothing);
+      expect(find.byType(AttentionBadge), findsOneWidget);
+      expect(find.bySemanticsLabel('Category filter active'), findsOneWidget);
 
-    await _openSheet(tester);
-    await tester.tap(find.byKey(MapTypeFilterSheet.clearButtonKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(MapTypeFilterSheet.doneButtonKey));
-    await tester.pumpAndSettle();
+      await _openSheet(tester);
+      await tester.tap(find.byKey(MapTypeFilterSheet.clearButtonKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MapTypeFilterSheet.doneButtonKey));
+      await tester.pumpAndSettle();
 
-    expect(bloc.state.typeFilter, isEmpty);
-    expect(find.byType(AttentionBadge), findsNothing);
-    expect(find.byType(MapTypeFilterSheet), findsNothing);
-  });
+      expect(bloc.state.typeFilter, isEmpty);
+      expect(find.byType(AttentionBadge), findsNothing);
+      expect(find.byType(MapTypeFilterSheet), findsNothing);
+    },
+  );
 
   testWidgets('tapping a selected type again removes only that type', (
     tester,
@@ -208,48 +207,53 @@ void main() {
     expect(find.byType(MapTypeFilterSheet), findsOneWidget);
   });
 
-  testWidgets(
-    'title, chips, and done stay stacked without overlapping',
-    (tester) async {
-      final bloc = MapBloc(_FakePlacesRepository());
-      addTearDown(bloc.close);
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets('title, chips, and done stay stacked without overlapping', (
+    tester,
+  ) async {
+    final bloc = MapBloc(_FakePlacesRepository());
+    addTearDown(bloc.close);
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(_wrap(bloc));
       await _openSheet(tester);
 
+      final sheetFinder = find.byType(MapTypeFilterSheet);
+      final media = MediaQuery.of(tester.element(sheetFinder));
+      final sheet = tester.getRect(sheetFinder);
+      expect(sheet.height, closeTo(media.size.height * 0.9, 1));
+      expect(sheet.top, greaterThan(media.size.height * 0.08));
+
       final title = tester.getRect(find.text('Filter map'));
-      final subtitle = tester.getRect(
-        find.text('Pick one or more categories. Tap again to remove one.'),
-      );
-      final food = tester.getRect(find.text('🍽️ Food'));
-      final done = tester.getRect(find.byKey(MapTypeFilterSheet.doneButtonKey));
-      final footer = tester.getRect(find.byKey(MapTypeFilterSheet.footerKey));
+    final subtitle = tester.getRect(
+      find.text('Pick one or more categories. Tap again to remove one.'),
+    );
+    final food = tester.getRect(find.text('🍽️ Food'));
+    final done = tester.getRect(find.byKey(MapTypeFilterSheet.doneButtonKey));
+    final footer = tester.getRect(find.byKey(MapTypeFilterSheet.footerKey));
 
-      expect(title.bottom, lessThanOrEqualTo(subtitle.top));
-      expect(subtitle.bottom, lessThanOrEqualTo(food.top));
-      expect(food.bottom, lessThanOrEqualTo(done.top));
-      expect(footer.top, greaterThanOrEqualTo(food.bottom));
-      final scroller = tester.widget<SingleChildScrollView>(
-        find.descendant(
-          of: find.byType(MapTypeFilterSheet),
-          matching: find.byType(SingleChildScrollView),
-        ),
-      );
-      expect(scroller.clipBehavior, isNot(Clip.none));
+    expect(title.bottom, lessThanOrEqualTo(subtitle.top));
+    expect(subtitle.bottom, lessThanOrEqualTo(food.top));
+    expect(food.bottom, lessThanOrEqualTo(done.top));
+    expect(footer.top, greaterThanOrEqualTo(food.bottom));
+    final scroller = tester.widget<SingleChildScrollView>(
+      find.descendant(
+        of: find.byType(MapTypeFilterSheet),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    expect(scroller.clipBehavior, isNot(Clip.none));
 
-      final lodging = find.byKey(const ValueKey('map-filter-type-lodging'));
-      await tester.ensureVisible(lodging);
-      await tester.pumpAndSettle();
+    final lodging = find.byKey(const ValueKey('map-filter-type-lodging'));
+    await tester.ensureVisible(lodging);
+    await tester.pumpAndSettle();
 
-      final lodgingRect = tester.getRect(lodging);
-      final titleAfter = tester.getRect(find.text('Filter map'));
-      final doneAfter = tester.getRect(
-        find.byKey(MapTypeFilterSheet.doneButtonKey),
-      );
-      expect(lodgingRect.top, greaterThanOrEqualTo(titleAfter.bottom));
-      expect(lodgingRect.bottom, lessThanOrEqualTo(doneAfter.top));
-    },
-  );
+    final lodgingRect = tester.getRect(lodging);
+    final titleAfter = tester.getRect(find.text('Filter map'));
+    final doneAfter = tester.getRect(
+      find.byKey(MapTypeFilterSheet.doneButtonKey),
+    );
+    expect(lodgingRect.top, greaterThanOrEqualTo(titleAfter.bottom));
+    expect(lodgingRect.bottom, lessThanOrEqualTo(doneAfter.top));
+  });
 }

@@ -28,13 +28,14 @@ class _FakePlacesRepository implements PlacesRepository {
   static Place sample({
     String id = 'p1',
     String title = 'Cafe',
+    String description = 'x',
     String? createdBy,
     bool isHidden = false,
     List<PlaceType> types = const [],
   }) => Place(
     id: id,
     title: title,
-    description: 'x',
+    description: description,
     lat: 23.1,
     lng: -82.4,
     createdAt: DateTime.utc(2026, 1, 1),
@@ -419,6 +420,119 @@ void main() {
       PlaceType.fastFood,
     ]);
     await bloc.close();
+  });
+
+  group('map search', () {
+    test('empty and whitespace-only queries return no results', () async {
+      final repo = _FakePlacesRepository(
+        cached: [_FakePlacesRepository.sample(title: 'Cafe Habana')],
+      );
+      final bloc = MapBloc(repo)..add(const MapEvent.started());
+      await bloc.stream.firstWhere((s) => s.places.isNotEmpty);
+
+      expect(bloc.state.searchResults, isEmpty);
+      bloc.add(const MapEvent.searchQueryChanged(query: '   '));
+      await bloc.stream.firstWhere((s) => s.searchQuery == '   ');
+
+      expect(bloc.state.searchResults, isEmpty);
+      await bloc.close();
+    });
+
+    test(
+      'matches title case-insensitively but not description alone',
+      () async {
+        final repo = _FakePlacesRepository(
+          cached: [
+            _FakePlacesRepository.sample(id: 'title', title: 'Café Habana'),
+            _FakePlacesRepository.sample(
+              id: 'description',
+              title: 'Mercado',
+              description: 'Café Habana',
+            ),
+          ],
+        );
+        final bloc = MapBloc(repo)..add(const MapEvent.started());
+        await bloc.stream.firstWhere((s) => s.places.length == 2);
+
+        bloc.add(const MapEvent.searchQueryChanged(query: 'CAFÉ'));
+        await bloc.stream.firstWhere((s) => s.searchQuery == 'CAFÉ');
+
+        expect(bloc.state.searchResults.map((place) => place.id), ['title']);
+        await bloc.close();
+      },
+    );
+
+    test(
+      'active type filter narrows results and clear restores them',
+      () async {
+        final repo = _FakePlacesRepository(
+          cached: [
+            _FakePlacesRepository.sample(
+              id: 'cafe',
+              title: 'La Esquina',
+              types: const [PlaceType.cafe],
+            ),
+            _FakePlacesRepository.sample(
+              id: 'store',
+              title: 'La Esquina Mercado',
+              types: const [PlaceType.generalStore],
+            ),
+          ],
+        );
+        final bloc = MapBloc(repo)..add(const MapEvent.started());
+        await bloc.stream.firstWhere((s) => s.places.length == 2);
+        bloc.add(const MapEvent.searchQueryChanged(query: 'esquina'));
+        await bloc.stream.firstWhere((s) => s.searchQuery == 'esquina');
+        expect(bloc.state.searchResults.map((place) => place.id), [
+          'cafe',
+          'store',
+        ]);
+
+        bloc.add(const MapEvent.typeFilterToggled(type: PlaceType.cafe));
+        await bloc.stream.firstWhere((s) => s.isTypeFilterActive);
+        expect(bloc.state.searchResults.map((place) => place.id), ['cafe']);
+
+        bloc.add(const MapEvent.typeFilterCleared());
+        await bloc.stream.firstWhere((s) => !s.isTypeFilterActive);
+        expect(bloc.state.searchResults.map((place) => place.id), [
+          'cafe',
+          'store',
+        ]);
+        await bloc.close();
+      },
+    );
+
+    test('query does not change markers or emit a map patch', () async {
+      final repo = _FakePlacesRepository(
+        cached: [
+          _FakePlacesRepository.sample(id: 'cafe', title: 'Cafe Habana'),
+          _FakePlacesRepository.sample(id: 'store', title: 'Mercado'),
+        ],
+      );
+      final bloc = MapBloc(repo)..add(const MapEvent.started());
+      await bloc.stream.firstWhere((s) => s.places.length == 2);
+      final patch = bloc.state.lastPatch;
+      final markerIds = bloc.state.placesForMap
+          .map((place) => place.id)
+          .toList();
+
+      bloc.add(const MapEvent.searchQueryChanged(query: 'cafe'));
+      await bloc.stream.firstWhere((s) => s.searchQuery == 'cafe');
+
+      expect(bloc.state.lastPatch, same(patch));
+      expect(bloc.state.placesForMap.map((place) => place.id), markerIds);
+      await bloc.close();
+    });
+
+    test('create draft is excluded even when its title matches', () {
+      final draft = _FakePlacesRepository.sample(
+        id: MapBloc.createDraftPlaceId,
+        title: 'Cafe draft',
+      );
+      final state = MapState(places: [draft], searchQuery: 'cafe');
+
+      expect(state.searchResults, isEmpty);
+    });
   });
 
   test(
