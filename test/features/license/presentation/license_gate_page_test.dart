@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lottie/lottie.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
@@ -12,7 +13,9 @@ import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
 import 'package:paga_aqui/features/license/license_gate_notifier.dart';
+import 'package:paga_aqui/features/license/payment_guide_links.dart';
 import 'package:paga_aqui/features/license/presentation/license_page.dart';
+import 'package:paga_aqui/features/profile/contact/contact_us_links.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 
 class _StuckVerifyRepository implements LicenseRepository {
@@ -40,12 +43,33 @@ class _OnboardingDone implements OnboardingRepository {
   Future<void> markCompleted() async {}
 }
 
-class _UrlLauncher implements AppUrlLauncher {
-  @override
-  Future<bool> canLaunch(Uri uri) async => true;
+class _RecordingUrlLauncher implements AppUrlLauncher {
+  _RecordingUrlLauncher({
+    this.canLaunchResult = true,
+    this.launchResult = true,
+    this.throwOnLaunch = false,
+  });
+
+  bool canLaunchResult;
+  bool launchResult;
+  bool throwOnLaunch;
+  Completer<bool>? launchDelay;
+  final launched = <Uri>[];
+  int launchCalls = 0;
 
   @override
-  Future<bool> launch(Uri uri) async => true;
+  Future<bool> canLaunch(Uri uri) async => canLaunchResult;
+
+  @override
+  Future<bool> launch(Uri uri) async {
+    launchCalls++;
+    launched.add(uri);
+    if (throwOnLaunch) {
+      throw Exception('launch failed');
+    }
+    if (launchDelay != null) return launchDelay!.future;
+    return launchResult;
+  }
 }
 
 class _StuckPurchaseRepository implements LicenseRepository {
@@ -99,7 +123,14 @@ class _RawJsonErrorRepository implements LicenseRepository {
   }
 }
 
-Widget _licenseTestApp({required LicenseBloc bloc}) {
+Widget _licenseTestApp({
+  required LicenseBloc bloc,
+  _RecordingUrlLauncher? launcher,
+  bool disableAnimations = false,
+  bool accessibleNavigation = false,
+  TextScaler textScaler = TextScaler.noScaling,
+}) {
+  final urlLauncher = launcher ?? _RecordingUrlLauncher();
   return MaterialApp(
     locale: const Locale('es'),
     localizationsDelegates: const [
@@ -109,19 +140,84 @@ Widget _licenseTestApp({required LicenseBloc bloc}) {
       GlobalCupertinoLocalizations.delegate,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
-    theme: ThemeData(extensions: const [AppColorScheme.light]),
-    home: BlocProvider.value(value: bloc, child: const LicenseGatePage()),
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColorScheme.light.markerColor,
+      ),
+      extensions: const [AppColorScheme.light],
+    ),
+    builder: (context, child) {
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: media.copyWith(
+          disableAnimations: disableAnimations,
+          accessibleNavigation: accessibleNavigation,
+          textScaler: textScaler,
+        ),
+        child: child!,
+      );
+    },
+    home: BlocProvider.value(
+      value: bloc,
+      child: LicenseGatePage(urlLauncher: urlLauncher),
+    ),
   );
 }
 
-Future<void> _pumpLicensePage(WidgetTester tester, LicenseBloc bloc) async {
-  await tester.pumpWidget(_licenseTestApp(bloc: bloc));
+Future<void> _pumpLicensePage(
+  WidgetTester tester,
+  LicenseBloc bloc, {
+  _RecordingUrlLauncher? launcher,
+  bool disableAnimations = false,
+  bool accessibleNavigation = false,
+  TextScaler textScaler = TextScaler.noScaling,
+}) async {
+  await tester.pumpWidget(
+    _licenseTestApp(
+      bloc: bloc,
+      launcher: launcher,
+      disableAnimations: disableAnimations,
+      accessibleNavigation: accessibleNavigation,
+      textScaler: textScaler,
+    ),
+  );
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
 
+LicenseBloc _paywallBloc() {
+  return LicenseBloc(
+    licenseRepository: _FakePaywallRepository(),
+    onboardingRepository: _OnboardingDone(),
+    urlLauncher: _RecordingUrlLauncher(),
+    androidAppLauncher: const UnsupportedAndroidAppLauncher(),
+    gateNotifier: LicenseGateNotifier(),
+  )..add(const LicenseEvent.retryPressed());
+}
+
+Finder _pageScrollable() {
+  return find.descendant(
+    of: find.byKey(const Key('license-page-scroll')),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    ),
+  );
+}
+
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(finder, 80, scrollable: _pageScrollable());
+  await tester.pump();
+}
+
+Future<void> _pumpAsync(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+}
+
 Future<void> _openTipsSheet(WidgetTester tester) async {
+  await _reveal(tester, find.byKey(const Key('license-tips-help')));
   await tester.tap(find.byKey(const Key('license-tips-help')));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
@@ -133,7 +229,7 @@ void main() {
     final bloc = LicenseBloc(
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
+      urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.started());
@@ -169,7 +265,7 @@ void main() {
     final bloc = LicenseBloc(
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
+      urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
@@ -181,15 +277,19 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('¿No se activa la licencia? Ver consejos'),
+      find.text('¿Problemas para pagar o activar? Ver consejos'),
       findsOneWidget,
     );
+    expect(find.text('¿Ya pagaste y no se activó? Ver consejos'), findsNothing);
+    expect(find.text('¿No se activa la licencia? Ver consejos'), findsNothing);
     expect(find.text('¿Problemas con el pago? Ver consejos'), findsNothing);
+    expect(find.byKey(const Key('license-payment-guide')), findsNothing);
     expect(find.textContaining('¿El pago tarda?'), findsNothing);
     expect(find.textContaining('Transfermóvil puede demorar'), findsNothing);
     expect(find.textContaining('Mantén Apklis abierta'), findsNothing);
     expect(find.text('Comprar licencia'), findsOneWidget);
-    expect(find.text('Verificar licencia'), findsOneWidget);
+    expect(find.text('¿Ya compraste? Verificar licencia'), findsOneWidget);
+    expect(find.text('Verificar licencia'), findsNothing);
     expect(find.text('Reintentar'), findsNothing);
     expect(find.byKey(const Key('license-purchase-icon')), findsOneWidget);
     expect(find.byKey(const Key('license-verify-icon')), findsOneWidget);
@@ -199,16 +299,10 @@ void main() {
     expect(find.text('3.'), findsNothing);
   });
 
-  testWidgets('orders animation, copy, actions, then tips', (tester) async {
-    final repo = _FakePaywallRepository();
-    final bloc = LicenseBloc(
-      licenseRepository: repo,
-      onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
-      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
-      gateNotifier: LicenseGateNotifier(),
-    )..add(const LicenseEvent.retryPressed());
-
+  testWidgets('orders animation, copy, actions, help, then contact', (
+    tester,
+  ) async {
+    final bloc = _paywallBloc();
     await bloc.stream.firstWhere((s) => s.showPaywall);
     addTearDown(bloc.close);
 
@@ -216,21 +310,26 @@ void main() {
     await tester.pump();
 
     final animation = find.byKey(const Key('license-animation'));
-    final title = find.text('Verificación de licencia');
+    final title = find.text('Activa Paga Aquí');
     final purchase = find.text('Comprar licencia');
-    final verify = find.text('Verificar licencia');
+    final verify = find.text('¿Ya compraste? Verificar licencia');
+    final openApklis = find.text('Abrir Apklis');
     final tipsHelp = find.byKey(const Key('license-tips-help'));
+    final contact = find.byKey(const Key('license-contact-email'));
     final purchaseIcon = find.byKey(const Key('license-purchase-icon'));
     final verifyIcon = find.byKey(const Key('license-verify-icon'));
     final openApklisIcon = find.byKey(const Key('license-open-apklis-icon'));
 
     expect(animation, findsOneWidget);
     expect(find.text('Licencia'), findsNothing);
+    expect(find.text('Verificación de licencia'), findsNothing);
     expect(title, findsOneWidget);
-    expect(
-      find.textContaining('Verificamos tu compra para activar Paga Aquí'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Tu compra desbloquea la app'), findsOneWidget);
+    expect(find.byKey(const Key('license-value-carousel')), findsNothing);
+    expect(find.text('Tu licencia marca la diferencia'), findsNothing);
+    expect(find.text('Encuentra dónde pagar'), findsNothing);
+    expect(find.text('Ayuda a que el proyecto crezca'), findsNothing);
+    expect(find.text('Apoya a la comunidad'), findsNothing);
     expect(tipsHelp, findsOneWidget);
     expect(
       tester.getTopLeft(animation).dy,
@@ -246,7 +345,16 @@ void main() {
     );
     expect(
       tester.getTopLeft(verify).dy,
+      lessThan(tester.getTopLeft(openApklis).dy),
+    );
+    expect(
+      tester.getTopLeft(openApklis).dy,
       lessThan(tester.getTopLeft(tipsHelp).dy),
+    );
+    expect(find.byKey(const Key('license-payment-guide')), findsNothing);
+    expect(
+      tester.getTopLeft(tipsHelp).dy,
+      lessThan(tester.getTopLeft(contact).dy),
     );
     expect(purchaseIcon, findsOneWidget);
     expect(verifyIcon, findsOneWidget);
@@ -259,11 +367,24 @@ void main() {
       tester.getTopLeft(verifyIcon).dx,
       lessThan(tester.getTopLeft(verify).dx),
     );
+    expect(
+      tester.getTopLeft(openApklisIcon).dx,
+      lessThan(tester.getTopLeft(openApklis).dx),
+    );
+    expect(tester.widget<Text>(openApklis).textAlign, TextAlign.center);
+    expect(
+      tester
+          .widget<Text>(
+            find.text('¿Problemas para pagar o activar? Ver consejos'),
+          )
+          .textAlign,
+      TextAlign.start,
+    );
 
     final theme = Theme.of(tester.element(find.byType(LicenseGatePage)));
     final titleWidget = tester.widget<Text>(title);
     final subtitleWidget = tester.widget<Text>(
-      find.textContaining('Verificamos tu compra para activar Paga Aquí'),
+      find.textContaining('Tu compra desbloquea la app'),
     );
     expect(
       titleWidget.style?.fontSize,
@@ -277,6 +398,32 @@ void main() {
     expect(subtitleWidget.style?.color, isNot(AppColorScheme.light.inputHint));
   });
 
+  testWidgets('Open Apklis is centered; tips stay left-aligned', (
+    tester,
+  ) async {
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc);
+    await tester.pump();
+
+    final apklis = find.text('Abrir Apklis');
+    final apklisIcon = find.byKey(const Key('license-open-apklis-icon'));
+    final apklisButton = find.byKey(const Key('license-open-apklis'));
+    final tips = find.text('¿Problemas para pagar o activar? Ver consejos');
+
+    final groupCenter =
+        (tester.getTopLeft(apklisIcon).dx + tester.getBottomRight(apklis).dx) /
+        2;
+    expect(groupCenter, closeTo(tester.getRect(apklisButton).center.dx, 16));
+    expect(tester.getTopLeft(tips).dx, lessThan(tester.getTopLeft(apklis).dx));
+    expect(
+      tester.getTopLeft(apklisIcon).dx,
+      lessThan(tester.getTopLeft(apklis).dx),
+    );
+  });
+
   testWidgets('shows localized AppError instead of raw Apklis JSON', (
     tester,
   ) async {
@@ -284,7 +431,7 @@ void main() {
     final bloc = LicenseBloc(
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
+      urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
@@ -308,7 +455,7 @@ void main() {
     final bloc = LicenseBloc(
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
+      urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
@@ -329,7 +476,7 @@ void main() {
     final bloc = LicenseBloc(
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
+      urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
@@ -343,6 +490,17 @@ void main() {
     await _openTipsSheet(tester);
 
     expect(find.text('Entendido'), findsOneWidget);
+    expect(find.byKey(const Key('license-payment-guide')), findsOneWidget);
+    expect(
+      find.textContaining('¿Problemas para pagar? Ver la guía paso a paso'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('license-payment-guide'))).dy,
+      lessThan(
+        tester.getTopLeft(find.textContaining('¿La verificación falla?')).dy,
+      ),
+    );
     expect(find.textContaining('¿La verificación falla?'), findsOneWidget);
     expect(find.textContaining('¿El pago tarda?'), findsNothing);
     expect(find.textContaining('Transfermóvil puede demorar'), findsOneWidget);
@@ -359,8 +517,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Entendido'), findsNothing);
+    expect(find.byKey(const Key('license-payment-guide')), findsNothing);
     expect(find.textContaining('Transfermóvil puede demorar'), findsNothing);
-    expect(find.text('Verificación de licencia'), findsOneWidget);
+    expect(find.text('Activa Paga Aquí'), findsOneWidget);
     expect(tester.widget<PopScope>(find.byType(PopScope)).canPop, isFalse);
   });
 
@@ -371,7 +530,7 @@ void main() {
     final bloc = LicenseBloc(
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
+      urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.started());
@@ -391,6 +550,7 @@ void main() {
 
     await _openTipsSheet(tester);
     expect(find.text('Entendido'), findsOneWidget);
+    expect(find.byKey(const Key('license-payment-guide')), findsOneWidget);
     expect(find.textContaining('Transfermóvil puede demorar'), findsOneWidget);
     repo.verifyGate.complete(
       const ApklisLicenseResult(paid: false, statusCode: 402),
@@ -405,7 +565,7 @@ void main() {
     final bloc = LicenseBloc(
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
+      urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
@@ -426,7 +586,7 @@ void main() {
     expect(find.text('Entendido'), findsNothing);
     expect(find.textContaining('Transfermóvil puede demorar'), findsNothing);
     expect(
-      find.text('¿No se activa la licencia? Ver consejos'),
+      find.text('¿Problemas para pagar o activar? Ver consejos'),
       findsOneWidget,
     );
   });
@@ -438,7 +598,7 @@ void main() {
     final bloc = LicenseBloc(
       licenseRepository: repo,
       onboardingRepository: _OnboardingDone(),
-      urlLauncher: _UrlLauncher(),
+      urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
       gateNotifier: LicenseGateNotifier(),
     )..add(const LicenseEvent.retryPressed());
@@ -469,5 +629,323 @@ void main() {
           .onPressed,
       isNull,
     );
+    expect(find.byKey(const Key('license-payment-guide')), findsNothing);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const Key('license-contact-email')))
+          .onPressed,
+      isNotNull,
+    );
+
+    await _openTipsSheet(tester);
+    expect(
+      tester
+          .widget<TextButton>(
+            find.descendant(
+              of: find.byKey(const Key('license-payment-guide')),
+              matching: find.byType(TextButton),
+            ),
+          )
+          .onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets('license animation repeats when motion is allowed', (
+    tester,
+  ) async {
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc);
+    await tester.pump();
+
+    expect(
+      tester
+          .widget<LottieBuilder>(find.byKey(const Key('license-animation')))
+          .repeat,
+      isTrue,
+    );
+  });
+
+  testWidgets('reduced motion plays license animation once', (tester) async {
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, disableAnimations: true);
+    await tester.pump();
+
+    expect(
+      tester
+          .widget<LottieBuilder>(find.byKey(const Key('license-animation')))
+          .repeat,
+      isFalse,
+    );
+  });
+
+  testWidgets('accessible navigation plays license animation once', (
+    tester,
+  ) async {
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, accessibleNavigation: true);
+    await tester.pump();
+
+    expect(
+      tester
+          .widget<LottieBuilder>(find.byKey(const Key('license-animation')))
+          .repeat,
+      isFalse,
+    );
+  });
+
+  testWidgets('payment guide launches the WhatsApp channel post URI', (
+    tester,
+  ) async {
+    final launcher = _RecordingUrlLauncher();
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, launcher: launcher);
+    await tester.pump();
+
+    expect(find.byKey(const Key('license-payment-guide')), findsNothing);
+    await _openTipsSheet(tester);
+    await tester.tap(find.byKey(const Key('license-payment-guide')));
+    await _pumpAsync(tester);
+
+    expect(launcher.launched, [PaymentGuideLinks.uri]);
+    expect(launcher.launched.single.path, endsWith('/110'));
+    expect(launcher.launched.single.host, isNot('chat.whatsapp.com'));
+    expect(launcher.launched.single, isNot(ContactUsLinks.whatsappUri));
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('payment guide launch failure shows localized snackbar', (
+    tester,
+  ) async {
+    final launcher = _RecordingUrlLauncher(canLaunchResult: false);
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, launcher: launcher);
+    await tester.pump();
+
+    expect(find.byKey(const Key('license-payment-guide')), findsNothing);
+    await _openTipsSheet(tester);
+    await tester.tap(find.byKey(const Key('license-payment-guide')));
+    await _pumpAsync(tester);
+
+    expect(launcher.launchCalls, 0);
+    expect(
+      find.text(
+        'No se pudo abrir el enlace. Comprueba que tengas la app o el navegador disponible.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('payment guide launch false shows localized snackbar', (
+    tester,
+  ) async {
+    final launcher = _RecordingUrlLauncher(launchResult: false);
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, launcher: launcher);
+    await tester.pump();
+
+    await _openTipsSheet(tester);
+    await tester.tap(find.byKey(const Key('license-payment-guide')));
+    await _pumpAsync(tester);
+
+    expect(launcher.launched, [PaymentGuideLinks.uri]);
+    expect(
+      find.text(
+        'No se pudo abrir el enlace. Comprueba que tengas la app o el navegador disponible.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('payment guide launch exception shows localized snackbar', (
+    tester,
+  ) async {
+    final launcher = _RecordingUrlLauncher(throwOnLaunch: true);
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, launcher: launcher);
+    await tester.pump();
+
+    await _openTipsSheet(tester);
+    await tester.tap(find.byKey(const Key('license-payment-guide')));
+    await _pumpAsync(tester);
+
+    expect(
+      find.text(
+        'No se pudo abrir el enlace. Comprueba que tengas la app o el navegador disponible.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('contact icons launch Profile destinations', (tester) async {
+    final launcher = _RecordingUrlLauncher();
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, launcher: launcher);
+    await tester.pump();
+
+    await _reveal(tester, find.byKey(const Key('license-contact-email')));
+    await tester.tap(find.byKey(const Key('license-contact-email')));
+    await _pumpAsync(tester);
+    expect(launcher.launched, [ContactUsLinks.emailUri]);
+
+    await tester.tap(find.byKey(const Key('license-contact-whatsapp')));
+    await _pumpAsync(tester);
+    expect(launcher.launched.last, ContactUsLinks.whatsappUri);
+    expect(launcher.launched.last.host, 'chat.whatsapp.com');
+    expect(launcher.launched.last.path, contains('BdxmEEsZCU75XkijoJCvWq'));
+    expect(launcher.launched.last, isNot(PaymentGuideLinks.uri));
+  });
+
+  testWidgets('contact launch failure shows Profile snackbar copy', (
+    tester,
+  ) async {
+    final launcher = _RecordingUrlLauncher(canLaunchResult: false);
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, launcher: launcher);
+    await tester.pump();
+
+    await _reveal(tester, find.byKey(const Key('license-contact-telegram')));
+    await tester.tap(find.byKey(const Key('license-contact-telegram')));
+    await _pumpAsync(tester);
+
+    expect(launcher.launched, isEmpty);
+    expect(
+      find.text(
+        'No se pudo abrir el enlace. Comprueba que tengas la app o el navegador disponible.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('repeated contact taps are ignored while launching', (
+    tester,
+  ) async {
+    final delay = Completer<bool>();
+    final launcher = _RecordingUrlLauncher()..launchDelay = delay;
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(tester, bloc, launcher: launcher);
+    await tester.pump();
+
+    await _reveal(tester, find.byKey(const Key('license-contact-facebook')));
+    await tester.tap(find.byKey(const Key('license-contact-facebook')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('license-contact-email')));
+    await tester.pump();
+
+    expect(launcher.launchCalls, 1);
+    delay.complete(true);
+    await _pumpAsync(tester);
+  });
+
+  testWidgets('narrow screen and large text do not overflow', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(
+      tester,
+      bloc,
+      textScaler: const TextScaler.linear(2),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Activa Paga Aquí'), findsOneWidget);
+    expect(find.byKey(const Key('license-value-carousel')), findsNothing);
+    expect(
+      tester.widget<Text>(find.text('Abrir Apklis')).textAlign,
+      TextAlign.center,
+    );
+    await _reveal(tester, find.byKey(const Key('license-contact-email')));
+    expect(find.byKey(const Key('license-contact-email')), findsOneWidget);
+  });
+
+  testWidgets('tips stay available while remote verify is in flight', (
+    tester,
+  ) async {
+    final repo = _StuckVerifyRepository();
+    final launcher = _RecordingUrlLauncher();
+    final bloc = LicenseBloc(
+      licenseRepository: repo,
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: launcher,
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.started());
+
+    addTearDown(() {
+      if (!repo.verifyGate.isCompleted) {
+        repo.verifyGate.complete(
+          const ApklisLicenseResult(paid: false, statusCode: 402),
+        );
+      }
+      bloc.close();
+    });
+
+    await _pumpLicensePage(tester, bloc, launcher: launcher);
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const Key('license-payment-guide')), findsNothing);
+    expect(find.byKey(const Key('license-tips-help')), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const Key('license-contact-email')))
+          .onPressed,
+      isNotNull,
+    );
+
+    await _openTipsSheet(tester);
+    expect(
+      tester
+          .widget<TextButton>(
+            find.descendant(
+              of: find.byKey(const Key('license-payment-guide')),
+              matching: find.byType(TextButton),
+            ),
+          )
+          .onPressed,
+      isNotNull,
+    );
+
+    repo.verifyGate.complete(
+      const ApklisLicenseResult(paid: false, statusCode: 402),
+    );
+    await tester.pump();
   });
 }
