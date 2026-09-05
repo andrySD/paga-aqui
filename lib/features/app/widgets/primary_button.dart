@@ -50,7 +50,6 @@ class PrimaryButton extends StatelessWidget {
 
     return SizedBox(
       width: infiniteWidth ? double.infinity : null,
-      height: 48,
       child: Stack(
         alignment: Alignment.center,
         children: [

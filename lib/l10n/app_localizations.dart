@@ -1223,13 +1223,13 @@ abstract class AppLocalizations {
   /// No description provided for @licenseVerificationTitle.
   ///
   /// In es, this message translates to:
-  /// **'Verificación de licencia'**
+  /// **'Activa Paga Aquí'**
   String get licenseVerificationTitle;
 
   /// No description provided for @licenseVerificationSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Verificamos tu compra para activar Paga Aquí. Si aún no tienes licencia, puedes comprarla aquí.'**
+  /// **'Tu compra desbloquea la app y ayuda a mantener y mejorar un mapa útil para toda la comunidad.'**
   String get licenseVerificationSubtitle;
 
   /// No description provided for @licensePurchase.
@@ -1241,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseRetry.
   ///
   /// In es, this message translates to:
-  /// **'Verificar licencia'**
+  /// **'¿Ya compraste? Verificar licencia'**
   String get licenseRetry;
 
   /// No description provided for @licenseOpenApklis.
@@ -1249,6 +1249,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir Apklis'**
   String get licenseOpenApklis;
+
+  /// No description provided for @licensePaymentGuideLink.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Problemas para pagar? Ver la guía paso a paso'**
+  String get licensePaymentGuideLink;
+
+  /// No description provided for @licensePaymentGuideLaunchError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el enlace. Comprueba que tengas la app o el navegador disponible.'**
+  String get licensePaymentGuideLaunchError;
+
+  /// No description provided for @licenseContactHelpLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Necesitas ayuda? Contáctanos'**
+  String get licenseContactHelpLabel;
 
   /// No description provided for @licenseUnpaidTitle.
   ///
@@ -1307,7 +1325,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseTipsHelpLink.
   ///
   /// In es, this message translates to:
-  /// **'¿No se activa la licencia? Ver consejos'**
+  /// **'¿Problemas para pagar o activar? Ver consejos'**
   String get licenseTipsHelpLink;
 
   /// No description provided for @licenseTipsGotIt.

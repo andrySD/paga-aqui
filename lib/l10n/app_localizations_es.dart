@@ -618,20 +618,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get licenseChecking => 'Comprobando tu licencia…';
 
   @override
-  String get licenseVerificationTitle => 'Verificación de licencia';
+  String get licenseVerificationTitle => 'Activa Paga Aquí';
 
   @override
   String get licenseVerificationSubtitle =>
-      'Verificamos tu compra para activar Paga Aquí. Si aún no tienes licencia, puedes comprarla aquí.';
+      'Tu compra desbloquea la app y ayuda a mantener y mejorar un mapa útil para toda la comunidad.';
 
   @override
   String get licensePurchase => 'Comprar licencia';
 
   @override
-  String get licenseRetry => 'Verificar licencia';
+  String get licenseRetry => '¿Ya compraste? Verificar licencia';
 
   @override
   String get licenseOpenApklis => 'Abrir Apklis';
+
+  @override
+  String get licensePaymentGuideLink =>
+      '¿Problemas para pagar? Ver la guía paso a paso';
+
+  @override
+  String get licensePaymentGuideLaunchError =>
+      'No se pudo abrir el enlace. Comprueba que tengas la app o el navegador disponible.';
+
+  @override
+  String get licenseContactHelpLabel => '¿Necesitas ayuda? Contáctanos';
 
   @override
   String get licenseUnpaidTitle => 'Se requiere licencia';
@@ -665,7 +676,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'El pago tardó demasiado. Inténtalo de nuevo.';
 
   @override
-  String get licenseTipsHelpLink => '¿No se activa la licencia? Ver consejos';
+  String get licenseTipsHelpLink =>
+      '¿Problemas para pagar o activar? Ver consejos';
 
   @override
   String get licenseTipsGotIt => 'Entendido';

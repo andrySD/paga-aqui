@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
+import 'package:paga_aqui/features/license/payment_guide_links.dart';
 import 'package:paga_aqui/features/profile/contact/contact_us_links.dart';
 import 'package:paga_aqui/features/profile/presentation/contact_us_section.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
@@ -133,7 +134,7 @@ void main() {
     expect(launcher.launched, [ContactUsLinks.telegramAppUri]);
   });
 
-  testWidgets('whatsapp option launches channel URI', (tester) async {
+  testWidgets('whatsapp option launches group URI', (tester) async {
     final launcher = _FakeUrlLauncher();
     await tester.pumpWidget(_wrap(launcher));
     await tester.pump();
@@ -144,6 +145,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(launcher.launched, [ContactUsLinks.whatsappUri]);
+    expect(launcher.launched.single.host, 'chat.whatsapp.com');
+    expect(launcher.launched.single.path, contains('BdxmEEsZCU75XkijoJCvWq'));
+    expect(launcher.launched.single, isNot(PaymentGuideLinks.uri));
     expect(find.byKey(const Key('profileContactOptions')), findsNothing);
   });
 

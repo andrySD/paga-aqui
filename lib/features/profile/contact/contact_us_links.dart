@@ -3,8 +3,10 @@ abstract final class ContactUsLinks {
   static const email = 'pagaaqui.app@gmail.com';
   static const telegramUsername = 'paga_aqui_app';
   static const telegramUrl = 'https://t.me/$telegramUsername';
+
+  /// WhatsApp group. Distinct from the payment-guide channel post.
   static const whatsappUrl =
-      'https://whatsapp.com/channel/0029VbDSgUa3LdQZclYxvx2Y';
+      'https://chat.whatsapp.com/BdxmEEsZCU75XkijoJCvWq?s=cl&p=i&mlu=4&ilr=4';
   static const facebookUrl =
       'https://www.facebook.com/people/Paga-Aqui/61593576754741/';
 

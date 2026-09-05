@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
+import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
+import 'package:paga_aqui/features/license/payment_guide_links.dart';
+import 'package:paga_aqui/features/license/presentation/license_contact_row.dart';
 import 'package:paga_aqui/features/onboarding/presentation/dotlottie_decoder.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/generated/fonts.gen.dart';
 
 /// Paywall after onboarding: verify or purchase an Apklis license.
 class LicenseGatePage extends StatelessWidget {
-  const LicenseGatePage({super.key});
+  const LicenseGatePage({super.key, this.urlLauncher});
+
+  final AppUrlLauncher? urlLauncher;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +50,7 @@ class LicenseGatePage extends StatelessWidget {
                     color: colors.inputLabel,
                   );
                   return SingleChildScrollView(
+                    key: const Key('license-page-scroll'),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -72,7 +79,12 @@ class LicenseGatePage extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              Text(l10n.licenseChecking, style: bodyStyle),
+                              Flexible(
+                                child: Text(
+                                  l10n.licenseChecking,
+                                  style: bodyStyle,
+                                ),
+                              ),
                             ],
                           ),
                         ],
@@ -109,12 +121,9 @@ class LicenseGatePage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        TextButton.icon(
-                          onPressed: state.isBusy
-                              ? null
-                              : () => context.read<LicenseBloc>().add(
-                                  const LicenseEvent.openApklisPressed(),
-                                ),
+                        _LicenseHelpLink(
+                          key: const Key('license-open-apklis'),
+                          centerLabel: true,
                           icon: AppSvgIcon(
                             key: const Key('license-open-apklis-icon'),
                             asset: Assets.icons.openExternal,
@@ -124,21 +133,28 @@ class LicenseGatePage extends StatelessWidget {
                                 : Theme.of(context).colorScheme.primary,
                             size: 18,
                           ),
-                          label: Text(l10n.licenseOpenApklis),
+                          label: l10n.licenseOpenApklis,
+                          onPressed: state.isBusy
+                              ? null
+                              : () => context.read<LicenseBloc>().add(
+                                  const LicenseEvent.openApklisPressed(),
+                                ),
                         ),
-                        TextButton.icon(
+                        _LicenseHelpLink(
                           key: const Key('license-tips-help'),
-                          onPressed: () =>
-                              _LicenseTipsBottomSheet.show(context),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.help_outline_rounded,
                             size: 18,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
-                          label: Text(
-                            l10n.licenseTipsHelpLink,
-                            textAlign: TextAlign.center,
+                          label: l10n.licenseTipsHelpLink,
+                          onPressed: () => _LicenseTipsBottomSheet.show(
+                            context,
+                            urlLauncher: urlLauncher,
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        LicenseContactRow(urlLauncher: urlLauncher),
                       ],
                     ),
                   );
@@ -152,20 +168,63 @@ class LicenseGatePage extends StatelessWidget {
   }
 }
 
+class _LicenseHelpLink extends StatelessWidget {
+  const _LicenseHelpLink({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.centerLabel = false,
+    super.key,
+  });
+
+  final Widget icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool centerLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final labelText = Text(
+      label,
+      textAlign: centerLabel ? TextAlign.center : TextAlign.start,
+    );
+    return TextButton(
+      onPressed: onPressed,
+      child: Row(
+        mainAxisAlignment: centerLabel
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.start,
+        children: [
+          icon,
+          const SizedBox(width: 8),
+          if (centerLabel)
+            Flexible(fit: FlexFit.loose, child: labelText)
+          else
+            Expanded(child: labelText),
+        ],
+      ),
+    );
+  }
+}
+
 class _LicenseAnimation extends StatelessWidget {
   const _LicenseAnimation();
 
   @override
   Widget build(BuildContext context) {
+    final shortScreen = MediaQuery.sizeOf(context).height < 700;
+    final reduceMotion =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context);
     return Semantics(
       label: context.l10n.licenseHeroSemantics,
       image: true,
       child: SizedBox(
-        height: 190,
+        height: shortScreen ? 120 : 190,
         child: Assets.license.lottie(
           key: const Key('license-animation'),
           decoder: decodeDotLottie,
-          repeat: true,
+          repeat: !reduceMotion,
           fit: BoxFit.contain,
           frameBuilder: (context, child, composition) {
             if (composition != null) return child;
@@ -179,9 +238,14 @@ class _LicenseAnimation extends StatelessWidget {
 }
 
 class _LicenseTipsBottomSheet extends StatelessWidget {
-  const _LicenseTipsBottomSheet();
+  const _LicenseTipsBottomSheet({this.urlLauncher});
 
-  static Future<void> show(BuildContext context) {
+  final AppUrlLauncher? urlLauncher;
+
+  static Future<void> show(
+    BuildContext context, {
+    AppUrlLauncher? urlLauncher,
+  }) {
     final colors = context.colorScheme;
     return showModalBottomSheet<void>(
       context: context,
@@ -193,8 +257,20 @@ class _LicenseTipsBottomSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (sheetContext) => const _LicenseTipsBottomSheet(),
+      builder: (sheetContext) =>
+          _LicenseTipsBottomSheet(urlLauncher: urlLauncher),
     );
+  }
+
+  Future<void> _openPaymentGuide(BuildContext context) async {
+    final launcher = urlLauncher ?? di<AppUrlLauncher>();
+    final opened = await PaymentGuideLinks.open(launcher);
+    if (!opened && context.mounted) {
+      context.showSnackbar(
+        context.l10n.licensePaymentGuideLaunchError,
+        isError: true,
+      );
+    }
   }
 
   @override
@@ -219,6 +295,17 @@ class _LicenseTipsBottomSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _LicenseHelpLink(
+              key: const Key('license-payment-guide'),
+              icon: Icon(
+                Icons.menu_book_outlined,
+                size: 18,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              label: l10n.licensePaymentGuideLink,
+              onPressed: () => _openPaymentGuide(context),
+            ),
+            const SizedBox(height: 8),
             Text(l10n.licenseTipsTitle, style: titleStyle),
             const SizedBox(height: 8),
             Text(l10n.licenseTipsWhy, style: tipStyle),
