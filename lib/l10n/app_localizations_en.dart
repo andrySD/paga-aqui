@@ -609,20 +609,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenseChecking => 'Checking your license…';
 
   @override
-  String get licenseVerificationTitle => 'License verification';
+  String get licenseVerificationTitle => 'Activate Paga Aquí';
 
   @override
   String get licenseVerificationSubtitle =>
-      'We verify your purchase to activate Paga Aquí. If you do not have a license yet, you can buy one here.';
+      'Your purchase unlocks the app and helps maintain and improve a useful map for the whole community.';
 
   @override
   String get licensePurchase => 'Buy license';
 
   @override
-  String get licenseRetry => 'Verify license';
+  String get licenseRetry => 'Already purchased? Verify license';
 
   @override
   String get licenseOpenApklis => 'Open Apklis';
+
+  @override
+  String get licensePaymentGuideLink =>
+      'Having trouble paying? View the step-by-step guide';
+
+  @override
+  String get licensePaymentGuideLaunchError =>
+      'Could not open that link. Check that the app or browser is available.';
+
+  @override
+  String get licenseContactHelpLabel => 'Need help? Contact us';
 
   @override
   String get licenseUnpaidTitle => 'License required';
@@ -656,7 +667,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'The payment timed out. Please try again.';
 
   @override
-  String get licenseTipsHelpLink => 'License not activating? View tips';
+  String get licenseTipsHelpLink =>
+      'Having trouble paying or activating? View tips';
 
   @override
   String get licenseTipsGotIt => 'Got it';
