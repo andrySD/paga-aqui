@@ -87,22 +87,23 @@ void main() {
     expect(find.byType(CircleAvatar), findsNothing);
   });
 
-  testWidgets('paints the same box shadow selected, unselected, and with delete', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(selected: false));
-    _expectCreatePlaceShadow();
+  testWidgets(
+    'paints the same box shadow selected, unselected, and with delete',
+    (tester) async {
+      await tester.pumpWidget(_app(selected: false));
+      _expectCreatePlaceShadow();
 
-    await tester.pumpWidget(_app(selected: true));
-    await tester.pumpAndSettle();
-    _expectCreatePlaceShadow();
+      await tester.pumpWidget(_app(selected: true));
+      await tester.pumpAndSettle();
+      _expectCreatePlaceShadow();
 
-    await tester.pumpWidget(
-      _app(selected: true, onDeleted: () {}, deleteSemanticsLabel: 'Remove'),
-    );
-    await tester.pumpAndSettle();
-    _expectCreatePlaceShadow();
-  });
+      await tester.pumpWidget(
+        _app(selected: true, onDeleted: () {}, deleteSemanticsLabel: 'Remove'),
+      );
+      await tester.pumpAndSettle();
+      _expectCreatePlaceShadow();
+    },
+  );
 
   testWidgets('does not use an elevated PhysicalShape instead of BoxShadow', (
     tester,
@@ -133,4 +134,9 @@ void _expectCreatePlaceShadow() {
   final decoration = (box.evaluate().single.widget as DecoratedBox).decoration;
   expect(decoration, isA<BoxDecoration>());
   expect((decoration as BoxDecoration).boxShadow, isNotEmpty);
+  final shadow = decoration.boxShadow!.first;
+  expect(
+    PlaceTypeChip.shadowBleed,
+    greaterThanOrEqualTo(shadow.blurRadius + shadow.offset.dx.abs()),
+  );
 }

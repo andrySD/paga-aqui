@@ -14,6 +14,7 @@ import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_type_filter_button.dart';
 import 'package:paga_aqui/features/map/presentation/map_type_filter_sheet.dart';
+import 'package:paga_aqui/features/map/presentation/place_type_chip.dart';
 import 'package:paga_aqui/l10n/app_localizations.dart';
 
 class _FakePlacesRepository implements PlacesRepository {
@@ -244,6 +245,20 @@ void main() {
       ),
     );
     expect(scroller.clipBehavior, isNot(Clip.none));
+
+    final scrollerBox = tester.getRect(
+      find.descendant(
+        of: find.byType(MapTypeFilterSheet),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    final leftmostChip = tester.getRect(
+      find.byKey(const ValueKey('map-filter-type-restaurant')),
+    );
+    expect(
+      leftmostChip.left - scrollerBox.left,
+      greaterThanOrEqualTo(PlaceTypeChip.shadowBleed),
+    );
 
     final lodging = find.byKey(const ValueKey('map-filter-type-lodging'));
     await tester.ensureVisible(lodging);

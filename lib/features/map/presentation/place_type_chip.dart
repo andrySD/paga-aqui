@@ -20,6 +20,9 @@ class PlaceTypeChip extends StatefulWidget {
   static const Duration selectDuration = Duration(milliseconds: 195);
   static const Duration checkmarkDuration = Duration(milliseconds: 150);
 
+  /// Inset ancestors must leave at least this much room or the chip shadow clips.
+  static const double shadowBleed = 8;
+
   final String label;
   final bool selected;
   final VoidCallback? onPressed;
@@ -120,10 +123,7 @@ class _PlaceTypeChipState extends State<PlaceTypeChip>
                   borderRadius: radius,
                   border: Border.all(color: borderColor),
                 ),
-                child: _chipBody(
-                  textTheme: textTheme,
-                  foreground: foreground,
-                ),
+                child: _chipBody(textTheme: textTheme, foreground: foreground),
               ),
             ),
           ),
@@ -132,10 +132,7 @@ class _PlaceTypeChipState extends State<PlaceTypeChip>
     );
   }
 
-  Widget _chipBody({
-    required TextTheme textTheme,
-    required Color foreground,
-  }) {
+  Widget _chipBody({required TextTheme textTheme, required Color foreground}) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
       child: Row(
