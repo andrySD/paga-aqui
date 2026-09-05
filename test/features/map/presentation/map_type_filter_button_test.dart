@@ -9,6 +9,7 @@ import 'package:paga_aqui/core/union_state/union_state.dart';
 import 'package:paga_aqui/data/models/place/place.dart';
 import 'package:paga_aqui/data/models/place/places_change.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
+import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/attention_badge.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_type_filter_button.dart';
@@ -215,16 +216,16 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(_wrap(bloc));
-      await _openSheet(tester);
+    await tester.pumpWidget(_wrap(bloc));
+    await _openSheet(tester);
 
-      final sheetFinder = find.byType(MapTypeFilterSheet);
-      final media = MediaQuery.of(tester.element(sheetFinder));
-      final sheet = tester.getRect(sheetFinder);
-      expect(sheet.height, closeTo(media.size.height * 0.9, 1));
-      expect(sheet.top, greaterThan(media.size.height * 0.08));
+    final sheetFinder = find.byType(MapTypeFilterSheet);
+    final media = MediaQuery.of(tester.element(sheetFinder));
+    final sheet = tester.getRect(sheetFinder);
+    expect(sheet.height, closeTo(media.size.height * 0.9, 1));
+    expect(sheet.top, greaterThan(media.size.height * 0.08));
 
-      final title = tester.getRect(find.text('Filter map'));
+    final title = tester.getRect(find.text('Filter map'));
     final subtitle = tester.getRect(
       find.text('Pick one or more categories. Tap again to remove one.'),
     );
@@ -255,5 +256,30 @@ void main() {
     );
     expect(lodgingRect.top, greaterThanOrEqualTo(titleAfter.bottom));
     expect(lodgingRect.bottom, lessThanOrEqualTo(doneAfter.top));
+  });
+
+  testWidgets('active badge sits on the filter icon not the button corner', (
+    tester,
+  ) async {
+    final bloc = MapBloc(_FakePlacesRepository());
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_wrap(bloc));
+    await _openSheet(tester);
+    await _tapType(tester, 'cafe');
+    await tester.tap(find.byKey(MapTypeFilterSheet.doneButtonKey));
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byType(IconButton));
+    final icon = tester.getRect(find.byType(AppSvgIcon));
+    final badge = tester.getRect(find.byType(AttentionBadge));
+    final iconTopRight = Offset(icon.right, icon.top);
+    final buttonTopRight = Offset(button.right, button.top);
+
+    expect(
+      (badge.center - iconTopRight).distance,
+      lessThan((badge.center - buttonTopRight).distance),
+    );
+    expect(badge.top, greaterThan(button.top));
   });
 }

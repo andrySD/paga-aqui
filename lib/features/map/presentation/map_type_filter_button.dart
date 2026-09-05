@@ -19,23 +19,23 @@ class MapTypeFilterButton extends StatelessWidget {
       builder: (context, state) {
         final l10n = context.l10n;
         final iconColor = Theme.of(context).colorScheme.onPrimaryContainer;
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            IconButton(
-              tooltip: l10n.mapTypeFilterTooltip,
-              onPressed: () => MapTypeFilterSheet.show(context),
-              icon: AppSvgIcon(asset: Assets.icons.mapFilter, color: iconColor),
-            ),
-            if (state.isTypeFilterActive)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: AttentionBadge(
-                  semanticsLabel: l10n.mapTypeFilterActiveSemantics,
+        return IconButton(
+          tooltip: l10n.mapTypeFilterTooltip,
+          onPressed: () => MapTypeFilterSheet.show(context),
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AppSvgIcon(asset: Assets.icons.mapFilter, color: iconColor),
+              if (state.isTypeFilterActive)
+                Positioned(
+                  top: -1,
+                  right: -2,
+                  child: AttentionBadge(
+                    semanticsLabel: l10n.mapTypeFilterActiveSemantics,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );
