@@ -22,6 +22,8 @@ class MapEvent with _$MapEvent {
   const factory MapEvent.typeFilterToggled({required PlaceType type}) =
       _MapEventTypeFilterToggled;
   const factory MapEvent.typeFilterCleared() = _MapEventTypeFilterCleared;
+  const factory MapEvent.searchQueryChanged({required String query}) =
+      _MapEventSearchQueryChanged;
   const factory MapEvent.savePlaceHandled() = _MapEventSavePlaceHandled;
   const factory MapEvent.placesChanged({required PlacesChange change}) =
       _MapEventPlacesChanged;

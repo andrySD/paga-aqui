@@ -27,6 +27,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     on<_MapEventCreateDraftCleared>(_onCreateDraftCleared);
     on<_MapEventTypeFilterToggled>(_onTypeFilterToggled);
     on<_MapEventTypeFilterCleared>(_onTypeFilterCleared);
+    on<_MapEventSearchQueryChanged>(_onSearchQueryChanged);
     on<_MapEventRetryPressed>(_onRetryPressed);
     on<_MapEventMapReady>(_onMapReady);
     on<_MapEventPlacesChanged>(_onPlacesChanged);
@@ -291,6 +292,13 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     Emitter<MapState> emit,
   ) {
     _emitTypeFilter(const [], emit);
+  }
+
+  void _onSearchQueryChanged(
+    _MapEventSearchQueryChanged event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(searchQuery: event.query));
   }
 
   void _onPlacesChanged(_MapEventPlacesChanged event, Emitter<MapState> emit) {

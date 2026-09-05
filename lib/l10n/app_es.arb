@@ -79,6 +79,8 @@
   "mapTypeFilterActiveSemantics": "Filtro de categoría activo",
   "mapTypeFilterSheetTitle": "Filtrar mapa",
   "mapTypeFilterSheetSubtitle": "Elige una o más categorías. Toca de nuevo para quitar una.",
+  "mapSearchHint": "Buscar lugares",
+  "mapSearchNoResults": "No se encontraron lugares",
   "save": "Guardar",
   "cancel": "Cancelar",
   "close": "Cerrar",

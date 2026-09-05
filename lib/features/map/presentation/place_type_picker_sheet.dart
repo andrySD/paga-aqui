@@ -108,20 +108,25 @@ class PlaceTypePickerSheet extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final type in PlaceType.inCategory(category))
-                              PlaceTypeChip(
-                                key: ValueKey('place-type-${type.wireValue}'),
-                                label: placeTypeLabel(l10n, type),
-                                selected: state.types.contains(type),
-                                onPressed: () => context
-                                    .read<PlaceFormTypesCubit>()
-                                    .toggled(type),
-                              ),
-                          ],
+                        Padding(
+                          padding: const EdgeInsets.all(
+                            PlaceTypeChip.shadowBleed,
+                          ),
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final type in PlaceType.inCategory(category))
+                                PlaceTypeChip(
+                                  key: ValueKey('place-type-${type.wireValue}'),
+                                  label: placeTypeLabel(l10n, type),
+                                  selected: state.types.contains(type),
+                                  onPressed: () => context
+                                      .read<PlaceFormTypesCubit>()
+                                      .toggled(type),
+                                ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 20),
                       ],
