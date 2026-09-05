@@ -7,7 +7,7 @@ import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_type_filter_sheet.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
-/// Top-right map control: opens the type-filter sheet.
+/// Search-bar action that opens the type-filter sheet.
 class MapTypeFilterButton extends StatelessWidget {
   const MapTypeFilterButton({super.key});
 
@@ -22,14 +22,10 @@ class MapTypeFilterButton extends StatelessWidget {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            FloatingActionButton.small(
-              heroTag: 'map_type_filter',
+            IconButton(
               tooltip: l10n.mapTypeFilterTooltip,
               onPressed: () => MapTypeFilterSheet.show(context),
-              child: AppSvgIcon(
-                asset: Assets.icons.mapFilter,
-                color: iconColor,
-              ),
+              icon: AppSvgIcon(asset: Assets.icons.mapFilter, color: iconColor),
             ),
             if (state.isTypeFilterActive)
               Positioned(

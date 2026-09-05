@@ -23,7 +23,7 @@ import 'package:paga_aqui/features/map/data/cuba_map_framing.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_view.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
-import 'package:paga_aqui/features/map/presentation/map_type_filter_button.dart';
+import 'package:paga_aqui/features/map/presentation/map_search_bar.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_sheet.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
@@ -420,6 +420,18 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _centerSearchResult(Place place) async {
+    try {
+      await _mapController?.moveTo(
+        lat: place.lat,
+        lng: place.lng,
+        zoom: CubaMapFraming.placeFocusZoom,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Mapsforge search focus failed: $error\n$stackTrace');
+    }
+  }
+
   Future<void> _openSelectedPlace(Place place, {required bool center}) async {
     if (center && _mapController == null) {
       _deferredFocusPlace = place;
@@ -578,6 +590,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       child: BlocBuilder<MapBloc, MapState>(
         builder: (context, state) {
           final refreshing = state.placesRefresh.isLoading;
+          final topInset = MediaQuery.paddingOf(context).top + 16;
           return Scaffold(
             body: Stack(
               children: [
@@ -614,7 +627,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                   Positioned(
                     left: 16,
                     right: 16,
-                    top: MediaQuery.paddingOf(context).top + 16,
+                    top: topInset + MapSearchBar.height + 8,
                     child: Material(
                       elevation: 2,
                       borderRadius: BorderRadius.circular(8),
@@ -648,12 +661,10 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                   ),
                 if (isAndroid)
                   Positioned(
+                    left: 16,
                     right: 16,
-                    top:
-                        MediaQuery.paddingOf(context).top +
-                        16 +
-                        (state.basemapError ? 72 : 0),
-                    child: const MapTypeFilterButton(),
+                    top: topInset,
+                    child: MapSearchBar(onPlaceSelected: _centerSearchResult),
                   ),
                 Positioned(
                   left: 16,

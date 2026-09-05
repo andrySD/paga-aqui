@@ -71,13 +71,13 @@ class MapTypeFilterSheet extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final materialColors = Theme.of(context).colorScheme;
     final media = MediaQuery.of(context);
-    final maxBodyHeight = (media.size.height - media.viewInsets.bottom - 36)
-        .clamp(200.0, double.infinity);
+    final availableHeight = media.size.height - media.viewInsets.bottom;
+    final sheetHeight = (availableHeight * 0.9).clamp(200.0, availableHeight);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(28, 12, 16, 24 + media.viewInsets.bottom),
-      child: SizedBox(
-        height: maxBodyHeight,
+    return SizedBox(
+      height: sheetHeight,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(28, 12, 16, 24 + media.viewInsets.bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
