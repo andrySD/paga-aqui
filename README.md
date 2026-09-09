@@ -165,8 +165,11 @@ The store APK must come from GitHub Actions (**Build prod APK**), not a local
 reuse a stale Dart isolate from a previous local build.
 
 1. **Build the APK:** Actions → **Build prod APK** → **Run workflow** (pick
-   the commit / branch) → when the job finishes, download the
-   `app-prod-release` artifact (~120–130 MB, kept 7 days).
+   the commit / branch). When the job finishes, download
+   `paga-aqui-<version>.apk` from the repo **Releases** page (tag
+   `v<x.y.z+n>`, e.g. `v1.0.2+28`). There is no Actions artifact. The repo
+   is private: only collaborators can download the asset. This is not Apklis
+   and does not publish Appcast.
 2. Bump `sparkle:version` / description in `docs/appcast/appcast.xml` (add
    `criticalUpdate` only when required). `sparkle:version` must be **greater**
    than the installed app version or no dialog appears.
