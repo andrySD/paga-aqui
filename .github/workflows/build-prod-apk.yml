@@ -1,0 +1,134 @@
+# Signed prod APK for Apklis. Manual only — not on push/PR.
+name: Build prod APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+      PROD_SUPABASE_URL: ${{ secrets.PROD_SUPABASE_URL }}
+      PROD_SUPABASE_ANON_KEY: ${{ secrets.PROD_SUPABASE_ANON_KEY }}
+      PROD_GOOGLE_WEB_CLIENT_ID: ${{ secrets.PROD_GOOGLE_WEB_CLIENT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Require release secrets
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in \
+            ANDROID_KEYSTORE_BASE64 \
+            ANDROID_KEY_ALIAS \
+            ANDROID_KEY_PASSWORD \
+            ANDROID_STORE_PASSWORD \
+            PROD_SUPABASE_URL \
+            PROD_SUPABASE_ANON_KEY
+          do
+            if [ -z "${!name}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "Missing required secrets: ${missing[*]}"
+            echo "Add them under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Ensure Mapsforge basemap is not an LFS pointer
+        run: |
+          set -euo pipefail
+          map="android/app/src/main/assets/maps/cuba.map"
+          size="$(wc -c < "$map")"
+          if [ "$size" -lt 1000000 ]; then
+            echo "cuba.map is ${size} bytes; expected the real Git LFS object (~62MB)."
+            exit 1
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+
+      - name: Write prod env and signing files
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          def java_prop(value: str) -> str:
+              return (
+                  value.replace("\\", "\\\\")
+                  .replace(":", "\\:")
+                  .replace("=", "\\=")
+              )
+
+          keystore = Path("android/app/upload-keystore.jks")
+          keystore.write_bytes(
+              __import__("base64").b64decode(os.environ["ANDROID_KEYSTORE_BASE64"])
+          )
+
+          props = Path("android/key.properties")
+          props.write_text(
+              "\n".join(
+                  [
+                      f"storePassword={java_prop(os.environ['ANDROID_STORE_PASSWORD'])}",
+                      f"keyPassword={java_prop(os.environ['ANDROID_KEY_PASSWORD'])}",
+                      f"keyAlias={java_prop(os.environ['ANDROID_KEY_ALIAS'])}",
+                      "storeFile=upload-keystore.jks",
+                      "",
+                  ]
+              ),
+              encoding="utf-8",
+          )
+
+          env_prod = Path(".env.prod")
+          lines = [
+              f"SUPABASE_URL={os.environ['PROD_SUPABASE_URL']}",
+              f"SUPABASE_ANON_KEY={os.environ['PROD_SUPABASE_ANON_KEY']}",
+              f"GOOGLE_WEB_CLIENT_ID={os.environ.get('PROD_GOOGLE_WEB_CLIENT_ID', '')}",
+              "",
+          ]
+          env_prod.write_text("\n".join(lines), encoding="utf-8")
+          # pubspec lists both flavor env files as assets; prod does not load this file.
+          Path(".env.dev").write_text(
+              "SUPABASE_URL=\nSUPABASE_ANON_KEY=\nGOOGLE_WEB_CLIENT_ID=\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build prod release APK
+        run: >
+          flutter build apk --release --flavor prod
+          --dart-define=FLAVOR=prod
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-prod-release
+          path: build/app/outputs/flutter-apk/app-prod-release.apk
+          if-no-files-found: error
+          retention-days: 7

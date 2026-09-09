@@ -159,10 +159,21 @@ That hides Ignore / Later. Network / fetch failures fail open (app still usable)
 
 **Release step (when shipping to Apklis):**
 
-The public Storage bucket `app-public` already exists on **paga-aqui** (dev) and **paga-aqui-prod**. Recreate it in Dashboard → Storage only if missing.
+The store APK must come from GitHub Actions (**Build prod APK**), not a local
+`flutter build apk` and not the Cursor / VS Code launch config
+`paga_aqui (prod, release)`. The Action runner starts empty, so it does not
+reuse a stale Dart isolate from a previous local build.
 
-1. Bump `sparkle:version` / description in `docs/appcast/appcast.xml` (add `criticalUpdate` only when required). `sparkle:version` must be **greater** than the installed app version or no dialog appears.
-2. Upload (once: copy [`.env.publish.example`](.env.publish.example) → `.env.publish` and paste each project’s **service_role** from Dashboard → Settings → API). **Do not** put `service_role` in `.env.dev` / `.env.prod` — those files are Flutter assets and ship in the APK.
+1. **Build the APK:** Actions → **Build prod APK** → **Run workflow** (pick
+   the commit / branch) → when the job finishes, download the
+   `app-prod-release` artifact (~120–130 MB, kept 7 days).
+2. Bump `sparkle:version` / description in `docs/appcast/appcast.xml` (add
+   `criticalUpdate` only when required). `sparkle:version` must be **greater**
+   than the installed app version or no dialog appears.
+3. Upload the Appcast (once: copy [`.env.publish.example`](.env.publish.example)
+   → `.env.publish` and paste each project’s **service_role** from Dashboard →
+   Settings → API). **Do not** put `service_role` in `.env.dev` / `.env.prod`
+   — those files are Flutter assets and ship in the APK.
 
 ```bash
 ./scripts/publish_appcast.sh --dev          # only paga-aqui
@@ -170,6 +181,27 @@ The public Storage bucket `app-public` already exists on **paga-aqui** (dev) and
 ```
 
 `.env.publish` is gitignored. Env vars already exported in the shell still override / work without the file.
+
+The public Storage bucket `app-public` already exists on **paga-aqui** (dev) and **paga-aqui-prod**. Recreate it in Dashboard → Storage only if missing.
+
+**GitHub Actions secrets** (Settings → Secrets and variables → Actions). The
+first run fails until these exist. Never commit the keystore or `.env.prod`.
+
+| Secret | Value |
+|--------|--------|
+| `ANDROID_KEYSTORE_BASE64` | `base64` of the release `.jks` (no line wrapping needed) |
+| `ANDROID_KEY_ALIAS` | `keyAlias` from `android/key.properties` |
+| `ANDROID_KEY_PASSWORD` | `keyPassword` |
+| `ANDROID_STORE_PASSWORD` | `storePassword` |
+| `PROD_SUPABASE_URL` | prod `SUPABASE_URL` |
+| `PROD_SUPABASE_ANON_KEY` | prod anon key (not `service_role`) |
+| `PROD_GOOGLE_WEB_CLIENT_ID` | prod Web OAuth client id (may be empty) |
+
+Encode the keystore (macOS): `base64 -i path/to/upload-keystore.jks | pbcopy`.
+
+The store `1.0.0` APK (`versionCode` 10, 2026-08-25) has no Appcast parser;
+those installs never show the in-app update dialog. Publishing Appcast does
+not fix that binary — those users need a later APK from Apklis.
 
 ## Offline map
 
