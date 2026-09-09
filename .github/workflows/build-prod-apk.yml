@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -21,7 +21,7 @@ jobs:
       PROD_GOOGLE_WEB_CLIENT_ID: ${{ secrets.PROD_GOOGLE_WEB_CLIENT_ID }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           lfs: true
 
@@ -58,7 +58,7 @@ jobs:
           fi
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -125,10 +125,48 @@ jobs:
           flutter build apk --release --flavor prod
           --dart-define=FLAVOR=prod
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Read pubspec version
+        id: version
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          text = Path("pubspec.yaml").read_text(encoding="utf-8")
+          raw = None
+          for line in text.splitlines():
+              match = re.match(r"^version:\s*(.+)$", line)
+              if match:
+                  raw = match.group(1).strip().strip("'\"")
+                  break
+          if not raw:
+              raise SystemExit("no version: line in pubspec.yaml")
+          if not re.fullmatch(
+              r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\+(0|[1-9]\d*))?",
+              raw,
+          ):
+              raise SystemExit(f"unexpected version {raw!r}")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:
+              out.write(f"name={raw}\n")
+              out.write(f"tag=v{raw}\n")
+              out.write(f"asset=paga-aqui-{raw}.apk\n")
+          PY
+
+      - name: Name APK for release
+        run: >
+          cp build/app/outputs/flutter-apk/app-prod-release.apk
+          "${{ steps.version.outputs.asset }}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
         with:
-          name: app-prod-release
-          path: build/app/outputs/flutter-apk/app-prod-release.apk
-          if-no-files-found: error
-          retention-days: 7
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          draft: false
+          fail_on_unmatched_files: true
+          files: ${{ steps.version.outputs.asset }}
+          body: |
+            Signed prod APK for Apklis.
+            Does not publish Appcast.
