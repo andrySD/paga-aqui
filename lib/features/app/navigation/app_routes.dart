@@ -287,6 +287,7 @@ class ConnectionErrorRoute extends GoRouteData with $ConnectionErrorRoute {
         animationSemantics: l10n.accessVerificationErrorAnimationSemantics,
         title: l10n.accessVerificationErrorTitle,
         subtitle: l10n.accessVerificationErrorSubtitle,
+        repeat: false,
         onRetry: () => _retry(context, accessOnly: true),
       ),
     };

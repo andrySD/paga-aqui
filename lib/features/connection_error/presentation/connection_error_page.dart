@@ -29,6 +29,7 @@ final class RetryErrorPageConfig {
     required this.title,
     required this.onRetry,
     this.subtitle,
+    this.repeat = true,
   });
 
   final LottieGenImage animation;
@@ -36,6 +37,7 @@ final class RetryErrorPageConfig {
   final String animationSemantics;
   final String title;
   final String? subtitle;
+  final bool repeat;
   final Future<void> Function() onRetry;
 }
 
@@ -76,7 +78,7 @@ class ConnectionErrorPage extends StatelessWidget {
                       child: resolved.animation.lottie(
                         key: resolved.animationKey,
                         decoder: decodeDotLottie,
-                        repeat: true,
+                        repeat: resolved.repeat,
                         fit: BoxFit.contain,
                         frameBuilder: (context, child, composition) {
                           if (composition != null) return child;

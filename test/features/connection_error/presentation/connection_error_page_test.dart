@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lottie/lottie.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/features/connection_error/presentation/connection_error_page.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
@@ -29,6 +30,14 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const Key('connection-error-animation')), findsOneWidget);
+    expect(
+      tester
+          .widget<LottieBuilder>(
+            find.byKey(const Key('connection-error-animation')),
+          )
+          .repeat,
+      isTrue,
+    );
     expect(find.text('Sin conexión'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
   });
@@ -62,6 +71,7 @@ void main() {
           animationSemantics: 'Acceso no verificado',
           title: 'No pudimos verificar tu acceso',
           subtitle: 'Confirma este dispositivo para continuar.',
+          repeat: false,
           onRetry: () async {
             retryCalls++;
           },
@@ -74,6 +84,15 @@ void main() {
       find.byKey(const Key('access-verification-error-animation')),
       findsOneWidget,
     );
+    expect(
+      tester
+          .widget<LottieBuilder>(
+            find.byKey(const Key('access-verification-error-animation')),
+          )
+          .repeat,
+      isFalse,
+    );
+    expect(find.byKey(const Key('connection-error-animation')), findsNothing);
     expect(find.text('No pudimos verificar tu acceso'), findsOneWidget);
     expect(
       find.text('Confirma este dispositivo para continuar.'),
