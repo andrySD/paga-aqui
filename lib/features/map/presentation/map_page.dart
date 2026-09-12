@@ -16,6 +16,7 @@ import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/app/widgets/refresh_floating_button.dart';
 import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
+import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
 import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 import 'package:paga_aqui/features/location/presentation/location_rationale_dialog.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
@@ -24,6 +25,7 @@ import 'package:paga_aqui/features/map/platform/mapsforge_map_controller.dart';
 import 'package:paga_aqui/features/map/platform/mapsforge_map_view.dart';
 import 'package:paga_aqui/features/map/presentation/create_place_sheet.dart';
 import 'package:paga_aqui/features/map/presentation/map_search_bar.dart';
+import 'package:paga_aqui/features/map/presentation/map_trial_bar.dart';
 import 'package:paga_aqui/features/map/presentation/place_details_sheet.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
@@ -590,7 +592,6 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       child: BlocBuilder<MapBloc, MapState>(
         builder: (context, state) {
           final refreshing = state.placesRefresh.isLoading;
-          final topInset = MediaQuery.paddingOf(context).top + 16;
           return Scaffold(
             body: Stack(
               children: [
@@ -623,49 +624,83 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
                       child: const Center(child: CircularProgressIndicator()),
                     ),
                   ),
-                if (state.basemapError)
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    top: topInset + MapSearchBar.height + 8,
-                    child: Material(
-                      elevation: 2,
-                      borderRadius: BorderRadius.circular(8),
-                      color: colors.tileErrorContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        child: Row(
-                          children: [
-                            AppSvgIcon(
-                              asset: Assets.icons.navMap,
-                              color: colors.onTileError,
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: MediaQuery.paddingOf(context).top,
+                  child: BlocBuilder<LicenseBloc, LicenseState>(
+                    buildWhen: (previous, current) =>
+                        previous.isTrialActive != current.isTrialActive ||
+                        previous.remainingTrialDays !=
+                            current.remainingTrialDays,
+                    builder: (context, licenseState) {
+                      final showTrialBar = licenseState.isTrialActive;
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (showTrialBar)
+                            MapTrialBar(
+                              remainingDays: licenseState.remainingTrialDays,
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                l10n.mapTileLoadError,
-                                style: TextStyle(color: colors.onTileError),
-                              ),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              16,
+                              showTrialBar ? 12 : 16,
+                              16,
+                              0,
                             ),
-                            TextButton(
-                              onPressed: _retryBasemap,
-                              child: Text(l10n.retry),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (isAndroid)
+                                  MapSearchBar(
+                                    onPlaceSelected: _centerSearchResult,
+                                  ),
+                                if (state.basemapError) ...[
+                                  if (isAndroid) const SizedBox(height: 8),
+                                  Material(
+                                    elevation: 2,
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: colors.tileErrorContainer,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          AppSvgIcon(
+                                            asset: Assets.icons.navMap,
+                                            color: colors.onTileError,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              l10n.mapTileLoadError,
+                                              style: TextStyle(
+                                                color: colors.onTileError,
+                                              ),
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: _retryBasemap,
+                                            child: Text(l10n.retry),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
-                if (isAndroid)
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    top: topInset,
-                    child: MapSearchBar(onPlaceSelected: _centerSearchResult),
-                  ),
+                ),
                 Positioned(
                   left: 16,
                   bottom: MediaQuery.paddingOf(context).bottom + 108,
