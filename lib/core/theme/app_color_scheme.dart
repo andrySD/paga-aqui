@@ -30,6 +30,13 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     required this.inputFocusedBorder,
     required this.inputHint,
     required this.inputLabel,
+    required this.trialBannerStart,
+    required this.trialBannerEnd,
+    required this.onTrialBanner,
+    required this.trialBannerButton,
+    required this.onTrialBannerButton,
+    required this.trialIntroCard,
+    required this.trialIntroAccent,
     required this.scrollbarThumb,
     required this.scrollbarTrack,
   });
@@ -65,6 +72,13 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   final Color inputFocusedBorder;
   final Color inputHint;
   final Color inputLabel;
+  final Color trialBannerStart;
+  final Color trialBannerEnd;
+  final Color onTrialBanner;
+  final Color trialBannerButton;
+  final Color onTrialBannerButton;
+  final Color trialIntroCard;
+  final Color trialIntroAccent;
   final Color scrollbarThumb;
   final Color scrollbarTrack;
 
@@ -96,6 +110,13 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     inputFocusedBorder: Color(0xFF1E88E5),
     inputHint: Color(0xFF8A9199),
     inputLabel: Color(0xFF3C4450),
+    trialBannerStart: Color(0xFF0B3D6E),
+    trialBannerEnd: Color(0xFF1565C0),
+    onTrialBanner: Color(0xFFFFFFFF),
+    trialBannerButton: Color(0xFFFFD166),
+    onTrialBannerButton: Color(0xFF19324D),
+    trialIntroCard: Color(0xFFEAF4FF),
+    trialIntroAccent: Color(0xFF1565C0),
     scrollbarThumb: Color(0x991E88E5),
     scrollbarTrack: Color(0x33E0E3E7),
   );
@@ -128,6 +149,13 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     inputFocusedBorder: Color(0xFF90CAF9),
     inputHint: Color(0xFF9AA0A6),
     inputLabel: Color(0xFFE3E5E8),
+    trialBannerStart: Color(0xFF102A43),
+    trialBannerEnd: Color(0xFF1E4F7A),
+    onTrialBanner: Color(0xFFF4F8FC),
+    trialBannerButton: Color(0xFFFFD166),
+    onTrialBannerButton: Color(0xFF1B2430),
+    trialIntroCard: Color(0xFF17283A),
+    trialIntroAccent: Color(0xFF90CAF9),
     scrollbarThumb: Color(0x9990CAF9),
     scrollbarTrack: Color(0x333F4349),
   );
@@ -161,6 +189,13 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
     Color? inputFocusedBorder,
     Color? inputHint,
     Color? inputLabel,
+    Color? trialBannerStart,
+    Color? trialBannerEnd,
+    Color? onTrialBanner,
+    Color? trialBannerButton,
+    Color? onTrialBannerButton,
+    Color? trialIntroCard,
+    Color? trialIntroAccent,
     Color? scrollbarThumb,
     Color? scrollbarTrack,
   }) {
@@ -192,6 +227,13 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
       inputFocusedBorder: inputFocusedBorder ?? this.inputFocusedBorder,
       inputHint: inputHint ?? this.inputHint,
       inputLabel: inputLabel ?? this.inputLabel,
+      trialBannerStart: trialBannerStart ?? this.trialBannerStart,
+      trialBannerEnd: trialBannerEnd ?? this.trialBannerEnd,
+      onTrialBanner: onTrialBanner ?? this.onTrialBanner,
+      trialBannerButton: trialBannerButton ?? this.trialBannerButton,
+      onTrialBannerButton: onTrialBannerButton ?? this.onTrialBannerButton,
+      trialIntroCard: trialIntroCard ?? this.trialIntroCard,
+      trialIntroAccent: trialIntroAccent ?? this.trialIntroAccent,
       scrollbarThumb: scrollbarThumb ?? this.scrollbarThumb,
       scrollbarTrack: scrollbarTrack ?? this.scrollbarTrack,
     );
@@ -201,44 +243,100 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
   AppColorScheme lerp(ThemeExtension<AppColorScheme>? other, double t) {
     if (other is! AppColorScheme) return this;
     return AppColorScheme(
-      mapLoadingBackground:
-          Color.lerp(mapLoadingBackground, other.mapLoadingBackground, t)!,
-      tileErrorContainer:
-          Color.lerp(tileErrorContainer, other.tileErrorContainer, t)!,
+      mapLoadingBackground: Color.lerp(
+        mapLoadingBackground,
+        other.mapLoadingBackground,
+        t,
+      )!,
+      tileErrorContainer: Color.lerp(
+        tileErrorContainer,
+        other.tileErrorContainer,
+        t,
+      )!,
       onTileError: Color.lerp(onTileError, other.onTileError, t)!,
       markerColor: Color.lerp(markerColor, other.markerColor, t)!,
       markerOutline: Color.lerp(markerOutline, other.markerOutline, t)!,
       userLocation: Color.lerp(userLocation, other.userLocation, t)!,
-      userLocationRing:
-          Color.lerp(userLocationRing, other.userLocationRing, t)!,
-      placeLabelBackground:
-          Color.lerp(placeLabelBackground, other.placeLabelBackground, t)!,
-      placeLabelForeground:
-          Color.lerp(placeLabelForeground, other.placeLabelForeground, t)!,
+      userLocationRing: Color.lerp(
+        userLocationRing,
+        other.userLocationRing,
+        t,
+      )!,
+      placeLabelBackground: Color.lerp(
+        placeLabelBackground,
+        other.placeLabelBackground,
+        t,
+      )!,
+      placeLabelForeground: Color.lerp(
+        placeLabelForeground,
+        other.placeLabelForeground,
+        t,
+      )!,
       modalBarrier: Color.lerp(modalBarrier, other.modalBarrier, t)!,
-      snackBarBackground:
-          Color.lerp(snackBarBackground, other.snackBarBackground, t)!,
-      snackBarForeground:
-          Color.lerp(snackBarForeground, other.snackBarForeground, t)!,
-      snackBarSuccessIcon:
-          Color.lerp(snackBarSuccessIcon, other.snackBarSuccessIcon, t)!,
-      snackBarErrorIcon:
-          Color.lerp(snackBarErrorIcon, other.snackBarErrorIcon, t)!,
+      snackBarBackground: Color.lerp(
+        snackBarBackground,
+        other.snackBarBackground,
+        t,
+      )!,
+      snackBarForeground: Color.lerp(
+        snackBarForeground,
+        other.snackBarForeground,
+        t,
+      )!,
+      snackBarSuccessIcon: Color.lerp(
+        snackBarSuccessIcon,
+        other.snackBarSuccessIcon,
+        t,
+      )!,
+      snackBarErrorIcon: Color.lerp(
+        snackBarErrorIcon,
+        other.snackBarErrorIcon,
+        t,
+      )!,
       attentionBadge: Color.lerp(attentionBadge, other.attentionBadge, t)!,
       navBarGlass: Color.lerp(navBarGlass, other.navBarGlass, t)!,
       navBarGlassEnd: Color.lerp(navBarGlassEnd, other.navBarGlassEnd, t)!,
       navBarBorder: Color.lerp(navBarBorder, other.navBarBorder, t)!,
       navBarHighlight: Color.lerp(navBarHighlight, other.navBarHighlight, t)!,
       navBarSelected: Color.lerp(navBarSelected, other.navBarSelected, t)!,
-      navBarUnselected:
-          Color.lerp(navBarUnselected, other.navBarUnselected, t)!,
+      navBarUnselected: Color.lerp(
+        navBarUnselected,
+        other.navBarUnselected,
+        t,
+      )!,
       navBarShadow: Color.lerp(navBarShadow, other.navBarShadow, t)!,
       inputFill: Color.lerp(inputFill, other.inputFill, t)!,
       inputBorder: Color.lerp(inputBorder, other.inputBorder, t)!,
-      inputFocusedBorder:
-          Color.lerp(inputFocusedBorder, other.inputFocusedBorder, t)!,
+      inputFocusedBorder: Color.lerp(
+        inputFocusedBorder,
+        other.inputFocusedBorder,
+        t,
+      )!,
       inputHint: Color.lerp(inputHint, other.inputHint, t)!,
       inputLabel: Color.lerp(inputLabel, other.inputLabel, t)!,
+      trialBannerStart: Color.lerp(
+        trialBannerStart,
+        other.trialBannerStart,
+        t,
+      )!,
+      trialBannerEnd: Color.lerp(trialBannerEnd, other.trialBannerEnd, t)!,
+      onTrialBanner: Color.lerp(onTrialBanner, other.onTrialBanner, t)!,
+      trialBannerButton: Color.lerp(
+        trialBannerButton,
+        other.trialBannerButton,
+        t,
+      )!,
+      onTrialBannerButton: Color.lerp(
+        onTrialBannerButton,
+        other.onTrialBannerButton,
+        t,
+      )!,
+      trialIntroCard: Color.lerp(trialIntroCard, other.trialIntroCard, t)!,
+      trialIntroAccent: Color.lerp(
+        trialIntroAccent,
+        other.trialIntroAccent,
+        t,
+      )!,
       scrollbarThumb: Color.lerp(scrollbarThumb, other.scrollbarThumb, t)!,
       scrollbarTrack: Color.lerp(scrollbarTrack, other.scrollbarTrack, t)!,
     );
@@ -246,13 +344,13 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
 
   /// Shared [ScrollbarThemeData] for light/dark [ThemeData].
   ScrollbarThemeData get scrollbarTheme => ScrollbarThemeData(
-        thumbColor: WidgetStatePropertyAll(scrollbarThumb),
-        trackColor: WidgetStatePropertyAll(scrollbarTrack),
-        trackBorderColor: const WidgetStatePropertyAll(Color(0x00000000)),
-        thickness: const WidgetStatePropertyAll(4),
-        radius: const Radius.circular(8),
-        crossAxisMargin: 6,
-        mainAxisMargin: 8,
-        minThumbLength: 32,
-      );
+    thumbColor: WidgetStatePropertyAll(scrollbarThumb),
+    trackColor: WidgetStatePropertyAll(scrollbarTrack),
+    trackBorderColor: const WidgetStatePropertyAll(Color(0x00000000)),
+    thickness: const WidgetStatePropertyAll(4),
+    radius: const Radius.circular(8),
+    crossAxisMargin: 6,
+    mainAxisMargin: 8,
+    minThumbLength: 32,
+  );
 }
