@@ -19,6 +19,7 @@ import 'package:paga_aqui/data/providers/theme/theme_local_cache.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
+import 'package:paga_aqui/data/repositories/license/device_trial_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
@@ -84,6 +85,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
 
   late final LicenseBloc _licenseBloc = LicenseBloc(
     licenseRepository: di<LicenseRepository>(),
+    trialRepository: di<DeviceTrialRepository>(),
     onboardingRepository: _onboardingRepository,
     urlLauncher: di<AppUrlLauncher>(),
     androidAppLauncher: di<AndroidAppLauncher>(),
@@ -208,6 +210,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
         listenWhen: (previous, current) =>
             previous.isUnlocked && !current.isUnlocked,
         listener: (context, state) {
+          if (_gateNotifier.status != LicenseGateStatus.locked) return;
           if (_maintenanceGateNotifier.isPending ||
               _maintenanceGateNotifier.isEnabled ||
               _maintenanceGateNotifier.isUnreachable) {
