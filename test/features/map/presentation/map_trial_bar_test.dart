@@ -48,7 +48,9 @@ void main() {
       await tester.pumpWidget(_app(days: days, onBuy: () {}));
 
       final expected = days == 1 ? '1 día restante' : '$days días restantes';
-      expect(find.text('Modo de prueba'), findsOneWidget);
+      expect(find.text('Período de prueba'), findsOneWidget);
+      expect(find.text('Periodo de prueba'), findsNothing);
+      expect(find.text('Modo de prueba'), findsNothing);
       expect(find.text(expected), findsOneWidget);
       expect(find.text('Comprar'), findsOneWidget);
     });

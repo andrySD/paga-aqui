@@ -243,7 +243,7 @@
   "trialIntroOnlineNote": "Se necesita conexión para validar el período de prueba.",
   "trialStart": "Iniciar prueba",
   "trialIntroHeroSemantics": "Tres días de prueba",
-  "trialModeLabel": "Modo de prueba",
+  "trialModeLabel": "Período de prueba",
   "trialDaysRemaining": "{days, plural, =1{1 día restante} other{{days} días restantes}}",
   "@trialDaysRemaining": {
     "placeholders": {

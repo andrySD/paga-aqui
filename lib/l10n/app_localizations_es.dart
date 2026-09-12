@@ -761,7 +761,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trialIntroHeroSemantics => 'Tres días de prueba';
 
   @override
-  String get trialModeLabel => 'Modo de prueba';
+  String get trialModeLabel => 'Período de prueba';
 
   @override
   String trialDaysRemaining(int days) {

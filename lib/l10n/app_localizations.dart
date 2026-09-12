@@ -1475,7 +1475,7 @@ abstract class AppLocalizations {
   /// No description provided for @trialModeLabel.
   ///
   /// In es, this message translates to:
-  /// **'Modo de prueba'**
+  /// **'Período de prueba'**
   String get trialModeLabel;
 
   /// No description provided for @trialDaysRemaining.

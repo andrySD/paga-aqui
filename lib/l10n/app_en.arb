@@ -243,7 +243,7 @@
   "trialIntroOnlineNote": "An internet connection is required to validate the trial.",
   "trialStart": "Start trial",
   "trialIntroHeroSemantics": "Three-day trial",
-  "trialModeLabel": "Trial mode",
+  "trialModeLabel": "Trial period",
   "trialDaysRemaining": "{days, plural, =1{1 day remaining} other{{days} days remaining}}",
   "@trialDaysRemaining": {
     "placeholders": {
