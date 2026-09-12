@@ -56,16 +56,19 @@ extension LicenseEventPatterns on LicenseEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LicenseEventStarted value)?  started,TResult Function( _LicenseEventOnboardingCompleted value)?  onboardingCompleted,TResult Function( _LicenseEventRetryPressed value)?  retryPressed,TResult Function( _LicenseEventPurchasePressed value)?  purchasePressed,TResult Function( _LicenseEventOpenApklisPressed value)?  openApklisPressed,TResult Function( _LicenseEventAppResumed value)?  appResumed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LicenseEventStarted value)?  started,TResult Function( _LicenseEventOnboardingCompleted value)?  onboardingCompleted,TResult Function( _LicenseEventRetryPressed value)?  retryPressed,TResult Function( _LicenseEventStartTrialPressed value)?  startTrialPressed,TResult Function( _LicenseEventPurchasePressed value)?  purchasePressed,TResult Function( _LicenseEventOpenApklisPressed value)?  openApklisPressed,TResult Function( _LicenseEventAppResumed value)?  appResumed,TResult Function( _LicenseEventTrialDayElapsed value)?  trialDayElapsed,TResult Function( _LicenseEventTrialExpired value)?  trialExpired,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _LicenseEventStarted() when started != null:
 return started(_that);case _LicenseEventOnboardingCompleted() when onboardingCompleted != null:
 return onboardingCompleted(_that);case _LicenseEventRetryPressed() when retryPressed != null:
-return retryPressed(_that);case _LicenseEventPurchasePressed() when purchasePressed != null:
+return retryPressed(_that);case _LicenseEventStartTrialPressed() when startTrialPressed != null:
+return startTrialPressed(_that);case _LicenseEventPurchasePressed() when purchasePressed != null:
 return purchasePressed(_that);case _LicenseEventOpenApklisPressed() when openApklisPressed != null:
 return openApklisPressed(_that);case _LicenseEventAppResumed() when appResumed != null:
-return appResumed(_that);case _:
+return appResumed(_that);case _LicenseEventTrialDayElapsed() when trialDayElapsed != null:
+return trialDayElapsed(_that);case _LicenseEventTrialExpired() when trialExpired != null:
+return trialExpired(_that);case _:
   return orElse();
 
 }
@@ -83,16 +86,19 @@ return appResumed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LicenseEventStarted value)  started,required TResult Function( _LicenseEventOnboardingCompleted value)  onboardingCompleted,required TResult Function( _LicenseEventRetryPressed value)  retryPressed,required TResult Function( _LicenseEventPurchasePressed value)  purchasePressed,required TResult Function( _LicenseEventOpenApklisPressed value)  openApklisPressed,required TResult Function( _LicenseEventAppResumed value)  appResumed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LicenseEventStarted value)  started,required TResult Function( _LicenseEventOnboardingCompleted value)  onboardingCompleted,required TResult Function( _LicenseEventRetryPressed value)  retryPressed,required TResult Function( _LicenseEventStartTrialPressed value)  startTrialPressed,required TResult Function( _LicenseEventPurchasePressed value)  purchasePressed,required TResult Function( _LicenseEventOpenApklisPressed value)  openApklisPressed,required TResult Function( _LicenseEventAppResumed value)  appResumed,required TResult Function( _LicenseEventTrialDayElapsed value)  trialDayElapsed,required TResult Function( _LicenseEventTrialExpired value)  trialExpired,}){
 final _that = this;
 switch (_that) {
 case _LicenseEventStarted():
 return started(_that);case _LicenseEventOnboardingCompleted():
 return onboardingCompleted(_that);case _LicenseEventRetryPressed():
-return retryPressed(_that);case _LicenseEventPurchasePressed():
+return retryPressed(_that);case _LicenseEventStartTrialPressed():
+return startTrialPressed(_that);case _LicenseEventPurchasePressed():
 return purchasePressed(_that);case _LicenseEventOpenApklisPressed():
 return openApklisPressed(_that);case _LicenseEventAppResumed():
-return appResumed(_that);case _:
+return appResumed(_that);case _LicenseEventTrialDayElapsed():
+return trialDayElapsed(_that);case _LicenseEventTrialExpired():
+return trialExpired(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -109,16 +115,19 @@ return appResumed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LicenseEventStarted value)?  started,TResult? Function( _LicenseEventOnboardingCompleted value)?  onboardingCompleted,TResult? Function( _LicenseEventRetryPressed value)?  retryPressed,TResult? Function( _LicenseEventPurchasePressed value)?  purchasePressed,TResult? Function( _LicenseEventOpenApklisPressed value)?  openApklisPressed,TResult? Function( _LicenseEventAppResumed value)?  appResumed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LicenseEventStarted value)?  started,TResult? Function( _LicenseEventOnboardingCompleted value)?  onboardingCompleted,TResult? Function( _LicenseEventRetryPressed value)?  retryPressed,TResult? Function( _LicenseEventStartTrialPressed value)?  startTrialPressed,TResult? Function( _LicenseEventPurchasePressed value)?  purchasePressed,TResult? Function( _LicenseEventOpenApklisPressed value)?  openApklisPressed,TResult? Function( _LicenseEventAppResumed value)?  appResumed,TResult? Function( _LicenseEventTrialDayElapsed value)?  trialDayElapsed,TResult? Function( _LicenseEventTrialExpired value)?  trialExpired,}){
 final _that = this;
 switch (_that) {
 case _LicenseEventStarted() when started != null:
 return started(_that);case _LicenseEventOnboardingCompleted() when onboardingCompleted != null:
 return onboardingCompleted(_that);case _LicenseEventRetryPressed() when retryPressed != null:
-return retryPressed(_that);case _LicenseEventPurchasePressed() when purchasePressed != null:
+return retryPressed(_that);case _LicenseEventStartTrialPressed() when startTrialPressed != null:
+return startTrialPressed(_that);case _LicenseEventPurchasePressed() when purchasePressed != null:
 return purchasePressed(_that);case _LicenseEventOpenApklisPressed() when openApklisPressed != null:
 return openApklisPressed(_that);case _LicenseEventAppResumed() when appResumed != null:
-return appResumed(_that);case _:
+return appResumed(_that);case _LicenseEventTrialDayElapsed() when trialDayElapsed != null:
+return trialDayElapsed(_that);case _LicenseEventTrialExpired() when trialExpired != null:
+return trialExpired(_that);case _:
   return null;
 
 }
@@ -135,15 +144,18 @@ return appResumed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  onboardingCompleted,TResult Function()?  retryPressed,TResult Function()?  purchasePressed,TResult Function()?  openApklisPressed,TResult Function()?  appResumed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  onboardingCompleted,TResult Function()?  retryPressed,TResult Function()?  startTrialPressed,TResult Function()?  purchasePressed,TResult Function()?  openApklisPressed,TResult Function()?  appResumed,TResult Function()?  trialDayElapsed,TResult Function()?  trialExpired,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LicenseEventStarted() when started != null:
 return started();case _LicenseEventOnboardingCompleted() when onboardingCompleted != null:
 return onboardingCompleted();case _LicenseEventRetryPressed() when retryPressed != null:
-return retryPressed();case _LicenseEventPurchasePressed() when purchasePressed != null:
+return retryPressed();case _LicenseEventStartTrialPressed() when startTrialPressed != null:
+return startTrialPressed();case _LicenseEventPurchasePressed() when purchasePressed != null:
 return purchasePressed();case _LicenseEventOpenApklisPressed() when openApklisPressed != null:
 return openApklisPressed();case _LicenseEventAppResumed() when appResumed != null:
-return appResumed();case _:
+return appResumed();case _LicenseEventTrialDayElapsed() when trialDayElapsed != null:
+return trialDayElapsed();case _LicenseEventTrialExpired() when trialExpired != null:
+return trialExpired();case _:
   return orElse();
 
 }
@@ -161,15 +173,18 @@ return appResumed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  onboardingCompleted,required TResult Function()  retryPressed,required TResult Function()  purchasePressed,required TResult Function()  openApklisPressed,required TResult Function()  appResumed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  onboardingCompleted,required TResult Function()  retryPressed,required TResult Function()  startTrialPressed,required TResult Function()  purchasePressed,required TResult Function()  openApklisPressed,required TResult Function()  appResumed,required TResult Function()  trialDayElapsed,required TResult Function()  trialExpired,}) {final _that = this;
 switch (_that) {
 case _LicenseEventStarted():
 return started();case _LicenseEventOnboardingCompleted():
 return onboardingCompleted();case _LicenseEventRetryPressed():
-return retryPressed();case _LicenseEventPurchasePressed():
+return retryPressed();case _LicenseEventStartTrialPressed():
+return startTrialPressed();case _LicenseEventPurchasePressed():
 return purchasePressed();case _LicenseEventOpenApklisPressed():
 return openApklisPressed();case _LicenseEventAppResumed():
-return appResumed();case _:
+return appResumed();case _LicenseEventTrialDayElapsed():
+return trialDayElapsed();case _LicenseEventTrialExpired():
+return trialExpired();case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -186,15 +201,18 @@ return appResumed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  onboardingCompleted,TResult? Function()?  retryPressed,TResult? Function()?  purchasePressed,TResult? Function()?  openApklisPressed,TResult? Function()?  appResumed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  onboardingCompleted,TResult? Function()?  retryPressed,TResult? Function()?  startTrialPressed,TResult? Function()?  purchasePressed,TResult? Function()?  openApklisPressed,TResult? Function()?  appResumed,TResult? Function()?  trialDayElapsed,TResult? Function()?  trialExpired,}) {final _that = this;
 switch (_that) {
 case _LicenseEventStarted() when started != null:
 return started();case _LicenseEventOnboardingCompleted() when onboardingCompleted != null:
 return onboardingCompleted();case _LicenseEventRetryPressed() when retryPressed != null:
-return retryPressed();case _LicenseEventPurchasePressed() when purchasePressed != null:
+return retryPressed();case _LicenseEventStartTrialPressed() when startTrialPressed != null:
+return startTrialPressed();case _LicenseEventPurchasePressed() when purchasePressed != null:
 return purchasePressed();case _LicenseEventOpenApklisPressed() when openApklisPressed != null:
 return openApklisPressed();case _LicenseEventAppResumed() when appResumed != null:
-return appResumed();case _:
+return appResumed();case _LicenseEventTrialDayElapsed() when trialDayElapsed != null:
+return trialDayElapsed();case _LicenseEventTrialExpired() when trialExpired != null:
+return trialExpired();case _:
   return null;
 
 }
@@ -301,6 +319,38 @@ String toString() {
 /// @nodoc
 
 
+class _LicenseEventStartTrialPressed implements LicenseEvent {
+  const _LicenseEventStartTrialPressed();
+
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseEventStartTrialPressed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LicenseEvent.startTrialPressed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class _LicenseEventPurchasePressed implements LicenseEvent {
   const _LicenseEventPurchasePressed();
   
@@ -395,10 +445,74 @@ String toString() {
 
 
 /// @nodoc
+
+
+class _LicenseEventTrialDayElapsed implements LicenseEvent {
+  const _LicenseEventTrialDayElapsed();
+
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseEventTrialDayElapsed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LicenseEvent.trialDayElapsed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _LicenseEventTrialExpired implements LicenseEvent {
+  const _LicenseEventTrialExpired();
+
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseEventTrialExpired);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'LicenseEvent.trialExpired()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
 mixin _$LicenseState {
 
- bool get isUnlocked; bool get isChecking; bool get isPurchasing; bool get hasResolvedInitialDecision; LicensePaywallKind? get paywallKind;/// [AppError] wire code for localized UI — never raw Apklis payloads.
- String? get errorCode;
+ LicenseAccessKind get accessKind; bool get isChecking; bool get isPurchasing; bool get isClaimingTrial; bool get hasResolvedInitialDecision; DeviceTrial? get trial; int get remainingTrialDays; LicensePaywallKind? get paywallKind;/// [AppError] wire code for localized UI — never raw Apklis payloads.
+ String? get errorCode; LicensePaywallKind? get lastApklisPaywallKind; String? get lastApklisErrorCode;
 /// Create a copy of LicenseState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -409,16 +523,16 @@ $LicenseStateCopyWith<LicenseState> get copyWith => _$LicenseStateCopyWithImpl<L
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LicenseState&&(identical(other.isUnlocked, isUnlocked) || other.isUnlocked == isUnlocked)&&(identical(other.isChecking, isChecking) || other.isChecking == isChecking)&&(identical(other.isPurchasing, isPurchasing) || other.isPurchasing == isPurchasing)&&(identical(other.hasResolvedInitialDecision, hasResolvedInitialDecision) || other.hasResolvedInitialDecision == hasResolvedInitialDecision)&&(identical(other.paywallKind, paywallKind) || other.paywallKind == paywallKind)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LicenseState&&(identical(other.accessKind, accessKind) || other.accessKind == accessKind)&&(identical(other.isChecking, isChecking) || other.isChecking == isChecking)&&(identical(other.isPurchasing, isPurchasing) || other.isPurchasing == isPurchasing)&&(identical(other.isClaimingTrial, isClaimingTrial) || other.isClaimingTrial == isClaimingTrial)&&(identical(other.hasResolvedInitialDecision, hasResolvedInitialDecision) || other.hasResolvedInitialDecision == hasResolvedInitialDecision)&&(identical(other.trial, trial) || other.trial == trial)&&(identical(other.remainingTrialDays, remainingTrialDays) || other.remainingTrialDays == remainingTrialDays)&&(identical(other.paywallKind, paywallKind) || other.paywallKind == paywallKind)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.lastApklisPaywallKind, lastApklisPaywallKind) || other.lastApklisPaywallKind == lastApklisPaywallKind)&&(identical(other.lastApklisErrorCode, lastApklisErrorCode) || other.lastApklisErrorCode == lastApklisErrorCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isUnlocked,isChecking,isPurchasing,hasResolvedInitialDecision,paywallKind,errorCode);
+int get hashCode => Object.hash(runtimeType,accessKind,isChecking,isPurchasing,isClaimingTrial,hasResolvedInitialDecision,trial,remainingTrialDays,paywallKind,errorCode,lastApklisPaywallKind,lastApklisErrorCode);
 
 @override
 String toString() {
-  return 'LicenseState(isUnlocked: $isUnlocked, isChecking: $isChecking, isPurchasing: $isPurchasing, hasResolvedInitialDecision: $hasResolvedInitialDecision, paywallKind: $paywallKind, errorCode: $errorCode)';
+  return 'LicenseState(accessKind: $accessKind, isChecking: $isChecking, isPurchasing: $isPurchasing, isClaimingTrial: $isClaimingTrial, hasResolvedInitialDecision: $hasResolvedInitialDecision, trial: $trial, remainingTrialDays: $remainingTrialDays, paywallKind: $paywallKind, errorCode: $errorCode, lastApklisPaywallKind: $lastApklisPaywallKind, lastApklisErrorCode: $lastApklisErrorCode)';
 }
 
 
@@ -429,11 +543,11 @@ abstract mixin class $LicenseStateCopyWith<$Res>  {
   factory $LicenseStateCopyWith(LicenseState value, $Res Function(LicenseState) _then) = _$LicenseStateCopyWithImpl;
 @useResult
 $Res call({
- bool isUnlocked, bool isChecking, bool isPurchasing, bool hasResolvedInitialDecision, LicensePaywallKind? paywallKind, String? errorCode
+ LicenseAccessKind accessKind, bool isChecking, bool isPurchasing, bool isClaimingTrial, bool hasResolvedInitialDecision, DeviceTrial? trial, int remainingTrialDays, LicensePaywallKind? paywallKind, String? errorCode, LicensePaywallKind? lastApklisPaywallKind, String? lastApklisErrorCode
 });
 
 
-
+$DeviceTrialCopyWith<$Res>? get trial;
 
 }
 /// @nodoc
@@ -446,18 +560,35 @@ class _$LicenseStateCopyWithImpl<$Res>
 
 /// Create a copy of LicenseState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isUnlocked = null,Object? isChecking = null,Object? isPurchasing = null,Object? hasResolvedInitialDecision = null,Object? paywallKind = freezed,Object? errorCode = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessKind = null,Object? isChecking = null,Object? isPurchasing = null,Object? isClaimingTrial = null,Object? hasResolvedInitialDecision = null,Object? trial = freezed,Object? remainingTrialDays = null,Object? paywallKind = freezed,Object? errorCode = freezed,Object? lastApklisPaywallKind = freezed,Object? lastApklisErrorCode = freezed,}) {
   return _then(LicenseState(
-isUnlocked: null == isUnlocked ? _self.isUnlocked : isUnlocked // ignore: cast_nullable_to_non_nullable
-as bool,isChecking: null == isChecking ? _self.isChecking : isChecking // ignore: cast_nullable_to_non_nullable
+accessKind: null == accessKind ? _self.accessKind : accessKind // ignore: cast_nullable_to_non_nullable
+as LicenseAccessKind,isChecking: null == isChecking ? _self.isChecking : isChecking // ignore: cast_nullable_to_non_nullable
 as bool,isPurchasing: null == isPurchasing ? _self.isPurchasing : isPurchasing // ignore: cast_nullable_to_non_nullable
+as bool,isClaimingTrial: null == isClaimingTrial ? _self.isClaimingTrial : isClaimingTrial // ignore: cast_nullable_to_non_nullable
 as bool,hasResolvedInitialDecision: null == hasResolvedInitialDecision ? _self.hasResolvedInitialDecision : hasResolvedInitialDecision // ignore: cast_nullable_to_non_nullable
-as bool,paywallKind: freezed == paywallKind ? _self.paywallKind : paywallKind // ignore: cast_nullable_to_non_nullable
+as bool,trial: freezed == trial ? _self.trial : trial // ignore: cast_nullable_to_non_nullable
+as DeviceTrial?,remainingTrialDays: null == remainingTrialDays ? _self.remainingTrialDays : remainingTrialDays // ignore: cast_nullable_to_non_nullable
+as int,paywallKind: freezed == paywallKind ? _self.paywallKind : paywallKind // ignore: cast_nullable_to_non_nullable
 as LicensePaywallKind?,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
+as String?,lastApklisPaywallKind: freezed == lastApklisPaywallKind ? _self.lastApklisPaywallKind : lastApklisPaywallKind // ignore: cast_nullable_to_non_nullable
+as LicensePaywallKind?,lastApklisErrorCode: freezed == lastApklisErrorCode ? _self.lastApklisErrorCode : lastApklisErrorCode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
+/// Create a copy of LicenseState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DeviceTrialCopyWith<$Res>? get trial {
+    if (_self.trial == null) {
+    return null;
+  }
 
+  return $DeviceTrialCopyWith<$Res>(_self.trial!, (value) {
+    return _then(_self.copyWith(trial: value));
+  });
+}
 }
 
 
@@ -539,10 +670,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  bool hasResolvedInitialDecision,  LicensePaywallKind? paywallKind,  String? errorCode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LicenseAccessKind accessKind,  bool isChecking,  bool isPurchasing,  bool isClaimingTrial,  bool hasResolvedInitialDecision,  DeviceTrial? trial,  int remainingTrialDays,  LicensePaywallKind? paywallKind,  String? errorCode,  LicensePaywallKind? lastApklisPaywallKind,  String? lastApklisErrorCode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LicenseState() when $default != null:
-return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasResolvedInitialDecision,_that.paywallKind,_that.errorCode);case _:
+return $default(_that.accessKind,_that.isChecking,_that.isPurchasing,_that.isClaimingTrial,_that.hasResolvedInitialDecision,_that.trial,_that.remainingTrialDays,_that.paywallKind,_that.errorCode,_that.lastApklisPaywallKind,_that.lastApklisErrorCode);case _:
   return orElse();
 
 }
@@ -560,10 +691,10 @@ return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasRe
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  bool hasResolvedInitialDecision,  LicensePaywallKind? paywallKind,  String? errorCode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LicenseAccessKind accessKind,  bool isChecking,  bool isPurchasing,  bool isClaimingTrial,  bool hasResolvedInitialDecision,  DeviceTrial? trial,  int remainingTrialDays,  LicensePaywallKind? paywallKind,  String? errorCode,  LicensePaywallKind? lastApklisPaywallKind,  String? lastApklisErrorCode)  $default,) {final _that = this;
 switch (_that) {
 case _LicenseState():
-return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasResolvedInitialDecision,_that.paywallKind,_that.errorCode);case _:
+return $default(_that.accessKind,_that.isChecking,_that.isPurchasing,_that.isClaimingTrial,_that.hasResolvedInitialDecision,_that.trial,_that.remainingTrialDays,_that.paywallKind,_that.errorCode,_that.lastApklisPaywallKind,_that.lastApklisErrorCode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -580,10 +711,10 @@ return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasRe
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isUnlocked,  bool isChecking,  bool isPurchasing,  bool hasResolvedInitialDecision,  LicensePaywallKind? paywallKind,  String? errorCode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LicenseAccessKind accessKind,  bool isChecking,  bool isPurchasing,  bool isClaimingTrial,  bool hasResolvedInitialDecision,  DeviceTrial? trial,  int remainingTrialDays,  LicensePaywallKind? paywallKind,  String? errorCode,  LicensePaywallKind? lastApklisPaywallKind,  String? lastApklisErrorCode)?  $default,) {final _that = this;
 switch (_that) {
 case _LicenseState() when $default != null:
-return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasResolvedInitialDecision,_that.paywallKind,_that.errorCode);case _:
+return $default(_that.accessKind,_that.isChecking,_that.isPurchasing,_that.isClaimingTrial,_that.hasResolvedInitialDecision,_that.trial,_that.remainingTrialDays,_that.paywallKind,_that.errorCode,_that.lastApklisPaywallKind,_that.lastApklisErrorCode);case _:
   return null;
 
 }
@@ -595,16 +726,21 @@ return $default(_that.isUnlocked,_that.isChecking,_that.isPurchasing,_that.hasRe
 
 
 class _LicenseState extends LicenseState {
-  const _LicenseState({this.isUnlocked = false, this.isChecking = false, this.isPurchasing = false, this.hasResolvedInitialDecision = false, this.paywallKind, this.errorCode}): super._();
+  const _LicenseState({this.accessKind = LicenseAccessKind.unknown, this.isChecking = false, this.isPurchasing = false, this.isClaimingTrial = false, this.hasResolvedInitialDecision = false, this.trial, this.remainingTrialDays = 0, this.paywallKind, this.errorCode, this.lastApklisPaywallKind, this.lastApklisErrorCode}): super._();
   
 
-@override@JsonKey() final  bool isUnlocked;
+@override@JsonKey() final  LicenseAccessKind accessKind;
 @override@JsonKey() final  bool isChecking;
 @override@JsonKey() final  bool isPurchasing;
+@override@JsonKey() final  bool isClaimingTrial;
 @override@JsonKey() final  bool hasResolvedInitialDecision;
+@override final  DeviceTrial? trial;
+@override@JsonKey() final  int remainingTrialDays;
 @override final  LicensePaywallKind? paywallKind;
 /// [AppError] wire code for localized UI — never raw Apklis payloads.
 @override final  String? errorCode;
+@override final  LicensePaywallKind? lastApklisPaywallKind;
+@override final  String? lastApklisErrorCode;
 
 /// Create a copy of LicenseState
 /// with the given fields replaced by the non-null parameter values.
@@ -616,16 +752,16 @@ _$LicenseStateCopyWith<_LicenseState> get copyWith => __$LicenseStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseState&&(identical(other.isUnlocked, isUnlocked) || other.isUnlocked == isUnlocked)&&(identical(other.isChecking, isChecking) || other.isChecking == isChecking)&&(identical(other.isPurchasing, isPurchasing) || other.isPurchasing == isPurchasing)&&(identical(other.hasResolvedInitialDecision, hasResolvedInitialDecision) || other.hasResolvedInitialDecision == hasResolvedInitialDecision)&&(identical(other.paywallKind, paywallKind) || other.paywallKind == paywallKind)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseState&&(identical(other.accessKind, accessKind) || other.accessKind == accessKind)&&(identical(other.isChecking, isChecking) || other.isChecking == isChecking)&&(identical(other.isPurchasing, isPurchasing) || other.isPurchasing == isPurchasing)&&(identical(other.isClaimingTrial, isClaimingTrial) || other.isClaimingTrial == isClaimingTrial)&&(identical(other.hasResolvedInitialDecision, hasResolvedInitialDecision) || other.hasResolvedInitialDecision == hasResolvedInitialDecision)&&(identical(other.trial, trial) || other.trial == trial)&&(identical(other.remainingTrialDays, remainingTrialDays) || other.remainingTrialDays == remainingTrialDays)&&(identical(other.paywallKind, paywallKind) || other.paywallKind == paywallKind)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.lastApklisPaywallKind, lastApklisPaywallKind) || other.lastApklisPaywallKind == lastApklisPaywallKind)&&(identical(other.lastApklisErrorCode, lastApklisErrorCode) || other.lastApklisErrorCode == lastApklisErrorCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isUnlocked,isChecking,isPurchasing,hasResolvedInitialDecision,paywallKind,errorCode);
+int get hashCode => Object.hash(runtimeType,accessKind,isChecking,isPurchasing,isClaimingTrial,hasResolvedInitialDecision,trial,remainingTrialDays,paywallKind,errorCode,lastApklisPaywallKind,lastApklisErrorCode);
 
 @override
 String toString() {
-  return 'LicenseState(isUnlocked: $isUnlocked, isChecking: $isChecking, isPurchasing: $isPurchasing, hasResolvedInitialDecision: $hasResolvedInitialDecision, paywallKind: $paywallKind, errorCode: $errorCode)';
+  return 'LicenseState(accessKind: $accessKind, isChecking: $isChecking, isPurchasing: $isPurchasing, isClaimingTrial: $isClaimingTrial, hasResolvedInitialDecision: $hasResolvedInitialDecision, trial: $trial, remainingTrialDays: $remainingTrialDays, paywallKind: $paywallKind, errorCode: $errorCode, lastApklisPaywallKind: $lastApklisPaywallKind, lastApklisErrorCode: $lastApklisErrorCode)';
 }
 
 
@@ -636,11 +772,11 @@ abstract mixin class _$LicenseStateCopyWith<$Res> implements $LicenseStateCopyWi
   factory _$LicenseStateCopyWith(_LicenseState value, $Res Function(_LicenseState) _then) = __$LicenseStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool isUnlocked, bool isChecking, bool isPurchasing, bool hasResolvedInitialDecision, LicensePaywallKind? paywallKind, String? errorCode
+ LicenseAccessKind accessKind, bool isChecking, bool isPurchasing, bool isClaimingTrial, bool hasResolvedInitialDecision, DeviceTrial? trial, int remainingTrialDays, LicensePaywallKind? paywallKind, String? errorCode, LicensePaywallKind? lastApklisPaywallKind, String? lastApklisErrorCode
 });
 
 
-
+@override $DeviceTrialCopyWith<$Res>? get trial;
 
 }
 /// @nodoc
@@ -653,19 +789,36 @@ class __$LicenseStateCopyWithImpl<$Res>
 
 /// Create a copy of LicenseState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isUnlocked = null,Object? isChecking = null,Object? isPurchasing = null,Object? hasResolvedInitialDecision = null,Object? paywallKind = freezed,Object? errorCode = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessKind = null,Object? isChecking = null,Object? isPurchasing = null,Object? isClaimingTrial = null,Object? hasResolvedInitialDecision = null,Object? trial = freezed,Object? remainingTrialDays = null,Object? paywallKind = freezed,Object? errorCode = freezed,Object? lastApklisPaywallKind = freezed,Object? lastApklisErrorCode = freezed,}) {
   return _then(_LicenseState(
-isUnlocked: null == isUnlocked ? _self.isUnlocked : isUnlocked // ignore: cast_nullable_to_non_nullable
-as bool,isChecking: null == isChecking ? _self.isChecking : isChecking // ignore: cast_nullable_to_non_nullable
+accessKind: null == accessKind ? _self.accessKind : accessKind // ignore: cast_nullable_to_non_nullable
+as LicenseAccessKind,isChecking: null == isChecking ? _self.isChecking : isChecking // ignore: cast_nullable_to_non_nullable
 as bool,isPurchasing: null == isPurchasing ? _self.isPurchasing : isPurchasing // ignore: cast_nullable_to_non_nullable
+as bool,isClaimingTrial: null == isClaimingTrial ? _self.isClaimingTrial : isClaimingTrial // ignore: cast_nullable_to_non_nullable
 as bool,hasResolvedInitialDecision: null == hasResolvedInitialDecision ? _self.hasResolvedInitialDecision : hasResolvedInitialDecision // ignore: cast_nullable_to_non_nullable
-as bool,paywallKind: freezed == paywallKind ? _self.paywallKind : paywallKind // ignore: cast_nullable_to_non_nullable
+as bool,trial: freezed == trial ? _self.trial : trial // ignore: cast_nullable_to_non_nullable
+as DeviceTrial?,remainingTrialDays: null == remainingTrialDays ? _self.remainingTrialDays : remainingTrialDays // ignore: cast_nullable_to_non_nullable
+as int,paywallKind: freezed == paywallKind ? _self.paywallKind : paywallKind // ignore: cast_nullable_to_non_nullable
 as LicensePaywallKind?,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
+as String?,lastApklisPaywallKind: freezed == lastApklisPaywallKind ? _self.lastApklisPaywallKind : lastApklisPaywallKind // ignore: cast_nullable_to_non_nullable
+as LicensePaywallKind?,lastApklisErrorCode: freezed == lastApklisErrorCode ? _self.lastApklisErrorCode : lastApklisErrorCode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
 
+/// Create a copy of LicenseState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DeviceTrialCopyWith<$Res>? get trial {
+    if (_self.trial == null) {
+    return null;
+  }
 
+  return $DeviceTrialCopyWith<$Res>(_self.trial!, (value) {
+    return _then(_self.copyWith(trial: value));
+  });
+}
 }
 
 // dart format on

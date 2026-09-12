@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:paga_aqui/core/errors/app_error.dart';
 import 'package:paga_aqui/core/errors/app_error_mapper.dart';
 import 'package:paga_aqui/core/platform/android_app_launcher.dart';
+import 'package:paga_aqui/core/platform/android_device_id.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
+import 'package:paga_aqui/data/models/license/device_trial.dart';
+import 'package:paga_aqui/data/repositories/license/device_trial_repository.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/features/license/apklis_links.dart';
@@ -15,38 +19,53 @@ part 'license_bloc.freezed.dart';
 part 'license_event.dart';
 part 'license_state.dart';
 
+enum _PendingTrialOperation { none, read, claim, consume }
+
 /// Apklis license gate: verify on every open; unlock is in-memory only.
 class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
   LicenseBloc({
     required LicenseRepository licenseRepository,
+    required DeviceTrialRepository trialRepository,
     required OnboardingRepository onboardingRepository,
     required AppUrlLauncher urlLauncher,
     required AndroidAppLauncher androidAppLauncher,
     required LicenseGateNotifier gateNotifier,
     Duration verifyTimeout = const Duration(seconds: 30),
+    Duration trialTimeout = const Duration(seconds: 10),
   }) : _licenseRepository = licenseRepository,
+       _trialRepository = trialRepository,
        _onboardingRepository = onboardingRepository,
        _urlLauncher = urlLauncher,
        _androidAppLauncher = androidAppLauncher,
        _gateNotifier = gateNotifier,
        _verifyTimeout = verifyTimeout,
+       _trialTimeout = trialTimeout,
        super(const LicenseState()) {
     on<_LicenseEventStarted>(_onStarted);
     on<_LicenseEventOnboardingCompleted>(_onOnboardingCompleted);
     on<_LicenseEventRetryPressed>(_onRetryPressed);
+    on<_LicenseEventStartTrialPressed>(_onStartTrialPressed);
     on<_LicenseEventPurchasePressed>(_onPurchasePressed);
     on<_LicenseEventOpenApklisPressed>(_onOpenApklisPressed);
     on<_LicenseEventAppResumed>(_onAppResumed);
+    on<_LicenseEventTrialDayElapsed>(_onTrialDayElapsed);
+    on<_LicenseEventTrialExpired>(_onTrialExpired);
   }
 
   final LicenseRepository _licenseRepository;
+  final DeviceTrialRepository _trialRepository;
   final OnboardingRepository _onboardingRepository;
   final AppUrlLauncher _urlLauncher;
   final AndroidAppLauncher _androidAppLauncher;
   final LicenseGateNotifier _gateNotifier;
   final Duration _verifyTimeout;
+  final Duration _trialTimeout;
 
   bool _remoteInFlight = false;
+  bool _expiryRefreshPending = false;
+  _PendingTrialOperation _pendingOperation = _PendingTrialOperation.none;
+  Timer? _trialDayTimer;
+  Timer? _trialExpiryTimer;
 
   Future<void> _onStarted(
     _LicenseEventStarted event,
@@ -66,15 +85,59 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     _LicenseEventRetryPressed event,
     Emitter<LicenseState> emit,
   ) async {
-    if (state.isBusy || state.isUnlocked) return;
-    await _verifyRemote(emit);
+    if (state.isBusy || _remoteInFlight) return;
+    if (_pendingOperation == _PendingTrialOperation.none) {
+      if (_gateNotifier.status == LicenseGateStatus.unreachable ||
+          _gateNotifier.status == LicenseGateStatus.accessVerificationFailed) {
+        return;
+      }
+      if (state.isPaid || state.accessKind == LicenseAccessKind.bypassed) {
+        return;
+      }
+      await _verifyRemote(emit);
+      return;
+    }
+    await _retryPendingOperation(emit);
+  }
+
+  Future<void> _onStartTrialPressed(
+    _LicenseEventStartTrialPressed event,
+    Emitter<LicenseState> emit,
+  ) async {
+    if (state.accessKind != LicenseAccessKind.trialAvailable ||
+        state.isBusy ||
+        _remoteInFlight) {
+      return;
+    }
+
+    _remoteInFlight = true;
+    _pendingOperation = _PendingTrialOperation.claim;
+    _gateNotifier.update(status: LicenseGateStatus.pending);
+    emit(
+      state.copyWith(
+        accessKind: LicenseAccessKind.unknown,
+        isClaimingTrial: true,
+        paywallKind: null,
+        errorCode: null,
+      ),
+    );
+    try {
+      await _claimTrial(emit);
+    } finally {
+      _finishRemoteOperation();
+    }
   }
 
   Future<void> _onPurchasePressed(
     _LicenseEventPurchasePressed event,
     Emitter<LicenseState> emit,
   ) async {
-    if (state.isBusy || state.isUnlocked || _remoteInFlight) return;
+    if (state.isBusy ||
+        state.isPaid ||
+        state.accessKind == LicenseAccessKind.bypassed ||
+        _remoteInFlight) {
+      return;
+    }
     _remoteInFlight = true;
     emit(
       state.copyWith(isPurchasing: true, paywallKind: null, errorCode: null),
@@ -82,18 +145,22 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     try {
       final result = await _licenseRepository.purchaseWithApklis();
       if (result.paid) {
-        _setUnlocked(emit, unlocked: true, hasResolvedInitialDecision: true);
+        await _consumePaidTrial(emit);
         return;
       }
-      emit(
-        state.copyWith(
-          isPurchasing: false,
-          paywallKind: _kindForResult(result),
-          errorCode: appErrorFromApklisLicenseResult(result).code,
-        ),
+      _emitPurchaseFailure(
+        emit,
+        paywallKind: _kindForResult(result),
+        errorCode: appErrorFromApklisLicenseResult(result).code,
+      );
+    } catch (error) {
+      _emitPurchaseFailure(
+        emit,
+        paywallKind: LicensePaywallKind.pluginError,
+        errorCode: appErrorFromObject(error).code,
       );
     } finally {
-      _remoteInFlight = false;
+      _finishRemoteOperation();
     }
   }
 
@@ -153,10 +220,40 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     if (!_onboardingRepository.isCompleted) return;
     if (state.isBusy || _remoteInFlight) return;
     if (_licenseRepository.isGateBypassed) {
-      _setUnlocked(emit, unlocked: true, hasResolvedInitialDecision: true);
+      _emitBypassed(emit);
+      return;
+    }
+    if (_pendingOperation != _PendingTrialOperation.none) {
+      await _retryPendingOperation(emit);
       return;
     }
     await _verifyRemote(emit);
+  }
+
+  void _onTrialDayElapsed(
+    _LicenseEventTrialDayElapsed event,
+    Emitter<LicenseState> emit,
+  ) {
+    if (!state.isTrialActive || state.remainingTrialDays <= 1) return;
+    emit(state.copyWith(remainingTrialDays: state.remainingTrialDays - 1));
+    if (state.remainingTrialDays > 1) {
+      _trialDayTimer = Timer(const Duration(days: 1), () {
+        if (!isClosed) add(const LicenseEvent.trialDayElapsed());
+      });
+    }
+  }
+
+  Future<void> _onTrialExpired(
+    _LicenseEventTrialExpired event,
+    Emitter<LicenseState> emit,
+  ) async {
+    if (!state.isTrialActive) return;
+    if (_remoteInFlight || state.isBusy) {
+      _expiryRefreshPending = true;
+      return;
+    }
+    _cancelTrialTimers();
+    await _verifyRemote(emit, forceGatePending: true);
   }
 
   Future<void> _refreshEntitlement(
@@ -164,7 +261,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     required bool requireOnboarding,
   }) async {
     if (_licenseRepository.isGateBypassed) {
-      _setUnlocked(emit, unlocked: true, hasResolvedInitialDecision: true);
+      _emitBypassed(emit);
       return;
     }
 
@@ -174,84 +271,431 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
 
     await _verifyRemote(
       emit,
-      markInitialDecisionResolved: !state.hasResolvedInitialDecision,
+      forceGatePending: !state.hasResolvedInitialDecision,
     );
   }
 
   Future<void> _verifyRemote(
     Emitter<LicenseState> emit, {
-    bool markInitialDecisionResolved = false,
+    bool forceGatePending = false,
   }) async {
     if (_remoteInFlight) return;
     _remoteInFlight = true;
-    if (markInitialDecisionResolved) {
+    _pendingOperation = _PendingTrialOperation.none;
+    if (forceGatePending) {
+      _cancelTrialTimers();
       _gateNotifier.update(status: LicenseGateStatus.pending);
     }
     emit(
       state.copyWith(
+        accessKind: forceGatePending
+            ? LicenseAccessKind.unknown
+            : state.accessKind,
         isChecking: true,
+        isClaimingTrial: false,
         paywallKind: null,
         errorCode: null,
-        hasResolvedInitialDecision:
-            state.hasResolvedInitialDecision && !markInitialDecisionResolved,
+        trial: forceGatePending ? null : state.trial,
+        remainingTrialDays: forceGatePending ? 0 : state.remainingTrialDays,
       ),
     );
     try {
-      final result = await _licenseRepository.verifyWithApklis().timeout(
-        _verifyTimeout,
-      );
-      if (result.paid) {
-        _setUnlocked(
+      ApklisLicenseResult result;
+      try {
+        result = await _licenseRepository.verifyWithApklis().timeout(
+          _verifyTimeout,
+        );
+      } on TimeoutException {
+        await _readTrial(
           emit,
-          unlocked: true,
-          hasResolvedInitialDecision:
-              state.hasResolvedInitialDecision || markInitialDecisionResolved,
+          paywallKind: LicensePaywallKind.pluginError,
+          errorCode: appErrorFromObject(TimeoutException('verify')).code,
+        );
+        return;
+      } catch (error) {
+        await _readTrial(
+          emit,
+          paywallKind: LicensePaywallKind.pluginError,
+          errorCode: appErrorFromObject(error).code,
         );
         return;
       }
 
-      _emitLockedAfterVerify(
+      if (result.paid) {
+        await _consumePaidTrial(emit);
+        return;
+      }
+
+      await _readTrial(
         emit,
-        markInitialDecisionResolved: markInitialDecisionResolved,
         paywallKind: _kindForResult(result),
         errorCode: appErrorFromApklisLicenseResult(result).code,
       );
-    } on TimeoutException {
-      _emitLockedAfterVerify(
-        emit,
-        markInitialDecisionResolved: markInitialDecisionResolved,
-        paywallKind: LicensePaywallKind.pluginError,
-        errorCode: appErrorFromObject(TimeoutException('verify')).code,
-      );
-    } catch (error) {
-      _emitLockedAfterVerify(
-        emit,
-        markInitialDecisionResolved: markInitialDecisionResolved,
-        paywallKind: LicensePaywallKind.pluginError,
-        errorCode: appErrorFromObject(error).code,
-      );
     } finally {
-      _remoteInFlight = false;
+      _finishRemoteOperation();
     }
   }
 
-  void _emitLockedAfterVerify(
-    Emitter<LicenseState> emit, {
-    required bool markInitialDecisionResolved,
-    required LicensePaywallKind paywallKind,
-    required String errorCode,
-  }) {
+  Future<void> _retryPendingOperation(Emitter<LicenseState> emit) async {
+    final operation = _pendingOperation;
+    if (operation == _PendingTrialOperation.none || _remoteInFlight) return;
+
+    _remoteInFlight = true;
+    _cancelTrialTimers();
+    _gateNotifier.update(status: LicenseGateStatus.pending);
     emit(
       state.copyWith(
+        accessKind: LicenseAccessKind.unknown,
+        isChecking: operation != _PendingTrialOperation.claim,
+        isPurchasing: false,
+        isClaimingTrial: operation == _PendingTrialOperation.claim,
+        paywallKind: null,
+        errorCode: null,
+        trial: null,
+        remainingTrialDays: 0,
+      ),
+    );
+
+    try {
+      switch (operation) {
+        case _PendingTrialOperation.none:
+          return;
+        case _PendingTrialOperation.read:
+          await _readTrial(
+            emit,
+            paywallKind:
+                state.lastApklisPaywallKind ?? LicensePaywallKind.pluginError,
+            errorCode:
+                state.lastApklisErrorCode ?? AppError.licensePluginError.code,
+          );
+          break;
+        case _PendingTrialOperation.claim:
+          await _claimTrial(emit);
+          break;
+        case _PendingTrialOperation.consume:
+          await _consumePaidTrial(emit);
+          break;
+      }
+    } finally {
+      _finishRemoteOperation();
+    }
+  }
+
+  Future<void> _readTrial(
+    Emitter<LicenseState> emit, {
+    required LicensePaywallKind paywallKind,
+    required String errorCode,
+  }) async {
+    _pendingOperation = _PendingTrialOperation.read;
+    emit(
+      state.copyWith(
+        lastApklisPaywallKind: paywallKind,
+        lastApklisErrorCode: errorCode,
+      ),
+    );
+
+    try {
+      final trial = await _trialRepository.getTrial().timeout(_trialTimeout);
+      switch (trial.status) {
+        case DeviceTrialStatus.unclaimed:
+          _emitTrialAvailable(emit, trial);
+          break;
+        case DeviceTrialStatus.active:
+          _emitActiveTrial(emit, trial);
+          break;
+        case DeviceTrialStatus.expired:
+        case DeviceTrialStatus.consumed:
+          _emitLockedFromLastApklis(
+            emit,
+            paywallKind: paywallKind,
+            errorCode: errorCode,
+          );
+          break;
+      }
+    } catch (error) {
+      _emitTrialOperationFailure(
+        emit,
+        error: error,
+        operation: _PendingTrialOperation.read,
+      );
+    }
+  }
+
+  Future<void> _claimTrial(Emitter<LicenseState> emit) async {
+    _pendingOperation = _PendingTrialOperation.claim;
+    try {
+      final trial = await _trialRepository.claimTrial().timeout(_trialTimeout);
+      switch (trial.status) {
+        case DeviceTrialStatus.active:
+          _emitActiveTrial(emit, trial);
+          break;
+        case DeviceTrialStatus.expired:
+        case DeviceTrialStatus.consumed:
+          _emitLockedFromLastApklis(emit);
+          break;
+        case DeviceTrialStatus.unclaimed:
+          throw const FormatException(
+            'claim_device_trial returned unclaimed state',
+          );
+      }
+    } catch (error) {
+      _emitTrialOperationFailure(
+        emit,
+        error: error,
+        operation: _PendingTrialOperation.claim,
+      );
+    }
+  }
+
+  Future<void> _consumePaidTrial(Emitter<LicenseState> emit) async {
+    _pendingOperation = _PendingTrialOperation.consume;
+    _cancelTrialTimers();
+    _gateNotifier.update(status: LicenseGateStatus.pending);
+    emit(
+      state.copyWith(
+        accessKind: LicenseAccessKind.unknown,
+        isChecking: !state.isPurchasing,
+        isClaimingTrial: false,
+        trial: null,
+        remainingTrialDays: 0,
+        paywallKind: null,
+        errorCode: null,
+      ),
+    );
+
+    try {
+      final trial = await _trialRepository.consumeTrial().timeout(
+        _trialTimeout,
+      );
+      if (trial.status != DeviceTrialStatus.consumed) {
+        throw const FormatException(
+          'consume_device_trial did not return consumed state',
+        );
+      }
+      _emitPaid(emit);
+    } catch (error) {
+      _emitTrialOperationFailure(
+        emit,
+        error: error,
+        operation: _PendingTrialOperation.consume,
+      );
+    }
+  }
+
+  void _emitTrialOperationFailure(
+    Emitter<LicenseState> emit, {
+    required Object error,
+    required _PendingTrialOperation operation,
+  }) {
+    _cancelTrialTimers();
+    emit(
+      state.copyWith(
+        accessKind: LicenseAccessKind.unknown,
         isChecking: false,
-        isUnlocked: false,
-        hasResolvedInitialDecision:
-            state.hasResolvedInitialDecision || markInitialDecisionResolved,
-        paywallKind: paywallKind,
-        errorCode: errorCode,
+        isPurchasing: false,
+        isClaimingTrial: false,
+        hasResolvedInitialDecision: true,
+        trial: null,
+        remainingTrialDays: 0,
+        paywallKind: null,
+        errorCode: null,
+      ),
+    );
+    final accessVerificationFailure =
+        error is AndroidDeviceIdException ||
+        operation == _PendingTrialOperation.consume;
+    _gateNotifier.update(
+      status: accessVerificationFailure
+          ? LicenseGateStatus.accessVerificationFailed
+          : LicenseGateStatus.unreachable,
+    );
+  }
+
+  void _emitTrialAvailable(Emitter<LicenseState> emit, DeviceTrial trial) {
+    _pendingOperation = _PendingTrialOperation.none;
+    _cancelTrialTimers();
+    emit(
+      state.copyWith(
+        accessKind: LicenseAccessKind.trialAvailable,
+        isChecking: false,
+        isPurchasing: false,
+        isClaimingTrial: false,
+        hasResolvedInitialDecision: true,
+        trial: trial,
+        remainingTrialDays: 0,
+        paywallKind: state.lastApklisPaywallKind,
+        errorCode: state.lastApklisErrorCode,
+      ),
+    );
+    _gateNotifier.update(status: LicenseGateStatus.trialAvailable);
+  }
+
+  void _emitActiveTrial(Emitter<LicenseState> emit, DeviceTrial trial) {
+    final remaining = trial.remaining;
+    if (remaining <= Duration.zero) {
+      _emitLockedFromLastApklis(emit);
+      return;
+    }
+
+    _pendingOperation = _PendingTrialOperation.none;
+    final days = trial.remainingDays.clamp(1, 3);
+    emit(
+      state.copyWith(
+        accessKind: LicenseAccessKind.trialActive,
+        isChecking: false,
+        isPurchasing: false,
+        isClaimingTrial: false,
+        hasResolvedInitialDecision: true,
+        trial: trial,
+        remainingTrialDays: days,
+        paywallKind: state.lastApklisPaywallKind,
+        errorCode: state.lastApklisErrorCode,
+      ),
+    );
+    _gateNotifier.update(status: LicenseGateStatus.unlocked);
+    _scheduleTrialTimers(remaining: remaining, remainingDays: days);
+  }
+
+  void _emitLockedFromLastApklis(
+    Emitter<LicenseState> emit, {
+    LicensePaywallKind? paywallKind,
+    String? errorCode,
+  }) {
+    _pendingOperation = _PendingTrialOperation.none;
+    _cancelTrialTimers();
+    final resolvedKind =
+        paywallKind ??
+        state.lastApklisPaywallKind ??
+        LicensePaywallKind.pluginError;
+    final resolvedCode =
+        errorCode ??
+        state.lastApklisErrorCode ??
+        AppError.licensePluginError.code;
+    emit(
+      state.copyWith(
+        accessKind: LicenseAccessKind.locked,
+        isChecking: false,
+        isPurchasing: false,
+        isClaimingTrial: false,
+        hasResolvedInitialDecision: true,
+        trial: null,
+        remainingTrialDays: 0,
+        paywallKind: resolvedKind,
+        errorCode: resolvedCode,
+        lastApklisPaywallKind: resolvedKind,
+        lastApklisErrorCode: resolvedCode,
       ),
     );
     _gateNotifier.update(status: LicenseGateStatus.locked);
+  }
+
+  void _emitPurchaseFailure(
+    Emitter<LicenseState> emit, {
+    required LicensePaywallKind paywallKind,
+    required String errorCode,
+  }) {
+    final canKeepTrial =
+        state.accessKind == LicenseAccessKind.trialActive ||
+        state.accessKind == LicenseAccessKind.trialAvailable;
+    if (canKeepTrial) {
+      emit(
+        state.copyWith(
+          isPurchasing: false,
+          paywallKind: paywallKind,
+          errorCode: errorCode,
+          lastApklisPaywallKind: paywallKind,
+          lastApklisErrorCode: errorCode,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        lastApklisPaywallKind: paywallKind,
+        lastApklisErrorCode: errorCode,
+      ),
+    );
+    _emitLockedFromLastApklis(emit);
+  }
+
+  void _emitPaid(Emitter<LicenseState> emit) {
+    _pendingOperation = _PendingTrialOperation.none;
+    _cancelTrialTimers();
+    emit(
+      state.copyWith(
+        accessKind: LicenseAccessKind.paid,
+        isChecking: false,
+        isPurchasing: false,
+        isClaimingTrial: false,
+        hasResolvedInitialDecision: true,
+        trial: null,
+        remainingTrialDays: 0,
+        paywallKind: null,
+        errorCode: null,
+      ),
+    );
+    _gateNotifier.update(status: LicenseGateStatus.unlocked);
+  }
+
+  void _emitBypassed(Emitter<LicenseState> emit) {
+    _pendingOperation = _PendingTrialOperation.none;
+    _cancelTrialTimers();
+    emit(
+      state.copyWith(
+        accessKind: LicenseAccessKind.bypassed,
+        isChecking: false,
+        isPurchasing: false,
+        isClaimingTrial: false,
+        hasResolvedInitialDecision: true,
+        trial: null,
+        remainingTrialDays: 0,
+        paywallKind: null,
+        errorCode: null,
+      ),
+    );
+    _gateNotifier.update(status: LicenseGateStatus.unlocked);
+  }
+
+  void _scheduleTrialTimers({
+    required Duration remaining,
+    required int remainingDays,
+  }) {
+    _cancelTrialTimers();
+    _trialExpiryTimer = Timer(remaining, () {
+      if (!isClosed) add(const LicenseEvent.trialExpired());
+    });
+
+    if (remainingDays <= 1) return;
+    final nextBoundary = remaining - Duration(days: remainingDays - 1);
+    _trialDayTimer = Timer(
+      nextBoundary > Duration.zero
+          ? nextBoundary
+          : const Duration(milliseconds: 1),
+      () {
+        if (!isClosed) add(const LicenseEvent.trialDayElapsed());
+      },
+    );
+  }
+
+  void _cancelTrialTimers() {
+    _trialDayTimer?.cancel();
+    _trialDayTimer = null;
+    _trialExpiryTimer?.cancel();
+    _trialExpiryTimer = null;
+  }
+
+  void _finishRemoteOperation() {
+    _remoteInFlight = false;
+    if (!_expiryRefreshPending) return;
+    _expiryRefreshPending = false;
+    if (!isClosed) add(const LicenseEvent.trialExpired());
+  }
+
+  @override
+  Future<void> close() {
+    _cancelTrialTimers();
+    return super.close();
   }
 
   LicensePaywallKind _kindForResult(ApklisLicenseResult result) {
@@ -265,25 +709,5 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       400 => LicensePaywallKind.purchaseTimeout,
       _ => LicensePaywallKind.pluginError,
     };
-  }
-
-  void _setUnlocked(
-    Emitter<LicenseState> emit, {
-    required bool unlocked,
-    required bool hasResolvedInitialDecision,
-  }) {
-    emit(
-      state.copyWith(
-        isUnlocked: unlocked,
-        isChecking: false,
-        isPurchasing: false,
-        hasResolvedInitialDecision: hasResolvedInitialDecision,
-        paywallKind: null,
-        errorCode: null,
-      ),
-    );
-    _gateNotifier.update(
-      status: unlocked ? LicenseGateStatus.unlocked : LicenseGateStatus.locked,
-    );
   }
 }
