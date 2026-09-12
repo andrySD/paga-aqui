@@ -712,6 +712,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectionErrorAnimationSemantics => 'No internet connection';
 
   @override
+  String get accessVerificationErrorTitle => 'We couldn\'t verify your access';
+
+  @override
+  String get accessVerificationErrorSubtitle =>
+      'Something went wrong while confirming this device. Try again to continue.';
+
+  @override
+  String get accessVerificationErrorAnimationSemantics => 'Access not verified';
+
+  @override
+  String get trialIntroEyebrow => '3-DAY TRIAL';
+
+  @override
+  String get trialIntroTitle => 'Explore Paga Aquí without limits';
+
+  @override
+  String get trialIntroBody =>
+      'Activate 72 hours of full map access to see places where you can pay by transfer across the country.';
+
+  @override
+  String get trialIntroDurationTitle => '72 hours';
+
+  @override
+  String get trialIntroDurationBody => 'From activation';
+
+  @override
+  String get trialIntroAccessTitle => 'Full map';
+
+  @override
+  String get trialIntroOnlineNote =>
+      'An internet connection is required to validate the trial.';
+
+  @override
+  String get trialStart => 'Start trial';
+
+  @override
+  String get trialIntroHeroSemantics => 'Three-day trial';
+
+  @override
+  String get trialModeLabel => 'Trial mode';
+
+  @override
+  String trialDaysRemaining(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days remaining',
+      one: '1 day remaining',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trialBuy => 'Buy';
+
+  @override
   String get upgradeDialogTitle => 'Update Paga Aquí';
 
   @override

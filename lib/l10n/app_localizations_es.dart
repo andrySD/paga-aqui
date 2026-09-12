@@ -721,6 +721,63 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectionErrorAnimationSemantics => 'Sin conexión a internet';
 
   @override
+  String get accessVerificationErrorTitle => 'No pudimos verificar tu acceso';
+
+  @override
+  String get accessVerificationErrorSubtitle =>
+      'Ocurrió un problema al confirmar este dispositivo. Inténtalo de nuevo para continuar.';
+
+  @override
+  String get accessVerificationErrorAnimationSemantics =>
+      'Acceso no verificado';
+
+  @override
+  String get trialIntroEyebrow => 'PRUEBA DE 3 DÍAS';
+
+  @override
+  String get trialIntroTitle => 'Explora Paga Aquí sin límites';
+
+  @override
+  String get trialIntroBody =>
+      'Activa 72 horas de acceso completo al mapa para ver lugares en los que pagar por transferencia en todo el país.';
+
+  @override
+  String get trialIntroDurationTitle => '72 horas';
+
+  @override
+  String get trialIntroDurationBody => 'Desde que la actives';
+
+  @override
+  String get trialIntroAccessTitle => 'Mapa completo';
+
+  @override
+  String get trialIntroOnlineNote =>
+      'Se necesita conexión para validar el período de prueba.';
+
+  @override
+  String get trialStart => 'Iniciar prueba';
+
+  @override
+  String get trialIntroHeroSemantics => 'Tres días de prueba';
+
+  @override
+  String get trialModeLabel => 'Modo de prueba';
+
+  @override
+  String trialDaysRemaining(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días restantes',
+      one: '1 día restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trialBuy => 'Comprar';
+
+  @override
   String get upgradeDialogTitle => 'Actualiza Paga Aquí';
 
   @override

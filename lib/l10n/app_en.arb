@@ -231,6 +231,26 @@
   "maintenanceAnimationSemantics": "Maintenance",
   "connectionErrorTitle": "No connection",
   "connectionErrorAnimationSemantics": "No internet connection",
+  "accessVerificationErrorTitle": "We couldn't verify your access",
+  "accessVerificationErrorSubtitle": "Something went wrong while confirming this device. Try again to continue.",
+  "accessVerificationErrorAnimationSemantics": "Access not verified",
+  "trialIntroEyebrow": "3-DAY TRIAL",
+  "trialIntroTitle": "Explore Paga Aquí without limits",
+  "trialIntroBody": "Activate 72 hours of full map access to see places where you can pay by transfer across the country.",
+  "trialIntroDurationTitle": "72 hours",
+  "trialIntroDurationBody": "From activation",
+  "trialIntroAccessTitle": "Full map",
+  "trialIntroOnlineNote": "An internet connection is required to validate the trial.",
+  "trialStart": "Start trial",
+  "trialIntroHeroSemantics": "Three-day trial",
+  "trialModeLabel": "Trial mode",
+  "trialDaysRemaining": "{days, plural, =1{1 day remaining} other{{days} days remaining}}",
+  "@trialDaysRemaining": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "trialBuy": "Buy",
   "upgradeDialogTitle": "Update Paga Aquí",
   "upgradeDialogBody": "A new version of {appName} is available. Version {storeVersion} is available (you have {installedVersion}).",
   "@upgradeDialogBody": {

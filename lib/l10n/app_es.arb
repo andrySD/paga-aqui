@@ -231,6 +231,26 @@
   "maintenanceAnimationSemantics": "Mantenimiento",
   "connectionErrorTitle": "Sin conexión",
   "connectionErrorAnimationSemantics": "Sin conexión a internet",
+  "accessVerificationErrorTitle": "No pudimos verificar tu acceso",
+  "accessVerificationErrorSubtitle": "Ocurrió un problema al confirmar este dispositivo. Inténtalo de nuevo para continuar.",
+  "accessVerificationErrorAnimationSemantics": "Acceso no verificado",
+  "trialIntroEyebrow": "PRUEBA DE 3 DÍAS",
+  "trialIntroTitle": "Explora Paga Aquí sin límites",
+  "trialIntroBody": "Activa 72 horas de acceso completo al mapa para ver lugares en los que pagar por transferencia en todo el país.",
+  "trialIntroDurationTitle": "72 horas",
+  "trialIntroDurationBody": "Desde que la actives",
+  "trialIntroAccessTitle": "Mapa completo",
+  "trialIntroOnlineNote": "Se necesita conexión para validar el período de prueba.",
+  "trialStart": "Iniciar prueba",
+  "trialIntroHeroSemantics": "Tres días de prueba",
+  "trialModeLabel": "Modo de prueba",
+  "trialDaysRemaining": "{days, plural, =1{1 día restante} other{{days} días restantes}}",
+  "@trialDaysRemaining": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "trialBuy": "Comprar",
   "upgradeDialogTitle": "Actualiza Paga Aquí",
   "upgradeDialogBody": "Hay una nueva versión de {appName}. Versión {storeVersion} disponible (tienes {installedVersion}).",
   "@upgradeDialogBody": {

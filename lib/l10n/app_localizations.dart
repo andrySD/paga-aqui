@@ -1400,6 +1400,96 @@ abstract class AppLocalizations {
   /// **'Sin conexión a internet'**
   String get connectionErrorAnimationSemantics;
 
+  /// No description provided for @accessVerificationErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos verificar tu acceso'**
+  String get accessVerificationErrorTitle;
+
+  /// No description provided for @accessVerificationErrorSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un problema al confirmar este dispositivo. Inténtalo de nuevo para continuar.'**
+  String get accessVerificationErrorSubtitle;
+
+  /// No description provided for @accessVerificationErrorAnimationSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso no verificado'**
+  String get accessVerificationErrorAnimationSemantics;
+
+  /// No description provided for @trialIntroEyebrow.
+  ///
+  /// In es, this message translates to:
+  /// **'PRUEBA DE 3 DÍAS'**
+  String get trialIntroEyebrow;
+
+  /// No description provided for @trialIntroTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Explora Paga Aquí sin límites'**
+  String get trialIntroTitle;
+
+  /// No description provided for @trialIntroBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa 72 horas de acceso completo al mapa para ver lugares en los que pagar por transferencia en todo el país.'**
+  String get trialIntroBody;
+
+  /// No description provided for @trialIntroDurationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'72 horas'**
+  String get trialIntroDurationTitle;
+
+  /// No description provided for @trialIntroDurationBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde que la actives'**
+  String get trialIntroDurationBody;
+
+  /// No description provided for @trialIntroAccessTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa completo'**
+  String get trialIntroAccessTitle;
+
+  /// No description provided for @trialIntroOnlineNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Se necesita conexión para validar el período de prueba.'**
+  String get trialIntroOnlineNote;
+
+  /// No description provided for @trialStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar prueba'**
+  String get trialStart;
+
+  /// No description provided for @trialIntroHeroSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Tres días de prueba'**
+  String get trialIntroHeroSemantics;
+
+  /// No description provided for @trialModeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo de prueba'**
+  String get trialModeLabel;
+
+  /// No description provided for @trialDaysRemaining.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =1{1 día restante} other{{days} días restantes}}'**
+  String trialDaysRemaining(int days);
+
+  /// No description provided for @trialBuy.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprar'**
+  String get trialBuy;
+
   /// No description provided for @upgradeDialogTitle.
   ///
   /// In es, this message translates to:
