@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
@@ -7,13 +9,54 @@ import 'package:paga_aqui/features/onboarding/presentation/dotlottie_decoder.dar
 import 'package:paga_aqui/generated/assets.gen.dart';
 import 'package:paga_aqui/generated/fonts.gen.dart';
 
+enum ConnectionErrorVariant {
+  connection,
+  accessVerification;
+
+  static ConnectionErrorVariant fromQuery(String? value) {
+    if (value == ConnectionErrorVariant.accessVerification.name) {
+      return ConnectionErrorVariant.accessVerification;
+    }
+    return ConnectionErrorVariant.connection;
+  }
+}
+
+final class RetryErrorPageConfig {
+  const RetryErrorPageConfig({
+    required this.animation,
+    required this.animationKey,
+    required this.animationSemantics,
+    required this.title,
+    required this.onRetry,
+    this.subtitle,
+  });
+
+  final LottieGenImage animation;
+  final Key animationKey;
+  final String animationSemantics;
+  final String title;
+  final String? subtitle;
+  final Future<void> Function() onRetry;
+}
+
 class ConnectionErrorPage extends StatelessWidget {
-  const ConnectionErrorPage({super.key});
+  const ConnectionErrorPage({this.config, super.key});
+
+  final RetryErrorPageConfig? config;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    final resolved =
+        config ??
+        RetryErrorPageConfig(
+          animation: Assets.noInternet,
+          animationKey: const Key('connection-error-animation'),
+          animationSemantics: l10n.connectionErrorAnimationSemantics,
+          title: l10n.connectionErrorTitle,
+          onRetry: () => di<MaintenanceGateNotifier>().refresh(),
+        );
 
     return PopScope(
       canPop: false,
@@ -26,12 +69,12 @@ class ConnectionErrorPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Semantics(
-                    label: l10n.connectionErrorAnimationSemantics,
+                    label: resolved.animationSemantics,
                     image: true,
                     child: SizedBox(
                       height: 220,
-                      child: Assets.noInternet.lottie(
-                        key: const Key('connection-error-animation'),
+                      child: resolved.animation.lottie(
+                        key: resolved.animationKey,
                         decoder: decodeDotLottie,
                         repeat: true,
                         fit: BoxFit.contain,
@@ -46,7 +89,7 @@ class ConnectionErrorPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    l10n.connectionErrorTitle,
+                    resolved.title,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontFamily: FontFamily.fraunces,
@@ -55,13 +98,23 @@ class ConnectionErrorPage extends StatelessWidget {
                       letterSpacing: -0.5,
                     ),
                   ),
+                  if (resolved.subtitle != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      resolved.subtitle!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: context.colorScheme.inputLabel,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   PrimaryButton(
                     label: l10n.retry,
                     icon: Assets.icons.refresh,
                     iconKey: const Key('connection-error-retry-icon'),
-                    onPressed: () =>
-                        di<MaintenanceGateNotifier>().refresh(),
+                    onPressed: () => unawaited(resolved.onRetry()),
                   ),
                 ],
               ),
