@@ -113,7 +113,27 @@ Use the `SHA1` / `SHA256` under the `debug` variant while developing.
 
 Paid access uses [Apklis](https://www.apklis.cu) + the [`apklis_license_validator`](https://github.com/z17-cuba/apklis_license_validator) plugin (Android only).
 
-**Flow:** onboarding → `/license` → `verifyUserLicense` on every app open (and when returning to the foreground). `paid: true` unlocks the map **in memory only**. No local 30-day ticket. No Internet / plugin error / 402 / 403 / 404 stays on `/license`. Google auth is unrelated.
+**Flow:** after onboarding and the Supabase maintenance check, the app always
+calls `verifyUserLicense` first on startup/resume. If Apklis returns
+`paid: true`, Supabase must idempotently mark that device trial as `consumed`
+before the map unlocks. Otherwise the app reads the device trial from Supabase:
+`unclaimed` offers the intro, `active` unlocks the map with the remaining-days
+bar, and `expired`/`consumed` shows the existing license UI for the original
+Apklis result. Google auth remains unrelated.
+
+The one-time trial starts only after **Start trial** is tapped and lasts exactly
+72 hours according to Postgres UTC time. No device clock or local cache grants
+access, so the entitlement flow requires Internet. A failed trial RPC uses the
+connection retry screen; a failed `ANDROID_ID` read or `consumed` write uses the
+access-verification retry variant and resumes the exact pending operation
+without calling Apklis again.
+
+Trial identity comes from [`android_id`](https://pub.dev/packages/android_id).
+Supabase stores only a server-side SHA-256 digest, never the raw value.
+`ANDROID_ID` is scoped to the signing key, Android user, and device on API 26+;
+reinstall/reboot normally preserves it, while factory reset, another Android
+profile, signing-key changes, rooted devices, and spoofing remain accepted
+limitations.
 
 | Item | Value |
 |------|--------|
@@ -124,6 +144,11 @@ Paid access uses [Apklis](https://www.apklis.cu) + the [`apklis_license_validato
 **Console:** publish the license group at [console.apklis.cu](https://console.apklis.cu) before production (`verifyUserLicense` returns **404** until published). Publishing is **irreversible**.
 
 **Device requirements:** Apklis app installed and signed in, plus a working connection. Status codes: **402** unpaid, **403** open Apklis and sign in, **404** group not published.
+
+**Release prerequisite:** deploy and verify the device-trial migration/RPCs in
+the production Supabase project before distributing an APK with this strict
+paid-consume gate. Development applies the migration only to
+`jbewqnpqcmlzugdyckpj`; never point a dev validation command at prod.
 
 **Debug bypass (compile-time only):** skip the gate while developing UI without payment (`dev` or `prod` flavor):
 
