@@ -7,6 +7,8 @@ import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
+import 'package:paga_aqui/data/models/license/device_trial.dart';
+import 'package:paga_aqui/data/repositories/license/device_trial_repository.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
@@ -48,6 +50,26 @@ class _FakeLicenseRepository implements LicenseRepository {
   }
 }
 
+class _FakeTrialRepository implements DeviceTrialRepository {
+  DeviceTrial get _result {
+    final now = DateTime.utc(2026, 9, 12);
+    return DeviceTrial(
+      status: DeviceTrialStatus.consumed,
+      serverNow: now,
+      consumedAt: now,
+    );
+  }
+
+  @override
+  Future<DeviceTrial> claimTrial() async => _result;
+
+  @override
+  Future<DeviceTrial> consumeTrial() async => _result;
+
+  @override
+  Future<DeviceTrial> getTrial() async => _result;
+}
+
 class _FakeUrlLauncher implements AppUrlLauncher {
   @override
   Future<bool> canLaunch(Uri uri) async => true;
@@ -65,6 +87,7 @@ Widget _wrap({
       bloc ?? (OnboardingBloc(repo)..add(const OnboardingEvent.started()));
   final licenseBloc = LicenseBloc(
     licenseRepository: _FakeLicenseRepository(),
+    trialRepository: _FakeTrialRepository(),
     onboardingRepository: repo,
     urlLauncher: _FakeUrlLauncher(),
     androidAppLauncher: const UnsupportedAndroidAppLauncher(),

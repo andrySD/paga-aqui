@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/startup/maintenance_gate_notifier.dart';
+import 'package:paga_aqui/features/connection_error/presentation/connection_error_page.dart';
 import 'package:paga_aqui/features/license/license_gate_notifier.dart';
 
 class _GateStatusNotifier extends ChangeNotifier {
@@ -164,6 +165,101 @@ void main() {
           matchedLocation: MapRoute.path,
         ),
         isNull,
+      );
+    });
+
+    test('trial available routes to intro and intro stays', () {
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.trialAvailable,
+          matchedLocation: MapRoute.path,
+        ),
+        TrialRoute.path,
+      );
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.trialAvailable,
+          matchedLocation: TrialRoute.path,
+        ),
+        isNull,
+      );
+    });
+
+    test('manage license stays open for trial and unlocked access', () {
+      for (final status in [
+        LicenseGateStatus.trialAvailable,
+        LicenseGateStatus.unlocked,
+      ]) {
+        expect(
+          resolveAppGateRedirect(
+            maintenanceGateStatus: MaintenanceGateStatus.disabled,
+            isOnboardingCompleted: true,
+            licenseGateStatus: status,
+            matchedLocation: LicenseRoute.path,
+            isManagingLicense: true,
+          ),
+          isNull,
+        );
+      }
+    });
+
+    test('license backend failure uses default connection route', () {
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.unreachable,
+          matchedLocation: MapRoute.path,
+        ),
+        ConnectionErrorRoute.path,
+      );
+    });
+
+    test('ID or consume failure requires access-verification variant', () {
+      const expected = ConnectionErrorRoute(
+        variant: ConnectionErrorRoute.accessVerificationValue,
+      );
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.accessVerificationFailed,
+          matchedLocation: MapRoute.path,
+        ),
+        expected.location,
+      );
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.accessVerificationFailed,
+          matchedLocation: ConnectionErrorRoute.path,
+          connectionErrorVariant: ConnectionErrorRoute.accessVerificationValue,
+        ),
+        isNull,
+      );
+    });
+
+    test('wrong or unknown error variant cannot override gate state', () {
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.accessVerificationFailed,
+          matchedLocation: ConnectionErrorRoute.path,
+          connectionErrorVariant: 'made-up',
+        ),
+        const ConnectionErrorRoute(
+          variant: ConnectionErrorRoute.accessVerificationValue,
+        ).location,
+      );
+      expect(
+        ConnectionErrorVariant.fromQuery('made-up'),
+        ConnectionErrorVariant.connection,
       );
     });
 

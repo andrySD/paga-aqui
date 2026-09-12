@@ -9,6 +9,8 @@ import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
+import 'package:paga_aqui/data/models/license/device_trial.dart';
+import 'package:paga_aqui/data/repositories/license/device_trial_repository.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
@@ -41,6 +43,26 @@ class _OnboardingDone implements OnboardingRepository {
 
   @override
   Future<void> markCompleted() async {}
+}
+
+class _ConsumedTrialRepository implements DeviceTrialRepository {
+  DeviceTrial get _consumed {
+    final now = DateTime.utc(2026, 9, 12);
+    return DeviceTrial(
+      status: DeviceTrialStatus.consumed,
+      serverNow: now,
+      consumedAt: now,
+    );
+  }
+
+  @override
+  Future<DeviceTrial> claimTrial() async => _consumed;
+
+  @override
+  Future<DeviceTrial> consumeTrial() async => _consumed;
+
+  @override
+  Future<DeviceTrial> getTrial() async => _consumed;
 }
 
 class _RecordingUrlLauncher implements AppUrlLauncher {
@@ -101,6 +123,30 @@ class _FakePaywallRepository implements LicenseRepository {
   @override
   Future<ApklisLicenseResult> verifyWithApklis() async {
     return const ApklisLicenseResult(paid: false, statusCode: 402);
+  }
+}
+
+class _SecondVerifyHangsRepository implements LicenseRepository {
+  final secondVerify = Completer<ApklisLicenseResult>();
+  int verifyCalls = 0;
+
+  @override
+  bool get isGateBypassed => false;
+
+  @override
+  Future<ApklisLicenseResult> purchaseWithApklis() async {
+    return const ApklisLicenseResult(paid: false);
+  }
+
+  @override
+  Future<ApklisLicenseResult> verifyWithApklis() {
+    verifyCalls++;
+    if (verifyCalls == 1) {
+      return Future.value(
+        const ApklisLicenseResult(paid: false, statusCode: 403),
+      );
+    }
+    return secondVerify.future;
   }
 }
 
@@ -189,6 +235,7 @@ Future<void> _pumpLicensePage(
 LicenseBloc _paywallBloc() {
   return LicenseBloc(
     licenseRepository: _FakePaywallRepository(),
+    trialRepository: _ConsumedTrialRepository(),
     onboardingRepository: _OnboardingDone(),
     urlLauncher: _RecordingUrlLauncher(),
     androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -228,6 +275,7 @@ void main() {
     final repo = _StuckVerifyRepository();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -258,12 +306,66 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('hides the previous Apklis error while verify is in flight', (
+    tester,
+  ) async {
+    final repo = _SecondVerifyHangsRepository();
+    final bloc = LicenseBloc(
+      licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: _RecordingUrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.started());
+
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(() {
+      if (!repo.secondVerify.isCompleted) {
+        repo.secondVerify.complete(
+          const ApklisLicenseResult(paid: false, statusCode: 403),
+        );
+      }
+      bloc.close();
+    });
+
+    await _pumpLicensePage(tester, bloc);
+    await tester.pump();
+
+    expect(
+      find.text('Inicia sesión en Apklis y vuelve a intentarlo.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('¿Ya compraste? Verificar licencia'));
+    await tester.pump();
+
+    expect(find.text('Comprobando tu licencia…'), findsOneWidget);
+    expect(
+      find.text('Inicia sesión en Apklis y vuelve a intentarlo.'),
+      findsNothing,
+    );
+
+    repo.secondVerify.complete(
+      const ApklisLicenseResult(paid: false, statusCode: 403),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.text('Inicia sesión en Apklis y vuelve a intentarlo.'),
+      findsOneWidget,
+    );
+    expect(find.text('Comprobando tu licencia…'), findsNothing);
+  });
+
   testWidgets('shows Transfermóvil tips on paywall before purchase', (
     tester,
   ) async {
     final repo = _FakePaywallRepository();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -430,6 +532,7 @@ void main() {
     final repo = _RawJsonErrorRepository();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -454,6 +557,7 @@ void main() {
     final repo = _FakePaywallRepository();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -475,6 +579,7 @@ void main() {
     final repo = _FakePaywallRepository();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -529,6 +634,7 @@ void main() {
     final repo = _StuckVerifyRepository();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -564,6 +670,7 @@ void main() {
     final repo = _FakePaywallRepository();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -597,6 +704,7 @@ void main() {
     final repo = _StuckPurchaseRepository();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: _RecordingUrlLauncher(),
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
@@ -902,6 +1010,7 @@ void main() {
     final launcher = _RecordingUrlLauncher();
     final bloc = LicenseBloc(
       licenseRepository: repo,
+      trialRepository: _ConsumedTrialRepository(),
       onboardingRepository: _OnboardingDone(),
       urlLauncher: launcher,
       androidAppLauncher: const UnsupportedAndroidAppLauncher(),
