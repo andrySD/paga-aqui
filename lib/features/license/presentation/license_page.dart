@@ -15,9 +15,10 @@ import 'package:paga_aqui/generated/fonts.gen.dart';
 
 /// Paywall after onboarding: verify or purchase an Apklis license.
 class LicenseGatePage extends StatelessWidget {
-  const LicenseGatePage({super.key, this.urlLauncher});
+  const LicenseGatePage({super.key, this.urlLauncher, this.manageMode = false});
 
   final AppUrlLauncher? urlLauncher;
+  final bool manageMode;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +31,7 @@ class LicenseGatePage extends StatelessWidget {
           !previous.isUnlocked && current.isUnlocked,
       listener: (context, state) => const MapRoute().go(context),
       child: PopScope(
-        canPop: false,
+        canPop: manageMode,
         child: Scaffold(
           body: SafeArea(
             child: Padding(
@@ -54,6 +55,13 @@ class LicenseGatePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (manageMode)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: BackButton(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                            ),
+                          ),
                         const _LicenseAnimation(),
                         const SizedBox(height: 12),
                         Text(
@@ -88,7 +96,7 @@ class LicenseGatePage extends StatelessWidget {
                             ],
                           ),
                         ],
-                        if (state.errorCode != null) ...[
+                        if (state.errorCode != null && !state.isBusy) ...[
                           const SizedBox(height: 12),
                           Text(
                             context.localizeError(code: state.errorCode!),
