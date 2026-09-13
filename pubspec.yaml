@@ -11,6 +11,7 @@ dependencies:
     git:
       url: https://github.com/z17-cuba/apklis_license_validator.git
       ref: 25e8970cc67a834af7d1d8a9c962c919ee80a8d6
+  android_id: ^0.5.2+1
   archive: ^4.0.0
   cryptography: ^2.9.0
   flutter:
@@ -59,6 +60,7 @@ flutter:
     - .env.prod
     - assets/license.lottie
     - assets/maintance.lottie
+    - assets/no-access.lottie
     - assets/no-internet.lottie
     - assets/icons/
     - assets/images/

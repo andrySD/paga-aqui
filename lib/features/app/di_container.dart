@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:paga_aqui/core/env/app_env.dart';
 import 'package:paga_aqui/core/platform/android_app_launcher.dart';
+import 'package:paga_aqui/core/platform/android_device_id.dart';
 import 'package:paga_aqui/core/share/app_share.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/providers/app_config/app_config_provider.dart';
@@ -12,6 +13,8 @@ import 'package:paga_aqui/data/providers/favorites/favorites_local_cache.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_provider.dart';
 import 'package:paga_aqui/data/providers/favorites/favorites_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/license/apklis_license_client.dart';
+import 'package:paga_aqui/data/providers/license/device_trial_provider.dart';
+import 'package:paga_aqui/data/providers/license/device_trial_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/locale/locale_local_cache.dart';
 import 'package:paga_aqui/data/providers/map/map_viewport_local_cache.dart';
 import 'package:paga_aqui/data/providers/onboarding/onboarding_local_cache.dart';
@@ -25,6 +28,8 @@ import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository.dart';
 import 'package:paga_aqui/data/repositories/favorites/favorites_repository_impl.dart';
+import 'package:paga_aqui/data/repositories/license/device_trial_repository.dart';
+import 'package:paga_aqui/data/repositories/license/device_trial_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
@@ -87,6 +92,7 @@ Future<void> initInjection({required AppEnv env}) async {
   di.registerLazySingleton<AppShare>(SharePlusAppShare.new);
   di.registerLazySingleton<AppUrlLauncher>(UrlLauncherImpl.new);
   di.registerLazySingleton<AndroidAppLauncher>(createAndroidAppLauncher);
+  di.registerLazySingleton<AndroidDeviceId>(PackageAndroidDeviceId.new);
 
   di.registerLazySingleton<LicenseGateNotifier>(LicenseGateNotifier.new);
   di.registerLazySingleton<AppConfigProvider>(AppConfigSupabaseProvider.new);
@@ -101,6 +107,15 @@ Future<void> initInjection({required AppEnv env}) async {
 
   di.registerLazySingleton<LicenseRepository>(
     () => LicenseRepositoryImpl(client: di<ApklisLicenseClient>()),
+  );
+  di.registerLazySingleton<DeviceTrialProvider>(
+    DeviceTrialSupabaseProvider.new,
+  );
+  di.registerLazySingleton<DeviceTrialRepository>(
+    () => DeviceTrialRepositoryImpl(
+      deviceId: di<AndroidDeviceId>(),
+      provider: di<DeviceTrialProvider>(),
+    ),
   );
 
   di.registerLazySingleton<OnboardingRepository>(

@@ -54,6 +54,24 @@ void main() {
     );
   });
 
+  test('trial and verification-error decisions remove native splash', () {
+    for (final status in [
+      LicenseGateStatus.trialAvailable,
+      LicenseGateStatus.unreachable,
+      LicenseGateStatus.accessVerificationFailed,
+    ]) {
+      final gate = StartupSplashGate();
+      expect(
+        gate.shouldRemove(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: status,
+        ),
+        isTrue,
+      );
+    }
+  });
+
   test('keeps splash while maintenance gate is pending', () {
     final gate = StartupSplashGate();
 

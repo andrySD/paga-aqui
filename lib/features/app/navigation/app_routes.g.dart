@@ -8,6 +8,7 @@ part of 'app_routes.dart';
 
 List<RouteBase> get $appRoutes => [
   $onboardingRoute,
+  $trialRoute,
   $licenseRoute,
   $licenseStartupRoute,
   $connectionErrorRoute,
@@ -44,18 +45,18 @@ mixin $OnboardingRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $licenseRoute => GoRouteData.$route(
-  path: '/license',
-  name: 'license',
+RouteBase get $trialRoute => GoRouteData.$route(
+  path: '/trial',
+  name: 'trial',
   hasOverriddenOnExit: false,
-  factory: $LicenseRoute._fromState,
+  factory: $TrialRoute._fromState,
 );
 
-mixin $LicenseRoute on GoRouteData {
-  static LicenseRoute _fromState(GoRouterState state) => const LicenseRoute();
+mixin $TrialRoute on GoRouteData {
+  static TrialRoute _fromState(GoRouterState state) => const TrialRoute();
 
   @override
-  String get location => GoRouteData.$location('/license');
+  String get location => GoRouteData.$location('/trial');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -69,6 +70,66 @@ mixin $LicenseRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $licenseRoute => GoRouteData.$route(
+  path: '/license',
+  name: 'license',
+  hasOverriddenOnExit: false,
+  factory: $LicenseRoute._fromState,
+);
+
+mixin $LicenseRoute on GoRouteData {
+  static LicenseRoute _fromState(GoRouterState state) => LicenseRoute(
+    manage:
+        _$convertMapValue(
+          'manage',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ) ??
+        false,
+  );
+
+  LicenseRoute get _self => this as LicenseRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/license',
+    queryParams: {if (_self.manage != false) 'manage': _self.manage.toString()},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+bool _$boolConverter(String value) {
+  switch (value) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    default:
+      throw UnsupportedError('Cannot convert "$value" into a bool.');
+  }
 }
 
 RouteBase get $licenseStartupRoute => GoRouteData.$route(
@@ -108,10 +169,15 @@ RouteBase get $connectionErrorRoute => GoRouteData.$route(
 
 mixin $ConnectionErrorRoute on GoRouteData {
   static ConnectionErrorRoute _fromState(GoRouterState state) =>
-      const ConnectionErrorRoute();
+      ConnectionErrorRoute(variant: state.uri.queryParameters['variant']);
+
+  ConnectionErrorRoute get _self => this as ConnectionErrorRoute;
 
   @override
-  String get location => GoRouteData.$location('/connection-error');
+  String get location => GoRouteData.$location(
+    '/connection-error',
+    queryParams: {if (_self.variant != null) 'variant': _self.variant},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

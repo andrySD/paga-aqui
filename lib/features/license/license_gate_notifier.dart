@@ -1,7 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 /// Notifies [GoRouter] when license unlock state changes.
-enum LicenseGateStatus { pending, locked, unlocked }
+enum LicenseGateStatus {
+  pending,
+  trialAvailable,
+  locked,
+  unlocked,
+  unreachable,
+  accessVerificationFailed,
+}
 
 final class LicenseGateNotifier extends ChangeNotifier {
   LicenseGateStatus _status = LicenseGateStatus.pending;

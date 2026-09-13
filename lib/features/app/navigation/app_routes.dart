@@ -5,6 +5,7 @@ import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/location/location_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
 import 'package:paga_aqui/data/repositories/places/places_repository.dart';
+import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_page_transitions.dart';
 import 'package:paga_aqui/features/app/shell/app_shell.dart';
@@ -13,9 +14,11 @@ import 'package:paga_aqui/features/auth/bloc/auth_bloc.dart';
 import 'package:paga_aqui/features/auth/presentation/auth_page.dart';
 import 'package:paga_aqui/features/connection_error/presentation/connection_error_page.dart';
 import 'package:paga_aqui/features/favorites/presentation/favorites_page.dart';
+import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
 import 'package:paga_aqui/features/license/license_gate_notifier.dart';
 import 'package:paga_aqui/features/license/presentation/license_page.dart';
 import 'package:paga_aqui/features/license/presentation/license_startup_page.dart';
+import 'package:paga_aqui/features/license/presentation/trial_intro_page.dart';
 import 'package:paga_aqui/features/location/bloc/location_bloc.dart';
 import 'package:paga_aqui/features/map/bloc/map_bloc.dart';
 import 'package:paga_aqui/features/map/presentation/map_page.dart';
@@ -26,6 +29,7 @@ import 'package:paga_aqui/features/onboarding/presentation/onboarding_page.dart'
 import 'package:paga_aqui/features/profile/my_places/bloc/my_places_bloc.dart';
 import 'package:paga_aqui/features/profile/my_places/presentation/my_places_page.dart';
 import 'package:paga_aqui/features/profile/presentation/profile_page.dart';
+import 'package:paga_aqui/generated/assets.gen.dart';
 
 part 'app_routes.g.dart';
 
@@ -41,8 +45,11 @@ String? resolveAppGateRedirect({
   required bool isOnboardingCompleted,
   required LicenseGateStatus licenseGateStatus,
   required String matchedLocation,
+  String? connectionErrorVariant,
+  bool isManagingLicense = false,
 }) {
   final onOnboarding = matchedLocation == OnboardingRoute.path;
+  final onTrial = matchedLocation == TrialRoute.path;
   final onLicense = matchedLocation == LicenseRoute.path;
   final onStartup = matchedLocation == LicenseStartupRoute.path;
   final onMaintenance = matchedLocation == MaintenanceRoute.path;
@@ -54,7 +61,11 @@ String? resolveAppGateRedirect({
   }
 
   if (maintenanceGateStatus == MaintenanceGateStatus.unreachable) {
-    if (onConnectionError) return null;
+    if (onConnectionError &&
+        ConnectionErrorVariant.fromQuery(connectionErrorVariant) ==
+            ConnectionErrorVariant.connection) {
+      return null;
+    }
     return ConnectionErrorRoute.path;
   }
 
@@ -68,24 +79,37 @@ String? resolveAppGateRedirect({
     return OnboardingRoute.path;
   }
 
-  if (licenseGateStatus == LicenseGateStatus.pending) {
-    if (onStartup) return null;
-    return LicenseStartupRoute.path;
-  }
-
-  if (licenseGateStatus == LicenseGateStatus.locked) {
-    if (onLicense) return null;
-    return LicenseRoute.path;
-  }
-
-  if (onOnboarding ||
-      onLicense ||
-      onStartup ||
-      onMaintenance ||
-      onConnectionError) {
-    return MapRoute.path;
-  }
-  return null;
+  return switch (licenseGateStatus) {
+    LicenseGateStatus.pending => onStartup ? null : LicenseStartupRoute.path,
+    LicenseGateStatus.trialAvailable =>
+      (onTrial || (onLicense && isManagingLicense)) ? null : TrialRoute.path,
+    LicenseGateStatus.locked => onLicense ? null : LicenseRoute.path,
+    LicenseGateStatus.unreachable =>
+      (onConnectionError &&
+              ConnectionErrorVariant.fromQuery(connectionErrorVariant) ==
+                  ConnectionErrorVariant.connection)
+          ? null
+          : ConnectionErrorRoute.path,
+    LicenseGateStatus.accessVerificationFailed =>
+      (onConnectionError &&
+              ConnectionErrorVariant.fromQuery(connectionErrorVariant) ==
+                  ConnectionErrorVariant.accessVerification)
+          ? null
+          : const ConnectionErrorRoute(
+              variant: ConnectionErrorRoute.accessVerificationValue,
+            ).location,
+    LicenseGateStatus.unlocked =>
+      (onLicense && isManagingLicense)
+          ? null
+          : (onOnboarding ||
+                onTrial ||
+                onLicense ||
+                onStartup ||
+                onMaintenance ||
+                onConnectionError)
+          ? MapRoute.path
+          : null,
+  };
 }
 
 /// Builds the typed application router.
@@ -127,8 +151,13 @@ GoRouter buildAppRouter({
     if (!onboardingDone()) return OnboardingRoute.path;
     return switch (currentLicenseGateStatus()) {
       LicenseGateStatus.pending => LicenseStartupRoute.path,
+      LicenseGateStatus.trialAvailable => TrialRoute.path,
       LicenseGateStatus.locked => LicenseRoute.path,
       LicenseGateStatus.unlocked => MapRoute.path,
+      LicenseGateStatus.unreachable => ConnectionErrorRoute.path,
+      LicenseGateStatus.accessVerificationFailed => const ConnectionErrorRoute(
+        variant: ConnectionErrorRoute.accessVerificationValue,
+      ).location,
     };
   }
 
@@ -143,6 +172,8 @@ GoRouter buildAppRouter({
       isOnboardingCompleted: onboardingDone(),
       licenseGateStatus: currentLicenseGateStatus(),
       matchedLocation: state.matchedLocation,
+      connectionErrorVariant: state.uri.queryParameters['variant'],
+      isManagingLicense: state.uri.queryParameters['manage'] == 'true',
     ),
   );
 }
@@ -172,18 +203,36 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
   }
 }
 
-@TypedGoRoute<LicenseRoute>(path: LicenseRoute.path, name: LicenseRoute.name)
-class LicenseRoute extends GoRouteData with $LicenseRoute {
-  const LicenseRoute();
+@TypedGoRoute<TrialRoute>(path: TrialRoute.path, name: TrialRoute.name)
+class TrialRoute extends GoRouteData with $TrialRoute {
+  const TrialRoute();
 
-  static const String path = '/license';
-  static const String name = 'license';
+  static const String path = '/trial';
+  static const String name = 'trial';
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return AppFadeScalePage<void>(
       key: state.pageKey,
-      child: const LicenseGatePage(),
+      child: const TrialIntroPage(),
+    );
+  }
+}
+
+@TypedGoRoute<LicenseRoute>(path: LicenseRoute.path, name: LicenseRoute.name)
+class LicenseRoute extends GoRouteData with $LicenseRoute {
+  const LicenseRoute({this.manage = false});
+
+  static const String path = '/license';
+  static const String name = 'license';
+
+  final bool manage;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return AppFadeScalePage<void>(
+      key: state.pageKey,
+      child: LicenseGatePage(manageMode: manage),
     );
   }
 }
@@ -212,17 +261,67 @@ class LicenseStartupRoute extends GoRouteData with $LicenseStartupRoute {
   name: ConnectionErrorRoute.name,
 )
 class ConnectionErrorRoute extends GoRouteData with $ConnectionErrorRoute {
-  const ConnectionErrorRoute();
+  const ConnectionErrorRoute({this.variant});
 
   static const String path = '/connection-error';
   static const String name = 'connection-error';
+  static const String accessVerificationValue = 'accessVerification';
+
+  final String? variant;
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
+    final resolvedVariant = ConnectionErrorVariant.fromQuery(variant);
+    final l10n = context.l10n;
+    final config = switch (resolvedVariant) {
+      ConnectionErrorVariant.connection => RetryErrorPageConfig(
+        animation: Assets.noInternet,
+        animationKey: const Key('connection-error-animation'),
+        animationSemantics: l10n.connectionErrorAnimationSemantics,
+        title: l10n.connectionErrorTitle,
+        onRetry: () => _retry(context, accessOnly: false),
+      ),
+      ConnectionErrorVariant.accessVerification => RetryErrorPageConfig(
+        animation: Assets.noAccess,
+        animationKey: const Key('access-verification-error-animation'),
+        animationSemantics: l10n.accessVerificationErrorAnimationSemantics,
+        title: l10n.accessVerificationErrorTitle,
+        subtitle: l10n.accessVerificationErrorSubtitle,
+        repeat: false,
+        onRetry: () => _retry(context, accessOnly: true),
+      ),
+    };
     return AppFadeScalePage<void>(
       key: state.pageKey,
-      child: const ConnectionErrorPage(),
+      child: ConnectionErrorPage(config: config),
     );
+  }
+
+  Future<void> _retry(BuildContext context, {required bool accessOnly}) async {
+    final licenseBloc = context.read<LicenseBloc>();
+    final licenseGate = di<LicenseGateNotifier>();
+    final statusBefore = licenseGate.status;
+    final maintenanceGate = di<MaintenanceGateNotifier>();
+
+    await maintenanceGate.refresh(enterPending: false);
+    if (!maintenanceGate.isDisabled) return;
+
+    if (accessOnly) {
+      if (statusBefore == LicenseGateStatus.accessVerificationFailed &&
+          licenseGate.status == LicenseGateStatus.accessVerificationFailed) {
+        await licenseBloc.retry(enterGatePending: false);
+      }
+      return;
+    }
+
+    if ((statusBefore == LicenseGateStatus.unreachable ||
+            statusBefore == LicenseGateStatus.accessVerificationFailed) &&
+        licenseGate.status == statusBefore) {
+      await licenseBloc.retry(enterGatePending: false);
+    } else if (statusBefore == LicenseGateStatus.unlocked &&
+        licenseGate.status == LicenseGateStatus.unlocked) {
+      licenseBloc.add(const LicenseEvent.appResumed());
+    }
   }
 }
 
