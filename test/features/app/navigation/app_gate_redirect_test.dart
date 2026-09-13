@@ -311,6 +311,18 @@ void main() {
       );
     });
 
+    test('pending license sends connection-error to startup', () {
+      expect(
+        resolveAppGateRedirect(
+          maintenanceGateStatus: MaintenanceGateStatus.disabled,
+          isOnboardingCompleted: true,
+          licenseGateStatus: LicenseGateStatus.pending,
+          matchedLocation: ConnectionErrorRoute.path,
+        ),
+        LicenseStartupRoute.path,
+      );
+    });
+
     test('connection error route stays while config is unreachable', () {
       expect(
         resolveAppGateRedirect(

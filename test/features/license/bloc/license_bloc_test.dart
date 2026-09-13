@@ -594,6 +594,81 @@ void main() {
   );
 
   test(
+    'error-screen retry keeps failed gate while consume is in flight',
+    () async {
+      final consumeCompleter = Completer<DeviceTrial>();
+      final license = _FakeLicenseRepository(
+        verifyResult: const ApklisLicenseResult(paid: true),
+      );
+      final trial = _FakeTrialRepository()
+        ..consumeError = StateError('write failed');
+      final gate = LicenseGateNotifier();
+      final bloc = _bloc(
+        licenseRepo: license,
+        trialRepo: trial,
+        gateNotifier: gate,
+      );
+
+      bloc.add(const LicenseEvent.started());
+      await bloc.stream.firstWhere(
+        (state) => state.hasResolvedInitialDecision && !state.isChecking,
+      );
+      expect(gate.status, LicenseGateStatus.accessVerificationFailed);
+
+      trial.consumeError = null;
+      trial.consumeCompleter = consumeCompleter;
+      final retry = bloc.retry(enterGatePending: false);
+      await bloc.stream.firstWhere((state) => state.isChecking);
+
+      expect(gate.status, LicenseGateStatus.accessVerificationFailed);
+      expect(license.verifyCalls, 1);
+      expect(trial.consumeCalls, 2);
+      expect(trial.getCalls, 0);
+
+      consumeCompleter.complete(_trial());
+      await retry;
+      expect(bloc.state.isPaid, isTrue);
+      expect(gate.status, LicenseGateStatus.unlocked);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'error-screen retry keeps unreachable gate while trial read is in flight',
+    () async {
+      final getCompleter = Completer<DeviceTrial>();
+      final trial = _FakeTrialRepository()
+        ..getError = StateError('supabase unavailable');
+      final gate = LicenseGateNotifier();
+      final bloc = _bloc(
+        licenseRepo: _FakeLicenseRepository(),
+        trialRepo: trial,
+        gateNotifier: gate,
+      );
+
+      bloc.add(const LicenseEvent.started());
+      await bloc.stream.firstWhere(
+        (state) => state.hasResolvedInitialDecision && !state.isChecking,
+      );
+      expect(gate.status, LicenseGateStatus.unreachable);
+
+      trial.getError = null;
+      trial.getCompleter = getCompleter;
+      final retry = bloc.retry(enterGatePending: false);
+      await bloc.stream.firstWhere((state) => state.isChecking);
+
+      expect(gate.status, LicenseGateStatus.unreachable);
+      expect(trial.getCalls, 2);
+
+      getCompleter.complete(_trial(status: DeviceTrialStatus.unclaimed));
+      await retry;
+      expect(gate.status, LicenseGateStatus.trialAvailable);
+      expect(bloc.state.accessKind, LicenseAccessKind.trialAvailable);
+      await bloc.close();
+    },
+  );
+
+  test(
     'process restart repeats Apklis then safely retries consumption',
     () async {
       final license = _FakeLicenseRepository(
