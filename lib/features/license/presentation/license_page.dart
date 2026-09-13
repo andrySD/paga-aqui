@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
@@ -15,9 +16,15 @@ import 'package:paga_aqui/generated/fonts.gen.dart';
 
 /// Paywall after onboarding: verify or purchase an Apklis license.
 class LicenseGatePage extends StatelessWidget {
-  const LicenseGatePage({super.key, this.urlLauncher, this.manageMode = false});
+  const LicenseGatePage({
+    super.key,
+    this.urlLauncher,
+    this.contactMessageRepository,
+    this.manageMode = false,
+  });
 
   final AppUrlLauncher? urlLauncher;
+  final ContactMessageRepository? contactMessageRepository;
   final bool manageMode;
 
   @override
@@ -162,7 +169,10 @@ class LicenseGatePage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        LicenseContactRow(urlLauncher: urlLauncher),
+                        LicenseContactRow(
+                          urlLauncher: urlLauncher,
+                          contactMessageRepository: contactMessageRepository,
+                        ),
                       ],
                     ),
                   );

@@ -758,6 +758,84 @@ abstract class AppLocalizations {
   /// **'No se pudo abrir el enlace. Comprueba que tengas la app o el navegador disponible.'**
   String get profileContactLaunchError;
 
+  /// No description provided for @contactMessageWriteToUs.
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbenos'**
+  String get contactMessageWriteToUs;
+
+  /// No description provided for @contactMessageSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbenos'**
+  String get contactMessageSheetTitle;
+
+  /// No description provided for @contactMessageFollowUpHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Deja un teléfono o correo para escribirte y ayudarte.'**
+  String get contactMessageFollowUpHint;
+
+  /// No description provided for @contactMessageLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje'**
+  String get contactMessageLabel;
+
+  /// No description provided for @contactMessageHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Describe un problema, una sugerencia o una opinión'**
+  String get contactMessageHint;
+
+  /// No description provided for @contactMessagePhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (Opcional)'**
+  String get contactMessagePhoneLabel;
+
+  /// No description provided for @contactMessagePhoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de teléfono'**
+  String get contactMessagePhoneHint;
+
+  /// No description provided for @contactMessageEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo (Opcional)'**
+  String get contactMessageEmailLabel;
+
+  /// No description provided for @contactMessageEmailHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get contactMessageEmailHint;
+
+  /// No description provided for @contactMessageEmailInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo válido.'**
+  String get contactMessageEmailInvalid;
+
+  /// No description provided for @contactMessagePhoneInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un teléfono válido.'**
+  String get contactMessagePhoneInvalid;
+
+  /// No description provided for @contactMessageSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar'**
+  String get contactMessageSubmit;
+
+  /// No description provided for @contactMessageSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje enviado. Gracias por escribirnos.'**
+  String get contactMessageSuccess;
+
   /// No description provided for @profileChangeLanguage.
   ///
   /// In es, this message translates to:

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/l10n/locale_cubit.dart';
 import 'package:paga_aqui/core/theme/theme_cubit.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/components/signed_out_prompt.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
@@ -19,10 +20,15 @@ import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Profile tab: account header, options, and sign-out when signed in.
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key, this.urlLauncher});
+  const ProfilePage({
+    super.key,
+    this.urlLauncher,
+    this.contactMessageRepository,
+  });
 
   /// Optional override for tests; production uses DI.
   final AppUrlLauncher? urlLauncher;
+  final ContactMessageRepository? contactMessageRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +113,10 @@ class ProfilePage extends StatelessWidget {
                     );
                   },
                 ),
-                ContactUsSection(urlLauncher: urlLauncher),
+                ContactUsSection(
+                  urlLauncher: urlLauncher,
+                  contactMessageRepository: contactMessageRepository,
+                ),
                 _ProfileOptionTile(
                   key: const Key('profileChangeLanguage'),
                   iconKey: const Key('profileChangeLanguageIcon'),

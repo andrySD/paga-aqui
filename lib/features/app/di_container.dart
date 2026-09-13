@@ -5,6 +5,8 @@ import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/platform/android_device_id.dart';
 import 'package:paga_aqui/core/share/app_share.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/data/providers/contact/contact_message_provider.dart';
+import 'package:paga_aqui/data/providers/contact/contact_message_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/app_config/app_config_provider.dart';
 import 'package:paga_aqui/data/providers/app_config/app_config_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/auth/auth_provider.dart';
@@ -22,6 +24,8 @@ import 'package:paga_aqui/data/providers/places/places_local_cache.dart';
 import 'package:paga_aqui/data/providers/places/places_provider.dart';
 import 'package:paga_aqui/data/providers/places/places_supabase_provider.dart';
 import 'package:paga_aqui/data/providers/theme/theme_local_cache.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/app_config/app_config_repository.dart';
 import 'package:paga_aqui/data/repositories/app_config/app_config_repository_impl.dart';
 import 'package:paga_aqui/data/repositories/auth/auth_repository.dart';
@@ -115,6 +119,15 @@ Future<void> initInjection({required AppEnv env}) async {
     () => DeviceTrialRepositoryImpl(
       deviceId: di<AndroidDeviceId>(),
       provider: di<DeviceTrialProvider>(),
+    ),
+  );
+  di.registerLazySingleton<ContactMessageProvider>(
+    ContactMessageSupabaseProvider.new,
+  );
+  di.registerLazySingleton<ContactMessageRepository>(
+    () => ContactMessageRepositoryImpl(
+      di<ContactMessageProvider>(),
+      deviceId: di<AndroidDeviceId>(),
     ),
   );
 
