@@ -303,13 +303,13 @@ class ConnectionErrorRoute extends GoRouteData with $ConnectionErrorRoute {
     final statusBefore = licenseGate.status;
     final maintenanceGate = di<MaintenanceGateNotifier>();
 
-    await maintenanceGate.refresh();
+    await maintenanceGate.refresh(enterPending: false);
     if (!maintenanceGate.isDisabled) return;
 
     if (accessOnly) {
       if (statusBefore == LicenseGateStatus.accessVerificationFailed &&
           licenseGate.status == LicenseGateStatus.accessVerificationFailed) {
-        licenseBloc.add(const LicenseEvent.retryPressed());
+        await licenseBloc.retry(enterGatePending: false);
       }
       return;
     }
@@ -317,7 +317,7 @@ class ConnectionErrorRoute extends GoRouteData with $ConnectionErrorRoute {
     if ((statusBefore == LicenseGateStatus.unreachable ||
             statusBefore == LicenseGateStatus.accessVerificationFailed) &&
         licenseGate.status == statusBefore) {
-      licenseBloc.add(const LicenseEvent.retryPressed());
+      await licenseBloc.retry(enterGatePending: false);
     } else if (statusBefore == LicenseGateStatus.unlocked &&
         licenseGate.status == LicenseGateStatus.unlocked) {
       licenseBloc.add(const LicenseEvent.appResumed());

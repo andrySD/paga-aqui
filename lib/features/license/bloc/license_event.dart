@@ -7,7 +7,10 @@ abstract class LicenseEvent with _$LicenseEvent {
   const factory LicenseEvent.onboardingCompleted() =
       _LicenseEventOnboardingCompleted;
 
-  const factory LicenseEvent.retryPressed() = _LicenseEventRetryPressed;
+  const factory LicenseEvent.retryPressed({
+    @Default(true) bool enterGatePending,
+    Completer<void>? completion,
+  }) = _LicenseEventRetryPressed;
 
   const factory LicenseEvent.startTrialPressed() =
       _LicenseEventStartTrialPressed;

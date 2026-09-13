@@ -144,12 +144,12 @@ return trialExpired(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  onboardingCompleted,TResult Function()?  retryPressed,TResult Function()?  startTrialPressed,TResult Function()?  purchasePressed,TResult Function()?  openApklisPressed,TResult Function()?  appResumed,TResult Function()?  trialDayElapsed,TResult Function()?  trialExpired,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  onboardingCompleted,TResult Function( bool enterGatePending,  Completer<void>? completion)?  retryPressed,TResult Function()?  startTrialPressed,TResult Function()?  purchasePressed,TResult Function()?  openApklisPressed,TResult Function()?  appResumed,TResult Function()?  trialDayElapsed,TResult Function()?  trialExpired,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LicenseEventStarted() when started != null:
 return started();case _LicenseEventOnboardingCompleted() when onboardingCompleted != null:
 return onboardingCompleted();case _LicenseEventRetryPressed() when retryPressed != null:
-return retryPressed();case _LicenseEventStartTrialPressed() when startTrialPressed != null:
+return retryPressed(_that.enterGatePending,_that.completion);case _LicenseEventStartTrialPressed() when startTrialPressed != null:
 return startTrialPressed();case _LicenseEventPurchasePressed() when purchasePressed != null:
 return purchasePressed();case _LicenseEventOpenApklisPressed() when openApklisPressed != null:
 return openApklisPressed();case _LicenseEventAppResumed() when appResumed != null:
@@ -173,12 +173,12 @@ return trialExpired();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  onboardingCompleted,required TResult Function()  retryPressed,required TResult Function()  startTrialPressed,required TResult Function()  purchasePressed,required TResult Function()  openApklisPressed,required TResult Function()  appResumed,required TResult Function()  trialDayElapsed,required TResult Function()  trialExpired,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  onboardingCompleted,required TResult Function( bool enterGatePending,  Completer<void>? completion)  retryPressed,required TResult Function()  startTrialPressed,required TResult Function()  purchasePressed,required TResult Function()  openApklisPressed,required TResult Function()  appResumed,required TResult Function()  trialDayElapsed,required TResult Function()  trialExpired,}) {final _that = this;
 switch (_that) {
 case _LicenseEventStarted():
 return started();case _LicenseEventOnboardingCompleted():
 return onboardingCompleted();case _LicenseEventRetryPressed():
-return retryPressed();case _LicenseEventStartTrialPressed():
+return retryPressed(_that.enterGatePending,_that.completion);case _LicenseEventStartTrialPressed():
 return startTrialPressed();case _LicenseEventPurchasePressed():
 return purchasePressed();case _LicenseEventOpenApklisPressed():
 return openApklisPressed();case _LicenseEventAppResumed():
@@ -201,12 +201,12 @@ return trialExpired();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  onboardingCompleted,TResult? Function()?  retryPressed,TResult? Function()?  startTrialPressed,TResult? Function()?  purchasePressed,TResult? Function()?  openApklisPressed,TResult? Function()?  appResumed,TResult? Function()?  trialDayElapsed,TResult? Function()?  trialExpired,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  onboardingCompleted,TResult? Function( bool enterGatePending,  Completer<void>? completion)?  retryPressed,TResult? Function()?  startTrialPressed,TResult? Function()?  purchasePressed,TResult? Function()?  openApklisPressed,TResult? Function()?  appResumed,TResult? Function()?  trialDayElapsed,TResult? Function()?  trialExpired,}) {final _that = this;
 switch (_that) {
 case _LicenseEventStarted() when started != null:
 return started();case _LicenseEventOnboardingCompleted() when onboardingCompleted != null:
 return onboardingCompleted();case _LicenseEventRetryPressed() when retryPressed != null:
-return retryPressed();case _LicenseEventStartTrialPressed() when startTrialPressed != null:
+return retryPressed(_that.enterGatePending,_that.completion);case _LicenseEventStartTrialPressed() when startTrialPressed != null:
 return startTrialPressed();case _LicenseEventPurchasePressed() when purchasePressed != null:
 return purchasePressed();case _LicenseEventOpenApklisPressed() when openApklisPressed != null:
 return openApklisPressed();case _LicenseEventAppResumed() when appResumed != null:
@@ -288,40 +288,76 @@ String toString() {
 
 
 class _LicenseEventRetryPressed implements LicenseEvent {
-  const _LicenseEventRetryPressed();
+  const _LicenseEventRetryPressed({this.enterGatePending = true, this.completion});
   
 
+@JsonKey() final  bool enterGatePending;
+ final  Completer<void>? completion;
 
-
+/// Create a copy of LicenseEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LicenseEventRetryPressedCopyWith<_LicenseEventRetryPressed> get copyWith => __$LicenseEventRetryPressedCopyWithImpl<_LicenseEventRetryPressed>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseEventRetryPressed);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LicenseEventRetryPressed&&(identical(other.enterGatePending, enterGatePending) || other.enterGatePending == enterGatePending)&&(identical(other.completion, completion) || other.completion == completion));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,enterGatePending,completion);
 
 @override
 String toString() {
-  return 'LicenseEvent.retryPressed()';
+  return 'LicenseEvent.retryPressed(enterGatePending: $enterGatePending, completion: $completion)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class _$LicenseEventRetryPressedCopyWith<$Res> implements $LicenseEventCopyWith<$Res> {
+  factory _$LicenseEventRetryPressedCopyWith(_LicenseEventRetryPressed value, $Res Function(_LicenseEventRetryPressed) _then) = __$LicenseEventRetryPressedCopyWithImpl;
+@useResult
+$Res call({
+ bool enterGatePending, Completer<void>? completion
+});
 
 
+
+
+}
+/// @nodoc
+class __$LicenseEventRetryPressedCopyWithImpl<$Res>
+    implements _$LicenseEventRetryPressedCopyWith<$Res> {
+  __$LicenseEventRetryPressedCopyWithImpl(this._self, this._then);
+
+  final _LicenseEventRetryPressed _self;
+  final $Res Function(_LicenseEventRetryPressed) _then;
+
+/// Create a copy of LicenseEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? enterGatePending = null,Object? completion = freezed,}) {
+  return _then(_LicenseEventRetryPressed(
+enterGatePending: null == enterGatePending ? _self.enterGatePending : enterGatePending // ignore: cast_nullable_to_non_nullable
+as bool,completion: freezed == completion ? _self.completion : completion // ignore: cast_nullable_to_non_nullable
+as Completer<void>?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
 class _LicenseEventStartTrialPressed implements LicenseEvent {
   const _LicenseEventStartTrialPressed();
-
+  
 
 
 
@@ -449,7 +485,7 @@ String toString() {
 
 class _LicenseEventTrialDayElapsed implements LicenseEvent {
   const _LicenseEventTrialDayElapsed();
-
+  
 
 
 
@@ -481,7 +517,7 @@ String toString() {
 
 class _LicenseEventTrialExpired implements LicenseEvent {
   const _LicenseEventTrialExpired();
-
+  
 
 
 

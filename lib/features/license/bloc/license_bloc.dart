@@ -81,23 +81,46 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     await _refreshEntitlement(emit, requireOnboarding: false);
   }
 
+  Future<void> retry({bool enterGatePending = true}) {
+    if (isClosed) return Future<void>.value();
+    final completion = Completer<void>();
+    add(
+      LicenseEvent.retryPressed(
+        enterGatePending: enterGatePending,
+        completion: completion,
+      ),
+    );
+    return completion.future;
+  }
+
   Future<void> _onRetryPressed(
     _LicenseEventRetryPressed event,
     Emitter<LicenseState> emit,
   ) async {
-    if (state.isBusy || _remoteInFlight) return;
-    if (_pendingOperation == _PendingTrialOperation.none) {
-      if (_gateNotifier.status == LicenseGateStatus.unreachable ||
-          _gateNotifier.status == LicenseGateStatus.accessVerificationFailed) {
+    try {
+      if (state.isBusy || _remoteInFlight) return;
+      if (_pendingOperation == _PendingTrialOperation.none) {
+        if (_gateNotifier.status == LicenseGateStatus.unreachable ||
+            _gateNotifier.status ==
+                LicenseGateStatus.accessVerificationFailed) {
+          return;
+        }
+        if (state.isPaid || state.accessKind == LicenseAccessKind.bypassed) {
+          return;
+        }
+        await _verifyRemote(emit);
         return;
       }
-      if (state.isPaid || state.accessKind == LicenseAccessKind.bypassed) {
-        return;
+      await _retryPendingOperation(
+        emit,
+        enterGatePending: event.enterGatePending,
+      );
+    } finally {
+      final completion = event.completion;
+      if (completion != null && !completion.isCompleted) {
+        completion.complete();
       }
-      await _verifyRemote(emit);
-      return;
     }
-    await _retryPendingOperation(emit);
   }
 
   Future<void> _onStartTrialPressed(
@@ -336,13 +359,18 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     }
   }
 
-  Future<void> _retryPendingOperation(Emitter<LicenseState> emit) async {
+  Future<void> _retryPendingOperation(
+    Emitter<LicenseState> emit, {
+    bool enterGatePending = true,
+  }) async {
     final operation = _pendingOperation;
     if (operation == _PendingTrialOperation.none || _remoteInFlight) return;
 
     _remoteInFlight = true;
     _cancelTrialTimers();
-    _gateNotifier.update(status: LicenseGateStatus.pending);
+    if (enterGatePending) {
+      _gateNotifier.update(status: LicenseGateStatus.pending);
+    }
     emit(
       state.copyWith(
         accessKind: LicenseAccessKind.unknown,
@@ -373,7 +401,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
           await _claimTrial(emit);
           break;
         case _PendingTrialOperation.consume:
-          await _consumePaidTrial(emit);
+          await _consumePaidTrial(emit, enterGatePending: enterGatePending);
           break;
       }
     } finally {
@@ -447,10 +475,15 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     }
   }
 
-  Future<void> _consumePaidTrial(Emitter<LicenseState> emit) async {
+  Future<void> _consumePaidTrial(
+    Emitter<LicenseState> emit, {
+    bool enterGatePending = true,
+  }) async {
     _pendingOperation = _PendingTrialOperation.consume;
     _cancelTrialTimers();
-    _gateNotifier.update(status: LicenseGateStatus.pending);
+    if (enterGatePending) {
+      _gateNotifier.update(status: LicenseGateStatus.pending);
+    }
     emit(
       state.copyWith(
         accessKind: LicenseAccessKind.unknown,
