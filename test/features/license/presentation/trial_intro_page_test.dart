@@ -7,7 +7,9 @@ import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
+import 'package:paga_aqui/data/models/contact/contact_message_source.dart';
 import 'package:paga_aqui/data/models/license/device_trial.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
 import 'package:paga_aqui/data/repositories/license/device_trial_repository.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
@@ -79,6 +81,16 @@ class _OnboardingRepository implements OnboardingRepository {
 
   @override
   Future<void> markCompleted() async {}
+}
+
+class _FakeContactRepository implements ContactMessageRepository {
+  @override
+  Future<void> submit({
+    required String message,
+    required String phone,
+    required String email,
+    required ContactMessageSource source,
+  }) async {}
 }
 
 class _UrlLauncher implements AppUrlLauncher {
@@ -277,5 +289,33 @@ void main() {
 
     expect(find.byType(SingleChildScrollView), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('write-to-us opens the shared sheet without claiming trial', (
+    tester,
+  ) async {
+    final trial = _TrialRepository();
+    final bloc = _bloc(trial);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(
+      _localizedApp(
+        home: BlocProvider.value(
+          value: bloc,
+          child: TrialIntroPage(
+            contactMessageRepository: _FakeContactRepository(),
+          ),
+        ),
+      ),
+    );
+    await _pumpAsync(tester);
+
+    final write = find.byKey(const Key('contact-write-trial'));
+    await tester.ensureVisible(write);
+    await tester.tap(write);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('contact-message-field')), findsOneWidget);
+    expect(trial.claimCalls, 0);
   });
 }

@@ -8,8 +8,10 @@ import 'package:lottie/lottie.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/platform/android_app_launcher.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/data/models/contact/contact_message_source.dart';
 import 'package:paga_aqui/data/models/license/apklis_license_result.dart';
 import 'package:paga_aqui/data/models/license/device_trial.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
 import 'package:paga_aqui/data/repositories/license/device_trial_repository.dart';
 import 'package:paga_aqui/data/repositories/license/license_repository.dart';
 import 'package:paga_aqui/data/repositories/onboarding/onboarding_repository.dart';
@@ -169,9 +171,20 @@ class _RawJsonErrorRepository implements LicenseRepository {
   }
 }
 
+class _FakeContactRepository implements ContactMessageRepository {
+  @override
+  Future<void> submit({
+    required String message,
+    required String phone,
+    required String email,
+    required ContactMessageSource source,
+  }) async {}
+}
+
 Widget _licenseTestApp({
   required LicenseBloc bloc,
   _RecordingUrlLauncher? launcher,
+  ContactMessageRepository? contactMessageRepository,
   bool disableAnimations = false,
   bool accessibleNavigation = false,
   TextScaler textScaler = TextScaler.noScaling,
@@ -205,7 +218,10 @@ Widget _licenseTestApp({
     },
     home: BlocProvider.value(
       value: bloc,
-      child: LicenseGatePage(urlLauncher: urlLauncher),
+      child: LicenseGatePage(
+        urlLauncher: urlLauncher,
+        contactMessageRepository: contactMessageRepository,
+      ),
     ),
   );
 }
@@ -214,6 +230,7 @@ Future<void> _pumpLicensePage(
   WidgetTester tester,
   LicenseBloc bloc, {
   _RecordingUrlLauncher? launcher,
+  ContactMessageRepository? contactMessageRepository,
   bool disableAnimations = false,
   bool accessibleNavigation = false,
   TextScaler textScaler = TextScaler.noScaling,
@@ -222,6 +239,7 @@ Future<void> _pumpLicensePage(
     _licenseTestApp(
       bloc: bloc,
       launcher: launcher,
+      contactMessageRepository: contactMessageRepository,
       disableAnimations: disableAnimations,
       accessibleNavigation: accessibleNavigation,
       textScaler: textScaler,
@@ -1056,5 +1074,30 @@ void main() {
       const ApklisLicenseResult(paid: false, statusCode: 402),
     );
     await tester.pump();
+  });
+
+  testWidgets('write-to-us button opens the shared sheet', (tester) async {
+    final bloc = _paywallBloc();
+    await bloc.stream.firstWhere((s) => s.showPaywall);
+    addTearDown(bloc.close);
+
+    await _pumpLicensePage(
+      tester,
+      bloc,
+      contactMessageRepository: _FakeContactRepository(),
+    );
+    await tester.pump();
+
+    await _reveal(tester, find.byKey(const Key('contact-write-license')));
+    expect(find.byKey(const Key('license-contact-email')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('contact-write-license')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byKey(const Key('contact-message-field')), findsOneWidget);
+    expect(
+      find.text('Describe un problema, una sugerencia o una opinión'),
+      findsOneWidget,
+    );
   });
 }

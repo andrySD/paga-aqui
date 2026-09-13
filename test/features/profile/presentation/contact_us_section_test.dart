@@ -7,6 +7,8 @@ import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
 import 'package:paga_aqui/features/license/payment_guide_links.dart';
+import 'package:paga_aqui/data/models/contact/contact_message_source.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
 import 'package:paga_aqui/features/profile/contact/contact_us_links.dart';
 import 'package:paga_aqui/features/profile/presentation/contact_us_section.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
@@ -30,7 +32,21 @@ class _FakeUrlLauncher implements AppUrlLauncher {
   }
 }
 
-Widget _wrap(AppUrlLauncher launcher, {Locale locale = const Locale('en')}) {
+class _FakeContactRepository implements ContactMessageRepository {
+  @override
+  Future<void> submit({
+    required String message,
+    required String phone,
+    required String email,
+    required ContactMessageSource source,
+  }) async {}
+}
+
+Widget _wrap(
+  AppUrlLauncher launcher, {
+  Locale locale = const Locale('en'),
+  ContactMessageRepository? contactMessageRepository,
+}) {
   return MaterialApp(
     locale: locale,
     localizationsDelegates: const [
@@ -46,7 +62,12 @@ Widget _wrap(AppUrlLauncher launcher, {Locale locale = const Locale('en')}) {
       ),
       extensions: const [AppColorScheme.light],
     ),
-    home: Scaffold(body: ContactUsSection(urlLauncher: launcher)),
+    home: Scaffold(
+      body: ContactUsSection(
+        urlLauncher: launcher,
+        contactMessageRepository: contactMessageRepository,
+      ),
+    ),
   );
 }
 
@@ -83,6 +104,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.byKey(const Key('profileContactOptions')), findsOneWidget);
+    expect(find.byKey(const Key('profileContactWrite')), findsOneWidget);
+    expect(find.text(l10n.contactMessageWriteToUs), findsOneWidget);
     expect(find.text(l10n.profileContactEmail), findsOneWidget);
     expect(find.text(l10n.profileContactTelegram), findsOneWidget);
     expect(find.text(l10n.profileContactWhatsApp), findsOneWidget);
@@ -90,6 +113,42 @@ void main() {
     expect(find.text(ContactUsLinks.email), findsNothing);
     expect(find.text(ContactUsLinks.whatsappUrl), findsNothing);
     expect(find.text(ContactUsLinks.facebookUrl), findsNothing);
+  });
+
+  testWidgets('header tap expands and does not open the write sheet', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(_FakeUrlLauncher()));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profileContact')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('profileContactOptions')), findsOneWidget);
+    expect(find.byKey(const Key('contact-message-field')), findsNothing);
+    expect(find.byKey(const Key('contact-message-submit')), findsNothing);
+  });
+
+  testWidgets('write tile opens the shared sheet from the expanded list', (
+    tester,
+  ) async {
+    final l10n = await _l10n();
+    await tester.pumpWidget(
+      _wrap(
+        _FakeUrlLauncher(),
+        contactMessageRepository: _FakeContactRepository(),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profileContact')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profileContactWrite')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('contact-message-field')), findsOneWidget);
+    expect(find.text(l10n.contactMessageHint), findsOneWidget);
+    expect(find.byKey(const Key('profileContact')), findsOneWidget);
   });
 
   testWidgets('second tap collapses options', (tester) async {
