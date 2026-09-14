@@ -34,9 +34,14 @@ class LicenseGatePage extends StatelessWidget {
     final colors = context.colorScheme;
 
     return BlocListener<LicenseBloc, LicenseState>(
-      listenWhen: (previous, current) =>
-          !previous.isUnlocked && current.isUnlocked,
-      listener: (context, state) => const MapRoute().go(context),
+      listenWhen: (previous, current) => !previous.isPaid && current.isPaid,
+      listener: (context, state) {
+        final messenger = ScaffoldMessenger.of(context);
+        final colors = context.colorScheme;
+        final message = context.l10n.licensePurchaseSuccess;
+        const MapRoute().go(context);
+        messenger.showAppSnackbar(message, colors: colors);
+      },
       child: PopScope(
         canPop: manageMode,
         child: Scaffold(

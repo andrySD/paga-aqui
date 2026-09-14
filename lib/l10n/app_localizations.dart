@@ -1316,6 +1316,12 @@ abstract class AppLocalizations {
   /// **'Comprar licencia'**
   String get licensePurchase;
 
+  /// No description provided for @licensePurchaseSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia comprada correctamente.'**
+  String get licensePurchaseSuccess;
+
   /// No description provided for @licenseRetry.
   ///
   /// In es, this message translates to:
