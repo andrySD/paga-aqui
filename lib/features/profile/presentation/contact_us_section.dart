@@ -1,30 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/data/models/contact/contact_message_source.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
+import 'package:paga_aqui/features/contact/presentation/contact_message_sheet.dart';
 import 'package:paga_aqui/features/profile/bloc/contact_us_cubit.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Expandable Profile row: Contact us → Email / Telegram / WhatsApp / Facebook.
 class ContactUsSection extends StatelessWidget {
-  const ContactUsSection({super.key, AppUrlLauncher? urlLauncher})
-    : _urlLauncher = urlLauncher;
+  const ContactUsSection({
+    super.key,
+    AppUrlLauncher? urlLauncher,
+    ContactMessageRepository? contactMessageRepository,
+  }) : _urlLauncher = urlLauncher,
+       _contactMessageRepository = contactMessageRepository;
 
   final AppUrlLauncher? _urlLauncher;
+  final ContactMessageRepository? _contactMessageRepository;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => ContactUsCubit(_urlLauncher ?? di<AppUrlLauncher>()),
-      child: const _ContactUsBody(),
+      child: _ContactUsBody(
+        contactMessageRepository: _contactMessageRepository,
+      ),
     );
   }
 }
 
 class _ContactUsBody extends StatelessWidget {
-  const _ContactUsBody();
+  const _ContactUsBody({this.contactMessageRepository});
+
+  final ContactMessageRepository? contactMessageRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +93,18 @@ class _ContactUsBody extends StatelessWidget {
                     ? Column(
                         key: const Key('profileContactOptions'),
                         children: [
+                          _ContactActionTile(
+                            key: const Key('profileContactWrite'),
+                            iconKey: const Key('profileContactWriteIcon'),
+                            icon: Assets.icons.contactUs,
+                            title: l10n.contactMessageWriteToUs,
+                            enabled: !state.isLaunching,
+                            onTap: () => ContactMessageSheet.show(
+                              context,
+                              source: ContactMessageSource.profile,
+                              repository: contactMessageRepository,
+                            ),
+                          ),
                           _ContactActionTile(
                             key: const Key('profileContactEmail'),
                             iconKey: const Key('profileContactEmailIcon'),

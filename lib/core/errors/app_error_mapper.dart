@@ -78,6 +78,9 @@ AppError appErrorFromObject(Object error) {
         message.contains('not authenticated')) {
       return AppError.sessionExpired;
     }
+    if (message.contains('over_request_rate_limit')) {
+      return AppError.overRequestRateLimit;
+    }
     if (message.contains('failed host lookup') ||
         message.contains('socket') ||
         message.contains('network')) {
@@ -92,6 +95,9 @@ AppError appErrorFromObject(Object error) {
       text.contains('timed out') ||
       text.contains('timeout')) {
     return AppError.networkFailed;
+  }
+  if (text.contains('over_request_rate_limit')) {
+    return AppError.overRequestRateLimit;
   }
   if (text.contains('duplicate key') ||
       text.contains('unique constraint') ||

@@ -1,29 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:paga_aqui/core/url_launcher/app_url_launcher.dart';
+import 'package:paga_aqui/data/models/contact/contact_message_source.dart';
+import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/di_container.dart';
 import 'package:paga_aqui/features/app/widgets/app_svg_icon.dart';
+import 'package:paga_aqui/features/contact/presentation/contact_write_button.dart';
 import 'package:paga_aqui/features/profile/bloc/contact_us_cubit.dart';
 import 'package:paga_aqui/generated/assets.gen.dart';
 
 /// Compact last-resort contact icons for the license paywall.
 class LicenseContactRow extends StatelessWidget {
-  const LicenseContactRow({super.key, this.urlLauncher});
+  const LicenseContactRow({
+    super.key,
+    this.urlLauncher,
+    this.contactMessageRepository,
+  });
 
   final AppUrlLauncher? urlLauncher;
+  final ContactMessageRepository? contactMessageRepository;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => ContactUsCubit(urlLauncher ?? di<AppUrlLauncher>()),
-      child: const _LicenseContactRowBody(),
+      child: _LicenseContactRowBody(
+        contactMessageRepository: contactMessageRepository,
+      ),
     );
   }
 }
 
 class _LicenseContactRowBody extends StatelessWidget {
-  const _LicenseContactRowBody();
+  const _LicenseContactRowBody({this.contactMessageRepository});
+
+  final ContactMessageRepository? contactMessageRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +65,11 @@ class _LicenseContactRowBody extends StatelessWidget {
                 l10n.licenseContactHelpLabel,
                 textAlign: TextAlign.center,
                 style: labelStyle,
+              ),
+              const SizedBox(height: 12),
+              ContactWriteButton(
+                source: ContactMessageSource.license,
+                repository: contactMessageRepository,
               ),
               const SizedBox(height: 4),
               Wrap(

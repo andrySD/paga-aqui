@@ -273,7 +273,7 @@ return retryPressed();case _:
 
 class _MapEventStarted implements MapEvent {
   const _MapEventStarted();
-
+  
 
 
 
@@ -647,7 +647,7 @@ String toString() {
 
 class _MapEventSearchQueryChanged implements MapEvent {
   const _MapEventSearchQueryChanged({required this.query});
-
+  
 
  final  String query;
 

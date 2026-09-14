@@ -278,4 +278,25 @@ void main() {
     expect(find.byType(SingleChildScrollView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('does not show write-to-us or claim trial on its own', (
+    tester,
+  ) async {
+    final trial = _TrialRepository();
+    final bloc = _bloc(trial);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(
+      _localizedApp(
+        home: BlocProvider.value(value: bloc, child: const TrialIntroPage()),
+      ),
+    );
+    await _pumpAsync(tester);
+
+    expect(find.byKey(const Key('contact-write-trial')), findsNothing);
+    expect(find.byKey(const Key('contact-message-field')), findsNothing);
+    expect(find.byKey(const Key('trial-start-button')), findsOneWidget);
+    expect(find.byKey(const Key('trial-buy-button')), findsOneWidget);
+    expect(trial.claimCalls, 0);
+  });
 }

@@ -354,6 +354,47 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open that link. Check that the app or browser is available.';
 
   @override
+  String get contactMessageWriteToUs => 'Write to us';
+
+  @override
+  String get contactMessageSheetTitle => 'Write to us';
+
+  @override
+  String get contactMessageFollowUpHint =>
+      'Leave a phone number or email so we can write back and help.';
+
+  @override
+  String get contactMessageLabel => 'Message';
+
+  @override
+  String get contactMessageHint =>
+      'Describe a problem, a suggestion, or an opinion';
+
+  @override
+  String get contactMessagePhoneLabel => 'Phone (Optional)';
+
+  @override
+  String get contactMessagePhoneHint => '00000000';
+
+  @override
+  String get contactMessageEmailLabel => 'Email (Optional)';
+
+  @override
+  String get contactMessageEmailHint => 'email@example.com';
+
+  @override
+  String get contactMessageEmailInvalid => 'Enter a valid email.';
+
+  @override
+  String get contactMessagePhoneInvalid => 'Enter a valid phone number.';
+
+  @override
+  String get contactMessageSubmit => 'Send';
+
+  @override
+  String get contactMessageSuccess => 'Message sent. Thanks for writing to us.';
+
+  @override
   String get profileChangeLanguage => 'Change to Spanish';
 
   @override
@@ -633,7 +674,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open that link. Check that the app or browser is available.';
 
   @override
-  String get licenseContactHelpLabel => 'Need help? Contact us';
+  String get licenseContactHelpLabel => 'Need help?';
 
   @override
   String get licenseUnpaidTitle => 'License required';
