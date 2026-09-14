@@ -1308,13 +1308,13 @@ Future<void> _pumpManagedLicenseOnRouter(
     routes: [
       GoRoute(
         path: '/map',
-        pageBuilder: (_, __) => const NoTransitionPage<void>(
+        pageBuilder: (_, _) => const NoTransitionPage<void>(
           child: Scaffold(body: Text('map-dest', key: Key('map-dest'))),
         ),
       ),
       GoRoute(
         path: '/license',
-        pageBuilder: (_, __) => NoTransitionPage<void>(
+        pageBuilder: (_, _) => NoTransitionPage<void>(
           child: LicenseGatePage(
             manageMode: true,
             urlLauncher: _RecordingUrlLauncher(),
