@@ -1090,14 +1090,28 @@ void main() {
 
     await _reveal(tester, find.byKey(const Key('contact-write-license')));
     expect(find.byKey(const Key('license-contact-email')), findsOneWidget);
+    expect(find.text('¿Necesitas ayuda?'), findsOneWidget);
+    expect(find.text('¿Necesitas ayuda? Contáctanos'), findsNothing);
+    expect(find.text('Contáctanos'), findsNothing);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('contact-write-license'))).dy -
+          tester.getBottomLeft(find.text('¿Necesitas ayuda?')).dy,
+      greaterThanOrEqualTo(8),
+    );
     await tester.tap(find.byKey(const Key('contact-write-license')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byKey(const Key('contact-message-field')), findsOneWidget);
+    expect(find.byKey(const Key('contact-message-phone')), findsOneWidget);
+    expect(find.byKey(const Key('contact-message-email')), findsOneWidget);
     expect(
       find.text('Describe un problema, una sugerencia o una opinión'),
       findsOneWidget,
+    );
+    expect(
+      find.text('Deja un teléfono o correo para escribirte y ayudarte.'),
+      findsNothing,
     );
   });
 }

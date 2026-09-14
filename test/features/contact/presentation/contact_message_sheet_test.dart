@@ -68,6 +68,29 @@ void main() {
         ),
       ),
     );
+    final writeButton = tester.widget<OutlinedButton>(
+      find.byKey(const Key('contact-write-license')),
+    );
+    expect(
+      writeButton.style?.side?.resolve(const <WidgetState>{}),
+      BorderSide(color: AppColorScheme.light.inputFocusedBorder),
+    );
+    expect(find.byKey(const Key('contact-write-trailing-icon')), findsOneWidget);
+    expect(find.byType(TextButton), findsNothing);
+    final labelRight = tester
+        .getBottomRight(
+          find.descendant(
+            of: find.byKey(const Key('contact-write-license')),
+            matching: find.text(l10n.contactMessageWriteToUs),
+          ),
+        )
+        .dx;
+    final iconLeft = tester
+        .getTopLeft(find.byKey(const Key('contact-write-trailing-icon')))
+        .dx;
+    expect(iconLeft, greaterThan(labelRight));
+    expect(iconLeft - labelRight, greaterThanOrEqualTo(6));
+
     await tester.tap(find.byKey(const Key('contact-write-license')));
     await tester.pumpAndSettle();
 
@@ -80,27 +103,20 @@ void main() {
 
     expect(submitButton().onPressed, isNull);
     expect(
-      tester
-          .widget<Text>(
-            find.descendant(
-              of: find.byType(ContactMessageSheet),
-              matching: find.text(l10n.contactMessageSheetTitle),
-            ),
-          )
-          .textAlign,
-      TextAlign.center,
+      find.descendant(
+        of: find.byType(ContactMessageSheet),
+        matching: find.text(l10n.contactMessageSheetTitle),
+      ),
+      findsNothing,
     );
     expect(
-      tester
-          .widget<Text>(
-            find.descendant(
-              of: find.byType(ContactMessageSheet),
-              matching: find.text(l10n.contactMessageFollowUpHint),
-            ),
-          )
-          .textAlign,
-      TextAlign.center,
+      find.descendant(
+        of: find.byType(ContactMessageSheet),
+        matching: find.text(l10n.contactMessageFollowUpHint),
+      ),
+      findsNothing,
     );
+    expect(find.byKey(const Key('contact-message-field')), findsOneWidget);
     expect(find.text(l10n.contactMessagePhoneLabel), findsOneWidget);
     expect(find.text(l10n.contactMessageEmailLabel), findsOneWidget);
     expect(find.textContaining('(Optional)'), findsNWidgets(2));
@@ -112,7 +128,81 @@ void main() {
     await tester.pump();
     expect(submitButton().onPressed, isNotNull);
     expect(find.text(l10n.contactMessageHint), findsOneWidget);
+    expect(l10n.contactMessagePhoneHint, '00000000');
+    expect(find.text(l10n.contactMessagePhoneHint), findsOneWidget);
+    expect(find.text(l10n.contactMessageEmailHint), findsOneWidget);
     expect(repository.calls, isEmpty);
+  });
+
+  testWidgets('write-to-us stretches to the parent width', (tester) async {
+    const parentWidth = 280.0;
+    final l10n = await _l10n();
+    await tester.pumpWidget(
+      _wrap(
+        Center(
+          child: SizedBox(
+            width: parentWidth,
+            child: const ContactWriteButton(source: ContactMessageSource.trial),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byKey(const Key('contact-write-trial'))).width,
+      parentWidth,
+    );
+    final labelRight = tester
+        .getBottomRight(find.text(l10n.contactMessageWriteToUs))
+        .dx;
+    final iconLeft = tester
+        .getTopLeft(find.byKey(const Key('contact-write-trailing-icon')))
+        .dx;
+    final buttonRight = tester
+        .getBottomRight(find.byKey(const Key('contact-write-trial')))
+        .dx;
+    expect(iconLeft - labelRight, inInclusiveRange(6, 12));
+    expect(buttonRight - iconLeft, greaterThan(40));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('write-to-us does not overflow in a narrow parent', (
+    tester,
+  ) async {
+    const parentWidth = 180.0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(extensions: const [AppColorScheme.light]),
+        builder: (context, child) {
+          return MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(1.8)),
+            child: child!,
+          );
+        },
+        home: const Scaffold(
+          body: SizedBox(
+            width: parentWidth,
+            child: ContactWriteButton(source: ContactMessageSource.license),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byKey(const Key('contact-write-license'))).width,
+      parentWidth,
+    );
+    expect(find.byKey(const Key('contact-write-trailing-icon')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('message field keeps a fixed size while text scrolls', (
@@ -224,6 +314,9 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('contact-write-license')));
     await tester.pumpAndSettle();
+
+    expect(find.text('00000000'), findsOneWidget);
+    expect(find.text('correo@ejemplo.com'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const Key('contact-message-field')),

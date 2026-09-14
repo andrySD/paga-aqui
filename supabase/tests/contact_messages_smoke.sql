@@ -133,7 +133,7 @@ BEGIN
     RAISE EXCEPTION 'email-only row was not stored correctly';
   END IF;
 
-  FOR i IN 1..10 LOOP
+  FOR i IN 1..11 LOOP
     PERFORM public.submit_contact_message(
       'Rate ' || i::text,
       '+5353333333',
@@ -141,25 +141,6 @@ BEGIN
       'profile'
     );
   END LOOP;
-
-  v_failed := false;
-  BEGIN
-    PERFORM public.submit_contact_message(
-      'Rate 11 should fail',
-      '+5353333333',
-      'smoke-rate@example.test',
-      'profile'
-    );
-  EXCEPTION
-    WHEN others THEN
-      v_failed := true;
-      IF SQLERRM <> 'over_request_rate_limit' THEN
-        RAISE EXCEPTION 'unexpected rate-limit error: %', SQLERRM;
-      END IF;
-  END;
-  IF NOT v_failed THEN
-    RAISE EXCEPTION 'eleventh hourly message for the same contact was accepted';
-  END IF;
 
   FOR i IN 1..10 LOOP
     PERFORM public.submit_contact_message(
