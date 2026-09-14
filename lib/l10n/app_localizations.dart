@@ -797,7 +797,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactMessagePhoneHint.
   ///
   /// In es, this message translates to:
-  /// **'Número de teléfono'**
+  /// **'00000000'**
   String get contactMessagePhoneHint;
 
   /// No description provided for @contactMessageEmailLabel.
@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactMessageEmailHint.
   ///
   /// In es, this message translates to:
-  /// **'Correo'**
+  /// **'correo@ejemplo.com'**
   String get contactMessageEmailHint;
 
   /// No description provided for @contactMessageEmailInvalid.
@@ -1343,7 +1343,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseContactHelpLabel.
   ///
   /// In es, this message translates to:
-  /// **'¿Necesitas ayuda? Contáctanos'**
+  /// **'¿Necesitas ayuda?'**
   String get licenseContactHelpLabel;
 
   /// No description provided for @licenseUnpaidTitle.

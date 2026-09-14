@@ -374,13 +374,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactMessagePhoneLabel => 'Phone (Optional)';
 
   @override
-  String get contactMessagePhoneHint => 'Phone number';
+  String get contactMessagePhoneHint => '00000000';
 
   @override
   String get contactMessageEmailLabel => 'Email (Optional)';
 
   @override
-  String get contactMessageEmailHint => 'Email';
+  String get contactMessageEmailHint => 'email@example.com';
 
   @override
   String get contactMessageEmailInvalid => 'Enter a valid email.';
@@ -674,7 +674,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open that link. Check that the app or browser is available.';
 
   @override
-  String get licenseContactHelpLabel => 'Need help? Contact us';
+  String get licenseContactHelpLabel => 'Need help?';
 
   @override
   String get licenseUnpaidTitle => 'License required';
