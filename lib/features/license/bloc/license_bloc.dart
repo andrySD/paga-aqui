@@ -32,6 +32,8 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     required LicenseGateNotifier gateNotifier,
     Duration verifyTimeout = const Duration(seconds: 30),
     Duration trialTimeout = const Duration(seconds: 10),
+    DateTime Function() clock = DateTime.now,
+    Duration lenientResumeWindow = const Duration(days: 1),
   }) : _licenseRepository = licenseRepository,
        _trialRepository = trialRepository,
        _onboardingRepository = onboardingRepository,
@@ -40,6 +42,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
        _gateNotifier = gateNotifier,
        _verifyTimeout = verifyTimeout,
        _trialTimeout = trialTimeout,
+       _clock = clock,
+       _lenientResumeWindow = lenientResumeWindow,
+       _graceStartedAt = clock(),
+       _lastSeenAt = clock(),
        super(const LicenseState()) {
     on<_LicenseEventStarted>(_onStarted);
     on<_LicenseEventOnboardingCompleted>(_onOnboardingCompleted);
@@ -60,12 +66,24 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
   final LicenseGateNotifier _gateNotifier;
   final Duration _verifyTimeout;
   final Duration _trialTimeout;
+  final DateTime Function() _clock;
+  final Duration _lenientResumeWindow;
 
+  DateTime _graceStartedAt;
+  DateTime _lastSeenAt;
+  bool _resetGraceOnStrictUnlock = false;
   bool _remoteInFlight = false;
   bool _expiryRefreshPending = false;
   _PendingTrialOperation _pendingOperation = _PendingTrialOperation.none;
   Timer? _trialDayTimer;
   Timer? _trialExpiryTimer;
+
+  bool _graceElapsed(DateTime now) {
+    if (now.isBefore(_lastSeenAt) || now.isBefore(_graceStartedAt)) {
+      return true;
+    }
+    return now.difference(_graceStartedAt) >= _lenientResumeWindow;
+  }
 
   Future<void> _onStarted(
     _LicenseEventStarted event,
@@ -246,11 +264,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       _emitBypassed(emit);
       return;
     }
-    if (_pendingOperation != _PendingTrialOperation.none) {
-      await _retryPendingOperation(emit, enterGatePending: !state.isUnlocked);
-      return;
-    }
-    await _verifyRemote(emit);
+    final now = _clock();
+    final forceGatePending = _graceElapsed(now);
+    _lastSeenAt = now;
+    await _verifyRemote(emit, forceGatePending: forceGatePending);
   }
 
   void _onTrialDayElapsed(
@@ -305,6 +322,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     if (_remoteInFlight) return;
     _remoteInFlight = true;
     _pendingOperation = _PendingTrialOperation.none;
+    _resetGraceOnStrictUnlock = forceGatePending;
     final keepLastUnlock = state.isUnlocked && !forceGatePending;
     if (forceGatePending) {
       _cancelTrialTimers();
@@ -631,6 +649,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     );
     _gateNotifier.update(status: LicenseGateStatus.unlocked);
     _scheduleTrialTimers(remaining: remaining, remainingDays: days);
+    _commitGraceResetIfStrictUnlock();
   }
 
   void _emitLockedFromLastApklis(
@@ -713,6 +732,15 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       ),
     );
     _gateNotifier.update(status: LicenseGateStatus.unlocked);
+    _commitGraceResetIfStrictUnlock();
+  }
+
+  void _commitGraceResetIfStrictUnlock() {
+    if (!_resetGraceOnStrictUnlock) return;
+    _resetGraceOnStrictUnlock = false;
+    final now = _clock();
+    _graceStartedAt = now;
+    _lastSeenAt = now;
   }
 
   void _emitBypassed(Emitter<LicenseState> emit) {

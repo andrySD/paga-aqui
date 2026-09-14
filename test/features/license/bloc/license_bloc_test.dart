@@ -200,6 +200,8 @@ LicenseBloc _bloc({
   LicenseGateNotifier? gateNotifier,
   Duration verifyTimeout = const Duration(seconds: 30),
   Duration trialTimeout = const Duration(seconds: 10),
+  DateTime Function()? clock,
+  Duration lenientResumeWindow = const Duration(days: 1),
   AppUrlLauncher? urlLauncher,
   AndroidAppLauncher? androidAppLauncher,
 }) {
@@ -214,6 +216,8 @@ LicenseBloc _bloc({
     gateNotifier: gateNotifier ?? LicenseGateNotifier(),
     verifyTimeout: verifyTimeout,
     trialTimeout: trialTimeout,
+    clock: clock ?? DateTime.now,
+    lenientResumeWindow: lenientResumeWindow,
   );
 }
 
@@ -635,7 +639,7 @@ void main() {
       bloc.add(const LicenseEvent.appResumed());
       await bloc.stream.firstWhere((state) => state.isPaid);
 
-      expect(license.verifyCalls, 2);
+      expect(license.verifyCalls, 3);
       expect(trial.consumeCalls, 2);
       expect(bloc.state.isPaid, isTrue);
       expect(gate.status, LicenseGateStatus.unlocked);
@@ -646,6 +650,143 @@ void main() {
       await bloc.close();
     },
   );
+
+  test(
+    'resume after 24h pending-verifies like cold start then resets grace',
+    () async {
+      var now = DateTime.utc(2026, 9, 14, 13);
+      final license = _FakeLicenseRepository(
+        verifyResult: const ApklisLicenseResult(paid: true),
+      );
+      final trial = _FakeTrialRepository();
+      final gate = LicenseGateNotifier();
+      final bloc = _bloc(
+        licenseRepo: license,
+        trialRepo: trial,
+        gateNotifier: gate,
+        clock: () => now,
+      );
+
+      bloc.add(const LicenseEvent.started());
+      await bloc.stream.firstWhere((state) => state.isPaid);
+      expect(trial.consumeCalls, 1);
+
+      now = now.add(const Duration(days: 1));
+      final gateAfterUnlock = <LicenseGateStatus>[];
+      gate.addListener(() => gateAfterUnlock.add(gate.status));
+
+      bloc.add(const LicenseEvent.appResumed());
+      await bloc.stream.firstWhere(
+        (state) => state.isPaid && !state.isChecking,
+      );
+
+      expect(license.verifyCalls, 2);
+      expect(trial.consumeCalls, 2);
+      expect(gate.status, LicenseGateStatus.unlocked);
+      expect(gateAfterUnlock, contains(LicenseGateStatus.pending));
+      expect(bloc.state.isPaid, isTrue);
+
+      now = now.add(const Duration(hours: 1));
+      gateAfterUnlock.clear();
+      trial.consumeError = StateError('same-day resume must not consume');
+      bloc.add(const LicenseEvent.appResumed());
+      await bloc.stream.firstWhere(
+        (state) => state.isPaid && !state.isChecking,
+      );
+
+      expect(license.verifyCalls, 3);
+      expect(trial.consumeCalls, 2);
+      expect(gate.status, LicenseGateStatus.unlocked);
+      expect(gateAfterUnlock, isEmpty);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'resume after 24h Apklis timeout leaves the map via consumed trial',
+    () async {
+      var now = DateTime.utc(2026, 9, 14, 13);
+      final verifyCompleter = Completer<ApklisLicenseResult>();
+      final license = _FakeLicenseRepository(
+        verifyResult: const ApklisLicenseResult(paid: true),
+      );
+      final trial = _FakeTrialRepository(
+        getResult: _trial(status: DeviceTrialStatus.consumed),
+      );
+      final gate = LicenseGateNotifier();
+      final bloc = _bloc(
+        licenseRepo: license,
+        trialRepo: trial,
+        gateNotifier: gate,
+        clock: () => now,
+        verifyTimeout: const Duration(milliseconds: 20),
+      );
+      addTearDown(() {
+        if (!verifyCompleter.isCompleted) {
+          verifyCompleter.complete(
+            const ApklisLicenseResult(paid: false, statusCode: 402),
+          );
+        }
+      });
+
+      bloc.add(const LicenseEvent.started());
+      await bloc.stream.firstWhere((state) => state.isPaid);
+
+      now = now.add(const Duration(days: 1));
+      license.verifyCompleter = verifyCompleter;
+      bloc.add(const LicenseEvent.appResumed());
+      await bloc.stream.firstWhere(
+        (state) => state.hasResolvedInitialDecision && !state.isChecking,
+      );
+
+      expect(bloc.state.isUnlocked, isFalse);
+      expect(bloc.state.paywallKind, LicensePaywallKind.pluginError);
+      expect(gate.status, LicenseGateStatus.locked);
+      expect(trial.getCalls, 1);
+      await bloc.close();
+    },
+  );
+
+  test('clock rollback during grace makes the next resume strict', () async {
+    var now = DateTime.utc(2026, 9, 14, 13);
+    final verifyCompleter = Completer<ApklisLicenseResult>();
+    final license = _FakeLicenseRepository(
+      verifyResult: const ApklisLicenseResult(paid: true),
+    );
+    final trial = _FakeTrialRepository(
+      getResult: _trial(status: DeviceTrialStatus.consumed),
+    );
+    final gate = LicenseGateNotifier();
+    final bloc = _bloc(
+      licenseRepo: license,
+      trialRepo: trial,
+      gateNotifier: gate,
+      clock: () => now,
+      verifyTimeout: const Duration(milliseconds: 20),
+    );
+    addTearDown(() {
+      if (!verifyCompleter.isCompleted) {
+        verifyCompleter.complete(
+          const ApklisLicenseResult(paid: false, statusCode: 402),
+        );
+      }
+    });
+
+    bloc.add(const LicenseEvent.started());
+    await bloc.stream.firstWhere((state) => state.isPaid);
+
+    now = now.subtract(const Duration(hours: 1));
+    license.verifyCompleter = verifyCompleter;
+    bloc.add(const LicenseEvent.appResumed());
+    await bloc.stream.firstWhere(
+      (state) => state.hasResolvedInitialDecision && !state.isChecking,
+    );
+
+    expect(bloc.state.isUnlocked, isFalse);
+    expect(gate.status, LicenseGateStatus.locked);
+    expect(trial.getCalls, 1);
+    await bloc.close();
+  });
 
   test('never reads trial while Apklis verification is pending', () async {
     final verifyCompleter = Completer<ApklisLicenseResult>();
