@@ -80,23 +80,6 @@ class ContactMessageSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          l10n.contactMessageSheetTitle,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.contactMessageFollowUpHint,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.inputLabel,
-                            height: 1.35,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
                           l10n.contactMessageLabel,
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: colors.inputLabel,
