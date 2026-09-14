@@ -247,7 +247,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       return;
     }
     if (_pendingOperation != _PendingTrialOperation.none) {
-      await _retryPendingOperation(emit);
+      await _retryPendingOperation(emit, enterGatePending: !state.isUnlocked);
       return;
     }
     await _verifyRemote(emit);
@@ -305,6 +305,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     if (_remoteInFlight) return;
     _remoteInFlight = true;
     _pendingOperation = _PendingTrialOperation.none;
+    final keepLastUnlock = state.isUnlocked && !forceGatePending;
     if (forceGatePending) {
       _cancelTrialTimers();
       _gateNotifier.update(status: LicenseGateStatus.pending);
@@ -329,6 +330,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
           _verifyTimeout,
         );
       } on TimeoutException {
+        if (keepLastUnlock) {
+          emit(state.copyWith(isChecking: false));
+          return;
+        }
         await _readTrial(
           emit,
           paywallKind: LicensePaywallKind.pluginError,
@@ -336,6 +341,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
         );
         return;
       } catch (error) {
+        if (keepLastUnlock) {
+          emit(state.copyWith(isChecking: false));
+          return;
+        }
         await _readTrial(
           emit,
           paywallKind: LicensePaywallKind.pluginError,
@@ -345,7 +354,11 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       }
 
       if (result.paid) {
-        await _consumePaidTrial(emit);
+        if (state.isPaid) {
+          _emitPaid(emit);
+          return;
+        }
+        await _consumePaidTrial(emit, enterGatePending: !keepLastUnlock);
         return;
       }
 
@@ -367,21 +380,32 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     if (operation == _PendingTrialOperation.none || _remoteInFlight) return;
 
     _remoteInFlight = true;
-    _cancelTrialTimers();
+    final preserveAccess = state.isUnlocked && !enterGatePending;
+    if (!preserveAccess) {
+      _cancelTrialTimers();
+    }
     if (enterGatePending) {
       _gateNotifier.update(status: LicenseGateStatus.pending);
     }
     emit(
-      state.copyWith(
-        accessKind: LicenseAccessKind.unknown,
-        isChecking: operation != _PendingTrialOperation.claim,
-        isPurchasing: false,
-        isClaimingTrial: operation == _PendingTrialOperation.claim,
-        paywallKind: null,
-        errorCode: null,
-        trial: null,
-        remainingTrialDays: 0,
-      ),
+      preserveAccess
+          ? state.copyWith(
+              isChecking: operation != _PendingTrialOperation.claim,
+              isPurchasing: false,
+              isClaimingTrial: operation == _PendingTrialOperation.claim,
+              paywallKind: null,
+              errorCode: null,
+            )
+          : state.copyWith(
+              accessKind: LicenseAccessKind.unknown,
+              isChecking: operation != _PendingTrialOperation.claim,
+              isPurchasing: false,
+              isClaimingTrial: operation == _PendingTrialOperation.claim,
+              paywallKind: null,
+              errorCode: null,
+              trial: null,
+              remainingTrialDays: 0,
+            ),
     );
 
     try {
@@ -479,21 +503,31 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     Emitter<LicenseState> emit, {
     bool enterGatePending = true,
   }) async {
+    final preserveAccess = state.isUnlocked;
     _pendingOperation = _PendingTrialOperation.consume;
-    _cancelTrialTimers();
-    if (enterGatePending) {
+    if (!preserveAccess) {
+      _cancelTrialTimers();
+    }
+    if (enterGatePending && !preserveAccess) {
       _gateNotifier.update(status: LicenseGateStatus.pending);
     }
     emit(
-      state.copyWith(
-        accessKind: LicenseAccessKind.unknown,
-        isChecking: !state.isPurchasing,
-        isClaimingTrial: false,
-        trial: null,
-        remainingTrialDays: 0,
-        paywallKind: null,
-        errorCode: null,
-      ),
+      preserveAccess
+          ? state.copyWith(
+              isChecking: !state.isPurchasing,
+              isClaimingTrial: false,
+              paywallKind: null,
+              errorCode: null,
+            )
+          : state.copyWith(
+              accessKind: LicenseAccessKind.unknown,
+              isChecking: !state.isPurchasing,
+              isClaimingTrial: false,
+              trial: null,
+              remainingTrialDays: 0,
+              paywallKind: null,
+              errorCode: null,
+            ),
     );
 
     try {
@@ -507,6 +541,16 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       }
       _emitPaid(emit);
     } catch (error) {
+      if (preserveAccess) {
+        emit(
+          state.copyWith(
+            isChecking: false,
+            isPurchasing: false,
+            isClaimingTrial: false,
+          ),
+        );
+        return;
+      }
       _emitTrialOperationFailure(
         emit,
         error: error,
