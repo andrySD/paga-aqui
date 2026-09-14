@@ -660,6 +660,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensePurchase => 'Buy license';
 
   @override
+  String get licensePurchaseSuccess => 'License purchased successfully.';
+
+  @override
   String get licenseRetry => 'Already purchased? Verify license';
 
   @override

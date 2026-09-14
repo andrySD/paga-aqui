@@ -217,6 +217,7 @@
   "licenseVerificationTitle": "Activate Paga Aquí",
   "licenseVerificationSubtitle": "Your purchase unlocks the app and helps maintain and improve a useful map for the whole community.",
   "licensePurchase": "Buy license",
+  "licensePurchaseSuccess": "License purchased successfully.",
   "licenseRetry": "Already purchased? Verify license",
   "licenseOpenApklis": "Open Apklis",
   "licensePaymentGuideLink": "Having trouble paying? View the step-by-step guide",

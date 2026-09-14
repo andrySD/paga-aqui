@@ -129,6 +129,111 @@ void main() {
       expect(notifier.status, MaintenanceGateStatus.disabled);
     },
   );
+
+  test('resume keep-last leaves disabled on network error', () async {
+    final repository = _FakeAppConfigRepository(maintenanceMode: false);
+    final notifier = MaintenanceGateNotifier(repository);
+
+    await notifier.refresh();
+    expect(notifier.status, MaintenanceGateStatus.disabled);
+
+    repository.error = const SocketException('failed host lookup');
+    await notifier.refresh(enterPending: false, keepLastOnFailure: true);
+
+    expect(notifier.status, MaintenanceGateStatus.disabled);
+  });
+
+  test('resume keep-last leaves disabled on timeout', () async {
+    final repository = _FakeAppConfigRepository(maintenanceMode: false);
+    final notifier = MaintenanceGateNotifier(
+      repository,
+      fetchTimeout: const Duration(milliseconds: 1),
+    );
+
+    await notifier.refresh();
+    expect(notifier.status, MaintenanceGateStatus.disabled);
+
+    repository.responseDelay = const Duration(milliseconds: 20);
+    await notifier.refresh(enterPending: false, keepLastOnFailure: true);
+
+    expect(notifier.status, MaintenanceGateStatus.disabled);
+  });
+
+  test(
+    'resume keep-last leaves disabled on non-network repository error',
+    () async {
+      final repository = _FakeAppConfigRepository(maintenanceMode: false);
+      final notifier = MaintenanceGateNotifier(repository);
+
+      await notifier.refresh();
+      expect(notifier.status, MaintenanceGateStatus.disabled);
+
+      repository.error = StateError('boom');
+      await notifier.refresh(enterPending: false, keepLastOnFailure: true);
+
+      expect(notifier.status, MaintenanceGateStatus.disabled);
+    },
+  );
+
+  test('keep-last from pending still fail-closes on network error', () async {
+    final notifier = MaintenanceGateNotifier(
+      _FakeAppConfigRepository(
+        error: const SocketException('failed host lookup'),
+      ),
+    );
+
+    await notifier.refresh(keepLastOnFailure: true);
+
+    expect(notifier.status, MaintenanceGateStatus.unreachable);
+  });
+
+  test(
+    'resume keep-last still enables when the server reports maintenance',
+    () async {
+      final repository = _FakeAppConfigRepository(maintenanceMode: false);
+      final notifier = MaintenanceGateNotifier(repository);
+
+      await notifier.refresh();
+      expect(notifier.status, MaintenanceGateStatus.disabled);
+
+      repository.maintenanceMode = true;
+      await notifier.refresh(enterPending: false, keepLastOnFailure: true);
+
+      expect(notifier.status, MaintenanceGateStatus.enabled);
+    },
+  );
+
+  test(
+    'elapsed-window resume without keep-last fail-closes disabled to unreachable',
+    () async {
+      final repository = _FakeAppConfigRepository(maintenanceMode: false);
+      final notifier = MaintenanceGateNotifier(repository);
+
+      await notifier.refresh();
+      expect(notifier.status, MaintenanceGateStatus.disabled);
+
+      repository.error = const SocketException('failed host lookup');
+      await notifier.refresh(enterPending: false);
+
+      expect(notifier.status, MaintenanceGateStatus.unreachable);
+    },
+  );
+
+  test(
+    'keep-last does not freeze an enabled kill switch on network error',
+    () async {
+      final repository = _FakeAppConfigRepository(maintenanceMode: true);
+      final notifier = MaintenanceGateNotifier(repository);
+
+      await notifier.refresh();
+      expect(notifier.status, MaintenanceGateStatus.enabled);
+
+      repository.error = const SocketException('failed host lookup');
+      await notifier.refresh(enterPending: false, keepLastOnFailure: true);
+
+      expect(notifier.status, MaintenanceGateStatus.unreachable);
+    },
+  );
 }
 
 class _CompleterAppConfigRepository implements AppConfigRepository {

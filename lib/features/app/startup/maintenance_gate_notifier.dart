@@ -26,7 +26,10 @@ final class MaintenanceGateNotifier extends ChangeNotifier {
   bool get isDisabled => _status == MaintenanceGateStatus.disabled;
   bool get isUnreachable => _status == MaintenanceGateStatus.unreachable;
 
-  Future<void> refresh({bool enterPending = true}) async {
+  Future<void> refresh({
+    bool enterPending = true,
+    bool keepLastOnFailure = false,
+  }) async {
     if (_refreshInFlight) return;
     _refreshInFlight = true;
     if (enterPending) {
@@ -42,13 +45,20 @@ final class MaintenanceGateNotifier extends ChangeNotifier {
             : MaintenanceGateStatus.disabled,
       );
     } on TimeoutException {
-      _update(MaintenanceGateStatus.unreachable);
+      if (!_shouldKeepLastOnFailure(keepLastOnFailure)) {
+        _update(MaintenanceGateStatus.unreachable);
+      }
     } catch (error) {
-      _update(_statusFromFetchError(error));
+      if (!_shouldKeepLastOnFailure(keepLastOnFailure)) {
+        _update(_statusFromFetchError(error));
+      }
     } finally {
       _refreshInFlight = false;
     }
   }
+
+  bool _shouldKeepLastOnFailure(bool keepLastOnFailure) =>
+      keepLastOnFailure && _status == MaintenanceGateStatus.disabled;
 
   MaintenanceGateStatus _statusFromFetchError(Object error) {
     if (appErrorFromObject(error) == AppError.networkFailed) {

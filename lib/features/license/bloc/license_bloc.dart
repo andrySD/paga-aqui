@@ -32,6 +32,8 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     required LicenseGateNotifier gateNotifier,
     Duration verifyTimeout = const Duration(seconds: 30),
     Duration trialTimeout = const Duration(seconds: 10),
+    DateTime Function() clock = DateTime.now,
+    Duration lenientResumeWindow = const Duration(days: 1),
   }) : _licenseRepository = licenseRepository,
        _trialRepository = trialRepository,
        _onboardingRepository = onboardingRepository,
@@ -40,6 +42,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
        _gateNotifier = gateNotifier,
        _verifyTimeout = verifyTimeout,
        _trialTimeout = trialTimeout,
+       _clock = clock,
+       _lenientResumeWindow = lenientResumeWindow,
+       _graceStartedAt = clock(),
+       _lastSeenAt = clock(),
        super(const LicenseState()) {
     on<_LicenseEventStarted>(_onStarted);
     on<_LicenseEventOnboardingCompleted>(_onOnboardingCompleted);
@@ -60,12 +66,28 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
   final LicenseGateNotifier _gateNotifier;
   final Duration _verifyTimeout;
   final Duration _trialTimeout;
+  final DateTime Function() _clock;
+  final Duration _lenientResumeWindow;
 
+  DateTime _graceStartedAt;
+  DateTime _lastSeenAt;
+  bool _resetGraceOnStrictUnlock = false;
   bool _remoteInFlight = false;
   bool _expiryRefreshPending = false;
   _PendingTrialOperation _pendingOperation = _PendingTrialOperation.none;
   Timer? _trialDayTimer;
   Timer? _trialExpiryTimer;
+
+  bool _graceElapsed(DateTime now) {
+    if (now.isBefore(_lastSeenAt) || now.isBefore(_graceStartedAt)) {
+      return true;
+    }
+    return now.difference(_graceStartedAt) >= _lenientResumeWindow;
+  }
+
+  /// Resume may keep the map when a later check fails (24h Cuba offline grace).
+  bool get keepsMapOnResumeFailure =>
+      state.isUnlocked && !_graceElapsed(_clock());
 
   Future<void> _onStarted(
     _LicenseEventStarted event,
@@ -246,11 +268,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       _emitBypassed(emit);
       return;
     }
-    if (_pendingOperation != _PendingTrialOperation.none) {
-      await _retryPendingOperation(emit);
-      return;
-    }
-    await _verifyRemote(emit);
+    final now = _clock();
+    final forceGatePending = _graceElapsed(now);
+    _lastSeenAt = now;
+    await _verifyRemote(emit, forceGatePending: forceGatePending);
   }
 
   void _onTrialDayElapsed(
@@ -305,6 +326,8 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     if (_remoteInFlight) return;
     _remoteInFlight = true;
     _pendingOperation = _PendingTrialOperation.none;
+    _resetGraceOnStrictUnlock = forceGatePending;
+    final keepLastUnlock = state.isUnlocked && !forceGatePending;
     if (forceGatePending) {
       _cancelTrialTimers();
       _gateNotifier.update(status: LicenseGateStatus.pending);
@@ -329,6 +352,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
           _verifyTimeout,
         );
       } on TimeoutException {
+        if (keepLastUnlock) {
+          emit(state.copyWith(isChecking: false));
+          return;
+        }
         await _readTrial(
           emit,
           paywallKind: LicensePaywallKind.pluginError,
@@ -336,6 +363,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
         );
         return;
       } catch (error) {
+        if (keepLastUnlock) {
+          emit(state.copyWith(isChecking: false));
+          return;
+        }
         await _readTrial(
           emit,
           paywallKind: LicensePaywallKind.pluginError,
@@ -345,7 +376,16 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       }
 
       if (result.paid) {
-        await _consumePaidTrial(emit);
+        if (state.isPaid) {
+          _emitPaid(emit);
+          return;
+        }
+        await _consumePaidTrial(emit, enterGatePending: !keepLastUnlock);
+        return;
+      }
+
+      if (keepLastUnlock && !_isAuthoritativeUnpaid(result)) {
+        emit(state.copyWith(isChecking: false));
         return;
       }
 
@@ -353,6 +393,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
         emit,
         paywallKind: _kindForResult(result),
         errorCode: appErrorFromApklisLicenseResult(result).code,
+        keepLastUnlock: keepLastUnlock,
       );
     } finally {
       _finishRemoteOperation();
@@ -367,21 +408,32 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     if (operation == _PendingTrialOperation.none || _remoteInFlight) return;
 
     _remoteInFlight = true;
-    _cancelTrialTimers();
+    final preserveAccess = state.isUnlocked && !enterGatePending;
+    if (!preserveAccess) {
+      _cancelTrialTimers();
+    }
     if (enterGatePending) {
       _gateNotifier.update(status: LicenseGateStatus.pending);
     }
     emit(
-      state.copyWith(
-        accessKind: LicenseAccessKind.unknown,
-        isChecking: operation != _PendingTrialOperation.claim,
-        isPurchasing: false,
-        isClaimingTrial: operation == _PendingTrialOperation.claim,
-        paywallKind: null,
-        errorCode: null,
-        trial: null,
-        remainingTrialDays: 0,
-      ),
+      preserveAccess
+          ? state.copyWith(
+              isChecking: operation != _PendingTrialOperation.claim,
+              isPurchasing: false,
+              isClaimingTrial: operation == _PendingTrialOperation.claim,
+              paywallKind: null,
+              errorCode: null,
+            )
+          : state.copyWith(
+              accessKind: LicenseAccessKind.unknown,
+              isChecking: operation != _PendingTrialOperation.claim,
+              isPurchasing: false,
+              isClaimingTrial: operation == _PendingTrialOperation.claim,
+              paywallKind: null,
+              errorCode: null,
+              trial: null,
+              remainingTrialDays: 0,
+            ),
     );
 
     try {
@@ -413,6 +465,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     Emitter<LicenseState> emit, {
     required LicensePaywallKind paywallKind,
     required String errorCode,
+    bool keepLastUnlock = false,
   }) async {
     _pendingOperation = _PendingTrialOperation.read;
     emit(
@@ -441,6 +494,17 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
           break;
       }
     } catch (error) {
+      if (keepLastUnlock && state.isUnlocked) {
+        _pendingOperation = _PendingTrialOperation.none;
+        emit(
+          state.copyWith(
+            isChecking: false,
+            isPurchasing: false,
+            isClaimingTrial: false,
+          ),
+        );
+        return;
+      }
       _emitTrialOperationFailure(
         emit,
         error: error,
@@ -479,21 +543,31 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     Emitter<LicenseState> emit, {
     bool enterGatePending = true,
   }) async {
+    final preserveAccess = state.isUnlocked;
     _pendingOperation = _PendingTrialOperation.consume;
-    _cancelTrialTimers();
-    if (enterGatePending) {
+    if (!preserveAccess) {
+      _cancelTrialTimers();
+    }
+    if (enterGatePending && !preserveAccess) {
       _gateNotifier.update(status: LicenseGateStatus.pending);
     }
     emit(
-      state.copyWith(
-        accessKind: LicenseAccessKind.unknown,
-        isChecking: !state.isPurchasing,
-        isClaimingTrial: false,
-        trial: null,
-        remainingTrialDays: 0,
-        paywallKind: null,
-        errorCode: null,
-      ),
+      preserveAccess
+          ? state.copyWith(
+              isChecking: !state.isPurchasing,
+              isClaimingTrial: false,
+              paywallKind: null,
+              errorCode: null,
+            )
+          : state.copyWith(
+              accessKind: LicenseAccessKind.unknown,
+              isChecking: !state.isPurchasing,
+              isClaimingTrial: false,
+              trial: null,
+              remainingTrialDays: 0,
+              paywallKind: null,
+              errorCode: null,
+            ),
     );
 
     try {
@@ -507,6 +581,16 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       }
       _emitPaid(emit);
     } catch (error) {
+      if (preserveAccess) {
+        emit(
+          state.copyWith(
+            isChecking: false,
+            isPurchasing: false,
+            isClaimingTrial: false,
+          ),
+        );
+        return;
+      }
       _emitTrialOperationFailure(
         emit,
         error: error,
@@ -587,6 +671,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     );
     _gateNotifier.update(status: LicenseGateStatus.unlocked);
     _scheduleTrialTimers(remaining: remaining, remainingDays: days);
+    _commitGraceResetIfStrictUnlock();
   }
 
   void _emitLockedFromLastApklis(
@@ -669,6 +754,15 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       ),
     );
     _gateNotifier.update(status: LicenseGateStatus.unlocked);
+    _commitGraceResetIfStrictUnlock();
+  }
+
+  void _commitGraceResetIfStrictUnlock() {
+    if (!_resetGraceOnStrictUnlock) return;
+    _resetGraceOnStrictUnlock = false;
+    final now = _clock();
+    _graceStartedAt = now;
+    _lastSeenAt = now;
   }
 
   void _emitBypassed(Emitter<LicenseState> emit) {
@@ -741,6 +835,14 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       404 => LicensePaywallKind.unpublished,
       400 => LicensePaywallKind.purchaseTimeout,
       _ => LicensePaywallKind.pluginError,
+    };
+  }
+
+  bool _isAuthoritativeUnpaid(ApklisLicenseResult result) {
+    if (result.paid || result.isPluginFailure) return false;
+    return switch (result.statusCode) {
+      402 || 403 || 404 => true,
+      _ => false,
     };
   }
 }

@@ -311,6 +311,21 @@ void main() {
       );
     });
 
+    test(
+      'unreachable maintenance yanks /map even when license is unlocked',
+      () {
+        expect(
+          resolveAppGateRedirect(
+            maintenanceGateStatus: MaintenanceGateStatus.unreachable,
+            isOnboardingCompleted: true,
+            licenseGateStatus: LicenseGateStatus.unlocked,
+            matchedLocation: MapRoute.path,
+          ),
+          ConnectionErrorRoute.path,
+        );
+      },
+    );
+
     test('pending license sends connection-error to startup', () {
       expect(
         resolveAppGateRedirect(

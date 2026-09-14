@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import 'package:paga_aqui/core/theme/app_color_scheme.dart';
 import 'package:paga_aqui/core/platform/android_app_launcher.dart';
@@ -1114,4 +1115,246 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets(
+    'trial manage screen goes to the map with a success snack after paid verify',
+    (tester) async {
+      final license = _MutableLicenseRepository(
+        verifyResult: const ApklisLicenseResult(paid: false, statusCode: 402),
+      );
+      final trial = _MutableTrialRepository(getResult: _activeTrial());
+      final bloc = LicenseBloc(
+        licenseRepository: license,
+        trialRepository: trial,
+        onboardingRepository: _OnboardingDone(),
+        urlLauncher: _RecordingUrlLauncher(),
+        androidAppLauncher: const UnsupportedAndroidAppLauncher(),
+        gateNotifier: LicenseGateNotifier(),
+      )..add(const LicenseEvent.started());
+      await bloc.stream.firstWhere((state) => state.isTrialActive);
+
+      await _pumpManagedLicenseOnRouter(tester, bloc);
+      addTearDown(bloc.close);
+      await tester.pump();
+      expect(find.byType(LicenseGatePage), findsOneWidget);
+      expect(find.byKey(const Key('map-dest')), findsNothing);
+
+      license.verifyResult = const ApklisLicenseResult(paid: true);
+      bloc.add(const LicenseEvent.appResumed());
+      await bloc.stream.firstWhere((state) => state.isPaid);
+      await tester.pump();
+
+      expect(find.byKey(const Key('map-dest')), findsOneWidget);
+      expect(find.byType(LicenseGatePage), findsNothing);
+      expect(find.text('Licencia comprada correctamente.'), findsOneWidget);
+      expect(find.byType(SnackBar), findsOneWidget);
+    },
+  );
+
+  testWidgets('unpaid manage screen stays put when resume stays unpaid', (
+    tester,
+  ) async {
+    final license = _MutableLicenseRepository();
+    final trial = _MutableTrialRepository(getResult: _consumedTrial());
+    final bloc = LicenseBloc(
+      licenseRepository: license,
+      trialRepository: trial,
+      onboardingRepository: _OnboardingDone(),
+      urlLauncher: _RecordingUrlLauncher(),
+      androidAppLauncher: const UnsupportedAndroidAppLauncher(),
+      gateNotifier: LicenseGateNotifier(),
+    )..add(const LicenseEvent.started());
+    await bloc.stream.firstWhere((state) => state.showPaywall);
+
+    await _pumpManagedLicenseOnRouter(tester, bloc);
+    addTearDown(bloc.close);
+    await tester.pump();
+
+    bloc.add(const LicenseEvent.appResumed());
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(LicenseGatePage), findsOneWidget);
+    expect(find.byKey(const Key('map-dest')), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(bloc.state.isPaid, isFalse);
+  });
+
+  testWidgets(
+    'locked paywall goes to the map with a success snack after paid verify',
+    (tester) async {
+      final license = _MutableLicenseRepository();
+      final trial = _MutableTrialRepository(getResult: _consumedTrial());
+      final bloc = LicenseBloc(
+        licenseRepository: license,
+        trialRepository: trial,
+        onboardingRepository: _OnboardingDone(),
+        urlLauncher: _RecordingUrlLauncher(),
+        androidAppLauncher: const UnsupportedAndroidAppLauncher(),
+        gateNotifier: LicenseGateNotifier(),
+      )..add(const LicenseEvent.started());
+      await bloc.stream.firstWhere((state) => state.showPaywall);
+
+      await _pumpManagedLicenseOnRouter(tester, bloc);
+      addTearDown(bloc.close);
+      await tester.pump();
+
+      license.verifyResult = const ApklisLicenseResult(paid: true);
+      bloc.add(const LicenseEvent.retryPressed());
+      await bloc.stream.firstWhere((state) => state.isPaid);
+      await tester.pump();
+
+      expect(find.byKey(const Key('map-dest')), findsOneWidget);
+      expect(find.byType(LicenseGatePage), findsNothing);
+      expect(find.text('Licencia comprada correctamente.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'already-paid manage screen stays put after another paid verify',
+    (tester) async {
+      final license = _MutableLicenseRepository(
+        verifyResult: const ApklisLicenseResult(paid: true),
+      );
+      final trial = _MutableTrialRepository(getResult: _consumedTrial());
+      final bloc = LicenseBloc(
+        licenseRepository: license,
+        trialRepository: trial,
+        onboardingRepository: _OnboardingDone(),
+        urlLauncher: _RecordingUrlLauncher(),
+        androidAppLauncher: const UnsupportedAndroidAppLauncher(),
+        gateNotifier: LicenseGateNotifier(),
+      )..add(const LicenseEvent.started());
+      await bloc.stream.firstWhere((state) => state.isPaid);
+
+      await _pumpManagedLicenseOnRouter(tester, bloc);
+      addTearDown(bloc.close);
+      await tester.pump();
+      expect(find.byType(LicenseGatePage), findsOneWidget);
+
+      bloc.add(const LicenseEvent.appResumed());
+      await bloc.stream.firstWhere(
+        (state) => state.isPaid && !state.isChecking,
+      );
+      await tester.pump();
+
+      expect(find.byType(LicenseGatePage), findsOneWidget);
+      expect(find.byKey(const Key('map-dest')), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(bloc.state.isPaid, isTrue);
+    },
+  );
+}
+
+DeviceTrial _activeTrial() {
+  final now = DateTime.utc(2026, 9, 12, 12);
+  return DeviceTrial(
+    status: DeviceTrialStatus.active,
+    serverNow: now,
+    startedAt: now,
+    expiresAt: now.add(const Duration(hours: 72)),
+  );
+}
+
+DeviceTrial _consumedTrial() {
+  final now = DateTime.utc(2026, 9, 12);
+  return DeviceTrial(
+    status: DeviceTrialStatus.consumed,
+    serverNow: now,
+    consumedAt: now,
+  );
+}
+
+class _MutableLicenseRepository implements LicenseRepository {
+  _MutableLicenseRepository({
+    this.verifyResult = const ApklisLicenseResult(paid: false, statusCode: 402),
+  });
+
+  ApklisLicenseResult verifyResult;
+
+  @override
+  bool get isGateBypassed => false;
+
+  @override
+  Future<ApklisLicenseResult> purchaseWithApklis() async {
+    return const ApklisLicenseResult(paid: false);
+  }
+
+  @override
+  Future<ApklisLicenseResult> verifyWithApklis() async => verifyResult;
+}
+
+class _MutableTrialRepository implements DeviceTrialRepository {
+  _MutableTrialRepository({required this.getResult});
+
+  DeviceTrial getResult;
+
+  @override
+  Future<DeviceTrial> claimTrial() async => getResult;
+
+  @override
+  Future<DeviceTrial> consumeTrial() async => _consumedTrial();
+
+  @override
+  Future<DeviceTrial> getTrial() async => getResult;
+}
+
+Future<void> _pumpManagedLicenseOnRouter(
+  WidgetTester tester,
+  LicenseBloc bloc,
+) async {
+  final router = GoRouter(
+    initialLocation: '/license?manage=true',
+    routes: [
+      GoRoute(
+        path: '/map',
+        pageBuilder: (_, _) => const NoTransitionPage<void>(
+          child: Scaffold(body: Text('map-dest', key: Key('map-dest'))),
+        ),
+      ),
+      GoRoute(
+        path: '/license',
+        pageBuilder: (_, _) => NoTransitionPage<void>(
+          child: LicenseGatePage(
+            manageMode: true,
+            urlLauncher: _RecordingUrlLauncher(),
+            contactMessageRepository: _FakeContactRepository(),
+          ),
+        ),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  await tester.pumpWidget(
+    BlocProvider.value(
+      value: bloc,
+      child: MaterialApp.router(
+        locale: const Locale('es'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppColorScheme.light.markerColor,
+          ),
+          extensions: const [AppColorScheme.light],
+        ),
+        routerConfig: router,
+        builder: (context, child) {
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          );
+        },
+      ),
+    ),
+  );
 }
