@@ -689,9 +689,245 @@ void main() {
     await bloc.stream.firstWhere((state) => state.isPaid);
     expect(bloc.keepsMapOnResumeFailure, isTrue);
 
-    now = now.add(const Duration(days: 1));
+    now = now.add(const Duration(days: 1) - const Duration(microseconds: 1));
+    expect(bloc.keepsMapOnResumeFailure, isTrue);
+
+    now = now.add(const Duration(microseconds: 1));
     expect(bloc.keepsMapOnResumeFailure, isFalse);
 
+    await bloc.close();
+  });
+
+  test(
+    'plugin-failure result with a 402 code still keeps paid unlock',
+    () async {
+      final license = _FakeLicenseRepository(
+        verifyResult: const ApklisLicenseResult(paid: true),
+      );
+      final trial = _FakeTrialRepository(
+        getResult: _trial(status: DeviceTrialStatus.consumed),
+      );
+      final gate = LicenseGateNotifier();
+      final bloc = _bloc(
+        licenseRepo: license,
+        trialRepo: trial,
+        gateNotifier: gate,
+      );
+
+      bloc.add(const LicenseEvent.started());
+      await bloc.stream.firstWhere((state) => state.isPaid);
+
+      license.verifyResult = const ApklisLicenseResult(
+        paid: false,
+        statusCode: 402,
+        isPluginFailure: true,
+      );
+      trial.getError = StateError('must not treat plugin 402 as unpaid');
+      final gateAfterUnlock = <LicenseGateStatus>[];
+      gate.addListener(() => gateAfterUnlock.add(gate.status));
+
+      bloc.add(const LicenseEvent.appResumed());
+      await bloc.stream.firstWhere(
+        (state) => state.isPaid && !state.isChecking,
+      );
+
+      expect(bloc.state.isPaid, isTrue);
+      expect(gate.status, LicenseGateStatus.unlocked);
+      expect(trial.getCalls, 0);
+      expect(gateAfterUnlock, isEmpty);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'paid resume keeps unlock on purchase-timeout and unknown Apklis codes',
+    () async {
+      for (final result in const [
+        ApklisLicenseResult(paid: false, statusCode: 400),
+        ApklisLicenseResult(paid: false, statusCode: 500),
+        ApklisLicenseResult(paid: false),
+      ]) {
+        final license = _FakeLicenseRepository(
+          verifyResult: const ApklisLicenseResult(paid: true),
+        );
+        final trial = _FakeTrialRepository(
+          getResult: _trial(status: DeviceTrialStatus.consumed),
+        )..getError = StateError('must not read trial');
+        final gate = LicenseGateNotifier();
+        final bloc = _bloc(
+          licenseRepo: license,
+          trialRepo: trial,
+          gateNotifier: gate,
+        );
+
+        bloc.add(const LicenseEvent.started());
+        await bloc.stream.firstWhere((state) => state.isPaid);
+
+        license.verifyResult = result;
+        bloc.add(const LicenseEvent.appResumed());
+        await bloc.stream.firstWhere(
+          (state) => state.isPaid && !state.isChecking,
+        );
+
+        expect(bloc.state.isPaid, isTrue, reason: '$result');
+        expect(gate.status, LicenseGateStatus.unlocked, reason: '$result');
+        expect(trial.getCalls, 0, reason: '$result');
+        await bloc.close();
+      }
+    },
+  );
+
+  test(
+    'paid resume 403 with consumed trial still paywalls inside grace',
+    () async {
+      final license = _FakeLicenseRepository(
+        verifyResult: const ApklisLicenseResult(paid: true),
+      );
+      final trial = _FakeTrialRepository(
+        getResult: _trial(status: DeviceTrialStatus.consumed),
+      );
+      final bloc = _bloc(licenseRepo: license, trialRepo: trial);
+
+      bloc.add(const LicenseEvent.started());
+      await bloc.stream.firstWhere((state) => state.isPaid);
+
+      license.verifyResult = const ApklisLicenseResult(
+        paid: false,
+        statusCode: 403,
+      );
+      bloc.add(const LicenseEvent.appResumed());
+      final state = await bloc.stream.firstWhere((s) => !s.isUnlocked);
+
+      expect(state.paywallKind, LicensePaywallKind.needsApklisAuth);
+      expect(trial.getCalls, 1);
+      expect(bloc.keepsMapOnResumeFailure, isFalse);
+      await bloc.close();
+    },
+  );
+
+  test('paid resume 404 keeps the map when trial read times out', () async {
+    final license = _FakeLicenseRepository(
+      verifyResult: const ApklisLicenseResult(paid: true),
+    );
+    final trial = _FakeTrialRepository(
+      getResult: _trial(status: DeviceTrialStatus.consumed),
+    )..getCompleter = Completer<DeviceTrial>();
+    final gate = LicenseGateNotifier();
+    final bloc = _bloc(
+      licenseRepo: license,
+      trialRepo: trial,
+      gateNotifier: gate,
+      trialTimeout: const Duration(milliseconds: 20),
+    );
+
+    bloc.add(const LicenseEvent.started());
+    await bloc.stream.firstWhere((state) => state.isPaid);
+
+    license.verifyResult = const ApklisLicenseResult(
+      paid: false,
+      statusCode: 404,
+    );
+    bloc.add(const LicenseEvent.appResumed());
+    await bloc.stream.firstWhere((state) => state.isPaid && !state.isChecking);
+
+    expect(bloc.state.isPaid, isTrue);
+    expect(gate.status, LicenseGateStatus.unlocked);
+    expect(trial.getCalls, 1);
+    await bloc.close();
+  });
+
+  test(
+    'trial resume keeps unlock when Apklis returns a plugin failure',
+    () async {
+      final license = _FakeLicenseRepository(
+        verifyResult: const ApklisLicenseResult(paid: false, statusCode: 402),
+      );
+      final trial = _FakeTrialRepository(
+        getResult: _trial(status: DeviceTrialStatus.active),
+      );
+      final gate = LicenseGateNotifier();
+      final bloc = _bloc(
+        licenseRepo: license,
+        trialRepo: trial,
+        gateNotifier: gate,
+      );
+
+      bloc.add(const LicenseEvent.started());
+      await bloc.stream.firstWhere((state) => state.isTrialActive);
+      final remainingDays = bloc.state.remainingTrialDays;
+
+      license.verifyResult = const ApklisLicenseResult(
+        paid: false,
+        isPluginFailure: true,
+      );
+      trial.getError = StateError('must not re-read trial');
+      final gateAfterUnlock = <LicenseGateStatus>[];
+      gate.addListener(() => gateAfterUnlock.add(gate.status));
+
+      bloc.add(const LicenseEvent.appResumed());
+      await bloc.stream.firstWhere(
+        (state) => state.isTrialActive && !state.isChecking,
+      );
+
+      expect(bloc.state.isTrialActive, isTrue);
+      expect(bloc.state.remainingTrialDays, remainingDays);
+      expect(gate.status, LicenseGateStatus.unlocked);
+      expect(trial.getCalls, 1);
+      expect(gateAfterUnlock, isEmpty);
+      await bloc.close();
+    },
+  );
+
+  test('trial resume 402 keeps the map when trial read fails', () async {
+    final license = _FakeLicenseRepository(
+      verifyResult: const ApklisLicenseResult(paid: false, statusCode: 402),
+    );
+    final trial = _FakeTrialRepository(
+      getResult: _trial(status: DeviceTrialStatus.active),
+    );
+    final gate = LicenseGateNotifier();
+    final bloc = _bloc(
+      licenseRepo: license,
+      trialRepo: trial,
+      gateNotifier: gate,
+    );
+
+    bloc.add(const LicenseEvent.started());
+    await bloc.stream.firstWhere((state) => state.isTrialActive);
+
+    trial.getError = StateError('offline');
+    bloc.add(const LicenseEvent.appResumed());
+    await bloc.stream.firstWhere(
+      (state) => state.isTrialActive && !state.isChecking,
+    );
+
+    expect(bloc.state.isTrialActive, isTrue);
+    expect(gate.status, LicenseGateStatus.unlocked);
+    expect(trial.getCalls, 2);
+    await bloc.close();
+  });
+
+  test('second resume is ignored while Apklis verify is in flight', () async {
+    final verifyCompleter = Completer<ApklisLicenseResult>();
+    final license = _FakeLicenseRepository(
+      verifyResult: const ApklisLicenseResult(paid: true),
+    );
+    final trial = _FakeTrialRepository();
+    final bloc = _bloc(licenseRepo: license, trialRepo: trial);
+
+    bloc.add(const LicenseEvent.started());
+    await bloc.stream.firstWhere((state) => state.isPaid);
+
+    license.verifyCompleter = verifyCompleter;
+    bloc.add(const LicenseEvent.appResumed());
+    await bloc.stream.firstWhere((state) => state.isChecking);
+    bloc.add(const LicenseEvent.appResumed());
+
+    verifyCompleter.complete(const ApklisLicenseResult(paid: true));
+    await bloc.stream.firstWhere((state) => state.isPaid && !state.isChecking);
+
+    expect(license.verifyCalls, 2);
+    expect(bloc.state.isPaid, isTrue);
     await bloc.close();
   });
 

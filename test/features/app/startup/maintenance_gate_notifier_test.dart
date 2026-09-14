@@ -202,6 +202,38 @@ void main() {
       expect(notifier.status, MaintenanceGateStatus.enabled);
     },
   );
+
+  test(
+    'elapsed-window resume without keep-last fail-closes disabled to unreachable',
+    () async {
+      final repository = _FakeAppConfigRepository(maintenanceMode: false);
+      final notifier = MaintenanceGateNotifier(repository);
+
+      await notifier.refresh();
+      expect(notifier.status, MaintenanceGateStatus.disabled);
+
+      repository.error = const SocketException('failed host lookup');
+      await notifier.refresh(enterPending: false);
+
+      expect(notifier.status, MaintenanceGateStatus.unreachable);
+    },
+  );
+
+  test(
+    'keep-last does not freeze an enabled kill switch on network error',
+    () async {
+      final repository = _FakeAppConfigRepository(maintenanceMode: true);
+      final notifier = MaintenanceGateNotifier(repository);
+
+      await notifier.refresh();
+      expect(notifier.status, MaintenanceGateStatus.enabled);
+
+      repository.error = const SocketException('failed host lookup');
+      await notifier.refresh(enterPending: false, keepLastOnFailure: true);
+
+      expect(notifier.status, MaintenanceGateStatus.unreachable);
+    },
+  );
 }
 
 class _CompleterAppConfigRepository implements AppConfigRepository {
