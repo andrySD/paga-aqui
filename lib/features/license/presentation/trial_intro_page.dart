@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:paga_aqui/data/models/contact/contact_message_source.dart';
-import 'package:paga_aqui/data/repositories/contact/contact_message_repository.dart';
 import 'package:paga_aqui/extensions/build_context_extension.dart';
 import 'package:paga_aqui/features/app/navigation/app_routes.dart';
 import 'package:paga_aqui/features/app/widgets/primary_button.dart';
-import 'package:paga_aqui/features/contact/presentation/contact_write_button.dart';
 import 'package:paga_aqui/features/license/bloc/license_bloc.dart';
 import 'package:paga_aqui/generated/fonts.gen.dart';
 
 class TrialIntroPage extends StatelessWidget {
-  const TrialIntroPage({super.key, this.contactMessageRepository});
-
-  final ContactMessageRepository? contactMessageRepository;
+  const TrialIntroPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -172,10 +167,6 @@ class TrialIntroPage extends StatelessWidget {
                           onPressed: () =>
                               const LicenseRoute(manage: true).push(context),
                           child: Text(l10n.licensePurchase),
-                        ),
-                        ContactWriteButton(
-                          source: ContactMessageSource.trial,
-                          repository: contactMessageRepository,
                         ),
                       ],
                     ),
