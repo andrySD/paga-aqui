@@ -85,6 +85,10 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     return now.difference(_graceStartedAt) >= _lenientResumeWindow;
   }
 
+  /// Resume may keep the map when a later check fails (24h Cuba offline grace).
+  bool get keepsMapOnResumeFailure =>
+      state.isUnlocked && !_graceElapsed(_clock());
+
   Future<void> _onStarted(
     _LicenseEventStarted event,
     Emitter<LicenseState> emit,
@@ -380,10 +384,16 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
         return;
       }
 
+      if (keepLastUnlock && !_isAuthoritativeUnpaid(result)) {
+        emit(state.copyWith(isChecking: false));
+        return;
+      }
+
       await _readTrial(
         emit,
         paywallKind: _kindForResult(result),
         errorCode: appErrorFromApklisLicenseResult(result).code,
+        keepLastUnlock: keepLastUnlock,
       );
     } finally {
       _finishRemoteOperation();
@@ -455,6 +465,7 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
     Emitter<LicenseState> emit, {
     required LicensePaywallKind paywallKind,
     required String errorCode,
+    bool keepLastUnlock = false,
   }) async {
     _pendingOperation = _PendingTrialOperation.read;
     emit(
@@ -483,6 +494,17 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
           break;
       }
     } catch (error) {
+      if (keepLastUnlock && state.isUnlocked) {
+        _pendingOperation = _PendingTrialOperation.none;
+        emit(
+          state.copyWith(
+            isChecking: false,
+            isPurchasing: false,
+            isClaimingTrial: false,
+          ),
+        );
+        return;
+      }
       _emitTrialOperationFailure(
         emit,
         error: error,
@@ -813,6 +835,14 @@ class LicenseBloc extends Bloc<LicenseEvent, LicenseState> {
       404 => LicensePaywallKind.unpublished,
       400 => LicensePaywallKind.purchaseTimeout,
       _ => LicensePaywallKind.pluginError,
+    };
+  }
+
+  bool _isAuthoritativeUnpaid(ApklisLicenseResult result) {
+    if (result.paid || result.isPluginFailure) return false;
+    return switch (result.statusCode) {
+      402 || 403 || 404 => true,
+      _ => false,
     };
   }
 }

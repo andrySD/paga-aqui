@@ -173,7 +173,10 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
   }
 
   Future<void> _refreshMaintenanceGate({required bool fromResume}) async {
-    await _maintenanceGateNotifier.refresh(enterPending: !fromResume);
+    await _maintenanceGateNotifier.refresh(
+      enterPending: !fromResume,
+      keepLastOnFailure: _licenseBloc.keepsMapOnResumeFailure,
+    );
     if (!mounted) return;
     _maybeStartLicenseAfterMaintenance(fromResume: fromResume);
   }
