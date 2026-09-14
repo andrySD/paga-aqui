@@ -66,6 +66,7 @@ class _LicenseContactRowBody extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: labelStyle,
               ),
+              const SizedBox(height: 12),
               ContactWriteButton(
                 source: ContactMessageSource.license,
                 repository: contactMessageRepository,
