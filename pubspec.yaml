@@ -1,7 +1,7 @@
 name: paga_aqui
 description: "Mapa de lugares en Cuba que aceptan pagos por transferencia."
 publish_to: 'none'
-version: 1.0.2+36
+version: 1.2.0+38
 
 environment:
   sdk: ^3.10.0
