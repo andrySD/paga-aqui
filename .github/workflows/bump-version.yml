@@ -25,11 +25,9 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Bump pubspec version
-        env:
-          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: python3 scripts/bump_pubspec_version.py pubspec.yaml --labels "$PR_LABELS"
-
+      # Bump only inside the retry loop. A pre-loop bump plus
+      # `git checkout -B` keeps a dirty pubspec and applies semver twice
+      # (1.0.2+36 → 1.1.0+37 → 1.2.0+38).
       - name: Commit and push
         env:
           BUMP_COMMIT_MESSAGE: "chore: bump version"
@@ -41,6 +39,7 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git checkout -B bump-version "origin/main"
+            git reset --hard origin/main
             python3 scripts/bump_pubspec_version.py pubspec.yaml --labels "$PR_LABELS"
             git add pubspec.yaml
             if git diff --cached --quiet; then
